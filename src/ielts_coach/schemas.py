@@ -9,6 +9,7 @@ from typing import Annotated, Literal
 from pydantic import (
     BaseModel,
     ConfigDict,
+    Field,
     StringConstraints,
     ValidationInfo,
     field_validator,
@@ -128,6 +129,50 @@ class Passage(_Frozen):
         if problems:
             raise ValueError("; ".join(problems))
         return questions
+
+
+def make_chunk_id(passage_id: str, chunk_index: int) -> str:
+    """Stable id used as the ChromaDB document id, e.g. ``p_001__c003``."""
+    return f"{passage_id}__c{chunk_index:03d}"
+
+
+class Chunk(_Frozen):
+    """A retrieval-sized piece of a passage (produced by ``rag.chunking.chunk_passage``)."""
+
+    passage_id: NonEmptyStr
+    chunk_index: int = Field(ge=0)
+    text: NonEmptyStr
+    word_count: int = Field(ge=1)
+
+    @property
+    def chunk_id(self) -> str:
+        return make_chunk_id(self.passage_id, self.chunk_index)
+
+    @model_validator(mode="after")
+    def _check_word_count(self) -> "Chunk":
+        actual = len(self.text.split())
+        if self.word_count != actual:
+            raise ValueError(f"word_count={self.word_count} but text has {actual} words")
+        return self
+
+
+class RetrievedChunk(_Frozen):
+    """A chunk returned by a search, with its similarity score and passage metadata.
+
+    ``score`` is cosine similarity (1.0 = same direction, 0.0 = unrelated).
+    """
+
+    passage_id: NonEmptyStr
+    chunk_index: int = Field(ge=0)
+    text: NonEmptyStr
+    score: float
+    topic: Topic
+    difficulty: Difficulty
+    title: NonEmptyStr
+
+    @property
+    def chunk_id(self) -> str:
+        return make_chunk_id(self.passage_id, self.chunk_index)
 
 
 class VocabEntry(_Frozen):

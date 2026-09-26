@@ -5,7 +5,7 @@ from typing import Any
 import pytest
 from pydantic import ValidationError
 
-from ielts_coach.schemas import Passage, Question, VocabEntry
+from ielts_coach.schemas import Chunk, Passage, Question, RetrievedChunk, VocabEntry
 
 
 def make_question(**overrides: Any) -> dict[str, Any]:
@@ -219,3 +219,38 @@ def test_vocab_requires_headword() -> None:
         VocabEntry.model_validate(make_vocab(headword=" "))
 
     assert ("headword",) in error_locs(exc_info.value)
+
+
+# --- Chunk / RetrievedChunk ------------------------------------------------
+
+
+def test_chunk_id_combines_passage_and_index() -> None:
+    chunk = Chunk(passage_id="p_001", chunk_index=7, text="Roofs are hot.", word_count=3)
+
+    assert chunk.chunk_id == "p_001__c007"
+
+
+def test_chunk_word_count_must_match_text() -> None:
+    with pytest.raises(ValidationError, match="word_count"):
+        Chunk(passage_id="p_001", chunk_index=0, text="Roofs are hot.", word_count=5)
+
+
+def test_chunk_index_cannot_be_negative() -> None:
+    with pytest.raises(ValidationError) as exc_info:
+        Chunk(passage_id="p_001", chunk_index=-1, text="Roofs are hot.", word_count=3)
+
+    assert ("chunk_index",) in error_locs(exc_info.value)
+
+
+def test_retrieved_chunk_exposes_chunk_id() -> None:
+    result = RetrievedChunk(
+        passage_id="p_002",
+        chunk_index=1,
+        text="Batteries are cheaper.",
+        score=0.42,
+        topic="technology",
+        difficulty="band_5_6",
+        title="The New Electric Bicycle",
+    )
+
+    assert result.chunk_id == "p_002__c001"
