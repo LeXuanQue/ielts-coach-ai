@@ -1,0 +1,28 @@
+"""Application settings, read from environment variables and an optional .env file."""
+
+from functools import lru_cache
+from pathlib import Path
+
+from pydantic import SecretStr
+from pydantic_settings import BaseSettings, SettingsConfigDict
+
+
+class Settings(BaseSettings):
+    """All runtime configuration in one place.
+
+    Each field maps to an upper-case env var (e.g. ``llm_model`` <- ``LLM_MODEL``).
+    The API key is a ``SecretStr`` so it never shows up in logs or reprs.
+    """
+
+    model_config = SettingsConfigDict(env_file=".env", env_file_encoding="utf-8", extra="ignore")
+
+    anthropic_api_key: SecretStr | None = None
+    llm_model: str = "claude-sonnet-5"
+    chroma_dir: Path = Path("data/chroma")
+    sqlite_url: str = "sqlite:///data/ielts_coach.db"
+
+
+@lru_cache
+def get_settings() -> Settings:
+    """Return the process-wide settings (cached). Tests override this via FastAPI DI."""
+    return Settings()
