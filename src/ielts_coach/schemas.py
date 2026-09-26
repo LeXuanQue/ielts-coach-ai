@@ -1,0 +1,143 @@
+"""Pydantic models mirroring the data contracts in docs/SPEC.md §6.
+
+All models are frozen (immutable) and reject unknown fields, so a typo in a JSON
+file becomes a clear validation error instead of silently missing data.
+"""
+
+from typing import Annotated, Literal
+
+from pydantic import (
+    BaseModel,
+    ConfigDict,
+    StringConstraints,
+    ValidationInfo,
+    field_validator,
+    model_validator,
+)
+
+NonEmptyStr = Annotated[str, StringConstraints(strip_whitespace=True, min_length=1)]
+
+Topic = Literal["environment", "technology", "health", "education", "society", "science", "history"]
+Difficulty = Literal["band_5_6", "band_6_7", "band_7_8"]
+QuestionType = Literal["true_false_notgiven", "matching_heading", "fill_blank"]
+SkillTag = Literal["detail", "main_idea", "inference", "vocabulary"]
+
+TFNG_ANSWERS = frozenset({"true", "false", "not given"})
+
+
+class _Frozen(BaseModel):
+    model_config = ConfigDict(frozen=True, extra="forbid")
+
+
+def normalize_whitespace(text: str) -> str:
+    """Collapse every run of whitespace (spaces, newlines, tabs) into one space."""
+    return " ".join(text.split())
+
+
+def _evidence_in_text(evidence: str | None, text: str | None) -> bool:
+    """True if ``evidence`` appears in ``text``, ignoring line breaks and repeated spaces."""
+    if evidence is None or text is None:
+        return False
+    return normalize_whitespace(evidence) in normalize_whitespace(text)
+
+
+def option_label(option: str) -> str:
+    """Return the label of a heading option, e.g. ``"ii. Absorbing rain"`` -> ``"ii"``."""
+    return option.split(".", 1)[0].strip().lower()
+
+
+class Question(_Frozen):
+    """One IELTS Reading question with its answer key.
+
+    ``evidence`` is the sentence quoted from the passage that proves the answer.
+    It is optional for hand-written questions but required for LLM-generated ones
+    (Phase 4), and must be ``None`` when the answer is NOT GIVEN.
+    """
+
+    question_id: NonEmptyStr
+    type: QuestionType
+    question_text: NonEmptyStr
+    options: tuple[str, ...] = ()
+    correct_answer: NonEmptyStr
+    accepted_variants: tuple[str, ...] = ()
+    explanation: NonEmptyStr
+    skill_tag: SkillTag
+    evidence: NonEmptyStr | None = None
+
+    @model_validator(mode="after")
+    def _check_answer_matches_type(self) -> "Question":
+        answer = self.correct_answer.lower()
+
+        if self.type == "true_false_notgiven":
+            if answer not in TFNG_ANSWERS:
+                raise ValueError(
+                    "true_false_notgiven answer must be TRUE, FALSE or NOT GIVEN, "
+                    f"got {self.correct_answer!r}"
+                )
+            if answer == "not given" and self.evidence is not None:
+                raise ValueError("evidence must be null when the answer is NOT GIVEN")
+
+        if self.type == "matching_heading":
+            if not self.options:
+                raise ValueError("matching_heading questions need options (the list of headings)")
+            labels = [option_label(option) for option in self.options]
+            if answer not in labels:
+                raise ValueError(
+                    f"correct_answer {self.correct_answer!r} is not one of the option labels: "
+                    + ", ".join(labels)
+                )
+
+        return self
+
+
+class Passage(_Frozen):
+    """An IELTS-style reading passage plus its hand-written questions."""
+
+    passage_id: NonEmptyStr
+    title: NonEmptyStr
+    topic: Topic
+    difficulty: Difficulty
+    source: NonEmptyStr  # origin / licence note is mandatory (see §11 rule 7)
+    text: NonEmptyStr
+    questions: tuple[Question, ...] = ()
+
+    @field_validator("questions")
+    @classmethod
+    def _check_questions_belong_to_passage(
+        cls, questions: tuple[Question, ...], info: ValidationInfo
+    ) -> tuple[Question, ...]:
+        # passage_id / text are missing from info.data if they failed their own validation;
+        # in that case we skip the checks that need them rather than report noise.
+        passage_id = info.data.get("passage_id")
+        text = info.data.get("text")
+        problems: list[str] = []
+
+        seen: set[str] = set()
+        for question in questions:
+            qid = question.question_id
+            if passage_id is not None and not qid.startswith(f"{passage_id}_q"):
+                problems.append(f"question_id {qid!r} must start with '{passage_id}_q'")
+            if qid in seen:
+                problems.append(f"duplicate question_id {qid!r}")
+            seen.add(qid)
+
+            has_evidence = text is not None and question.evidence is not None
+            if has_evidence and not _evidence_in_text(question.evidence, text):
+                problems.append(f"{qid}: evidence not found verbatim in passage text")
+
+        if problems:
+            raise ValueError("; ".join(problems))
+        return questions
+
+
+class VocabEntry(_Frozen):
+    """One vocabulary item for the vocab quiz."""
+
+    vocab_id: NonEmptyStr
+    headword: NonEmptyStr
+    part_of_speech: NonEmptyStr
+    definition: NonEmptyStr
+    collocations: tuple[str, ...] = ()
+    example: NonEmptyStr
+    topic: NonEmptyStr
+    band_level: Difficulty
