@@ -1,0 +1,102 @@
+[
+  {
+    "vocab_id": "v_001",
+    "headword": "neglected",
+    "part_of_speech": "adjective",
+    "definition": "Not given enough care or attention.",
+    "collocations": ["neglected area", "badly neglected", "long neglected"],
+    "example": "Flat roofs are among the most neglected surfaces in a city.",
+    "topic": "environment",
+    "band_level": "band_6_7"
+  },
+  {
+    "vocab_id": "v_002",
+    "headword": "insulation",
+    "part_of_speech": "noun",
+    "definition": "Material that stops heat, cold or sound from passing through.",
+    "collocations": ["thermal insulation", "provide insulation", "layer of insulation"],
+    "example": "A thick layer of soil provides good insulation in summer.",
+    "topic": "environment",
+    "band_level": "band_6_7"
+  },
+  {
+    "vocab_id": "v_003",
+    "headword": "sustainable",
+    "part_of_speech": "adjective",
+    "definition": "Able to continue for a long time without harming the environment.",
+    "collocations": ["sustainable development", "environmentally sustainable", "sustainable energy"],
+    "example": "Many cities are looking for more sustainable ways to manage rainwater.",
+    "topic": "environment",
+    "band_level": "band_5_6"
+  },
+  {
+    "vocab_id": "v_004",
+    "headword": "commute",
+    "part_of_speech": "verb",
+    "definition": "To travel regularly between home and your place of work or study.",
+    "collocations": ["commute to work", "commute by bike", "daily commute"],
+    "example": "More people now commute by e-bike to avoid heavy traffic.",
+    "topic": "technology",
+    "band_level": "band_5_6"
+  },
+  {
+    "vocab_id": "v_005",
+    "headword": "affordable",
+    "part_of_speech": "adjective",
+    "definition": "Cheap enough for most people to buy.",
+    "collocations": ["affordable price", "more affordable", "affordable housing"],
+    "example": "Lighter batteries have made electric bikes more affordable.",
+    "topic": "technology",
+    "band_level": "band_5_6"
+  },
+  {
+    "vocab_id": "v_006",
+    "headword": "consolidation",
+    "part_of_speech": "noun",
+    "definition": "The process of making something stronger or more stable.",
+    "collocations": ["memory consolidation", "a period of consolidation"],
+    "example": "Sleep appears to play a key role in memory consolidation.",
+    "topic": "health",
+    "band_level": "band_7_8"
+  },
+  {
+    "vocab_id": "v_007",
+    "headword": "deprive",
+    "part_of_speech": "verb",
+    "definition": "To take something important away from someone, or to stop them having it.",
+    "collocations": ["deprive someone of", "sleep-deprived", "be deprived of"],
+    "example": "Studying all night deprives the brain of time to process new information.",
+    "topic": "health",
+    "band_level": "band_7_8"
+  },
+  {
+    "vocab_id": "v_008",
+    "headword": "retention",
+    "part_of_speech": "noun",
+    "definition": "The ability to keep or remember something.",
+    "collocations": ["memory retention", "knowledge retention", "improve retention"],
+    "example": "Regular review improves the retention of new vocabulary.",
+    "topic": "education",
+    "band_level": "band_7_8"
+  },
+  {
+    "vocab_id": "v_009",
+    "headword": "overstate",
+    "part_of_speech": "verb",
+    "definition": "To describe something as larger or more important than it really is.",
+    "collocations": ["overstate the case", "overstate the importance of", "hard to overstate"],
+    "example": "Researchers warn against overstating the results of small studies.",
+    "topic": "science",
+    "band_level": "band_7_8"
+  },
+  {
+    "vocab_id": "v_010",
+    "headword": "curriculum",
+    "part_of_speech": "noun",
+    "definition": "The subjects and content that are taught in a school or course.",
+    "collocations": ["school curriculum", "national curriculum", "part of the curriculum"],
+    "example": "Some schools have added rooftop gardening to their science curriculum.",
+    "topic": "education",
+    "band_level": "band_6_7"
+  }
+]

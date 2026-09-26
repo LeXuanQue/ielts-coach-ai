@@ -1,0 +1,81 @@
+{
+  "passage_id": "p_002",
+  "title": "The New Electric Bicycle",
+  "topic": "technology",
+  "difficulty": "band_5_6",
+  "source": "Original text written for the IELTS Coach AI project (2026). Free to reuse under CC BY 4.0.",
+  "text": "Electric bicycles, often called e-bikes, look much like ordinary bicycles. The difference is a small electric motor and a battery, usually fixed to the frame. The motor does not replace the rider. Instead, it gives extra help when the rider pushes the pedals, which makes hills and long distances much easier.\n\nE-bikes have become popular in many countries in recent years. One reason is price. Batteries are cheaper and lighter than they were in the past, so e-bikes cost less to buy. Another reason is that many people want a way to travel to work without sitting in traffic. An e-bike lets them arrive on time without feeling tired or hot.\n\nThere are also benefits for health. Some people think that riding an e-bike is not real exercise, but this is not completely true. Riders still move their legs, and many of them ride more often and for longer than they did on a normal bicycle. For people who are older or less fit, an e-bike can be the first step back to regular activity.\n\nHowever, e-bikes also bring new problems. They are heavier and faster than normal bicycles, so accidents can be more serious. In busy cities, riders and people walking sometimes compete for the same space. Some cities have introduced speed limits for e-bikes, and others have built wider cycle lanes to keep everyone safe.\n\nThe battery is another concern. Most e-bike batteries last for several years, but they must be charged correctly and recycled at the end of their life. Experts advise owners to use only the charger supplied with the bike and to avoid leaving the battery in very hot places.",
+  "questions": [
+    {
+      "question_id": "p_002_q01",
+      "type": "true_false_notgiven",
+      "question_text": "The motor on an e-bike works even when the rider does not pedal.",
+      "options": [],
+      "correct_answer": "FALSE",
+      "accepted_variants": [],
+      "explanation": "Paragraph A says the motor helps only when the rider pushes the pedals.",
+      "skill_tag": "detail",
+      "evidence": "Instead, it gives extra help when the rider pushes the pedals, which makes hills and long distances much easier."
+    },
+    {
+      "question_id": "p_002_q02",
+      "type": "true_false_notgiven",
+      "question_text": "E-bike batteries are cheaper now than they used to be.",
+      "options": [],
+      "correct_answer": "TRUE",
+      "accepted_variants": [],
+      "explanation": "Paragraph B says batteries are cheaper and lighter than in the past.",
+      "skill_tag": "detail",
+      "evidence": "Batteries are cheaper and lighter than they were in the past, so e-bikes cost less to buy."
+    },
+    {
+      "question_id": "p_002_q03",
+      "type": "true_false_notgiven",
+      "question_text": "Most e-bike owners are over the age of sixty.",
+      "options": [],
+      "correct_answer": "NOT GIVEN",
+      "accepted_variants": [],
+      "explanation": "The passage mentions older people but gives no information about the age of most owners.",
+      "skill_tag": "inference",
+      "evidence": null
+    },
+    {
+      "question_id": "p_002_q04",
+      "type": "matching_heading",
+      "question_text": "Choose the correct heading for Paragraph C.",
+      "options": [
+        "i. Why e-bikes are becoming popular",
+        "ii. Safety on crowded streets",
+        "iii. E-bikes and physical activity",
+        "iv. Caring for the battery"
+      ],
+      "correct_answer": "iii",
+      "accepted_variants": [],
+      "explanation": "Paragraph C explains that e-bike riders still exercise and may ride more often.",
+      "skill_tag": "main_idea",
+      "evidence": "There are also benefits for health."
+    },
+    {
+      "question_id": "p_002_q05",
+      "type": "fill_blank",
+      "question_text": "Experts say owners should only use the ______ supplied with the bike. Write ONE WORD ONLY.",
+      "options": [],
+      "correct_answer": "charger",
+      "accepted_variants": [],
+      "explanation": "Paragraph E advises using only the charger supplied with the bike.",
+      "skill_tag": "detail",
+      "evidence": "Experts advise owners to use only the charger supplied with the bike and to avoid leaving the battery in very hot places."
+    },
+    {
+      "question_id": "p_002_q06",
+      "type": "fill_blank",
+      "question_text": "To keep everyone safe, some cities have built wider ______. Write NO MORE THAN TWO WORDS.",
+      "options": [],
+      "correct_answer": "cycle lanes",
+      "accepted_variants": [],
+      "explanation": "Paragraph D says some cities have built wider cycle lanes.",
+      "skill_tag": "detail",
+      "evidence": "Some cities have introduced speed limits for e-bikes, and others have built wider cycle lanes to keep everyone safe."
+    }
+  ]
+}

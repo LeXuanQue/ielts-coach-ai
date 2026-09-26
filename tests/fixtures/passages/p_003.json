@@ -1,0 +1,99 @@
+{
+  "passage_id": "p_003",
+  "title": "Sleep and the Making of Memories",
+  "topic": "health",
+  "difficulty": "band_7_8",
+  "source": "Original text written for the IELTS Coach AI project (2026). Free to reuse under CC BY 4.0. Simplified overview for language practice, not medical advice.",
+  "text": "For much of the twentieth century, sleep was widely regarded as a passive state, a period in which the brain simply switched off to recover from the demands of the day. That view has been substantially revised. Researchers now describe sleep as an active process during which the brain reorganises information acquired while awake, strengthening some memories and allowing others to fade.\n\nA central idea in this field is memory consolidation: the gradual transformation of fragile, newly formed memories into more stable, long-lasting ones. According to one influential account, the hippocampus, a structure deep within the brain, acts as a temporary store for recent experiences. During certain stages of sleep, patterns of activity associated with those experiences appear to be replayed, and this replay is thought to help transfer information to the neocortex for longer-term storage.\n\nDifferent stages of sleep may contribute in different ways. Deep, slow-wave sleep has been linked particularly with the retention of facts and events, whereas rapid eye movement (REM) sleep has been associated with emotional processing and, according to some studies, with the kind of flexible thinking that allows people to see connections between ideas. These associations remain the subject of active research, and the precise division of labour between the stages is far from settled.\n\nThe practical implications are considerable, particularly for students. Staying awake all night to revise may allow a learner to cover more material, but it deprives the brain of the very process that would help that material endure. Several experiments have found that participants who slept after learning a task performed better when tested later than those who remained awake for a comparable period, although the size of the effect varies between studies.\n\nCritics caution against overstating these findings. Much of the evidence comes from laboratory tasks, such as memorising pairs of words, which may not reflect the complexity of real-world learning. Moreover, individuals differ considerably in how much sleep they need. Nevertheless, the broad conclusion that sleep supports rather than interrupts learning is now widely accepted.",
+  "questions": [
+    {
+      "question_id": "p_003_q01",
+      "type": "true_false_notgiven",
+      "question_text": "For a long time, many people believed that the brain was inactive during sleep.",
+      "options": [],
+      "correct_answer": "TRUE",
+      "accepted_variants": [],
+      "explanation": "Paragraph A says sleep was widely regarded as a passive state in which the brain switched off.",
+      "skill_tag": "detail",
+      "evidence": "For much of the twentieth century, sleep was widely regarded as a passive state, a period in which the brain simply switched off to recover from the demands of the day."
+    },
+    {
+      "question_id": "p_003_q02",
+      "type": "true_false_notgiven",
+      "question_text": "Researchers now agree exactly which memory functions each stage of sleep performs.",
+      "options": [],
+      "correct_answer": "FALSE",
+      "accepted_variants": [],
+      "explanation": "Paragraph C says the division of labour between the stages is far from settled.",
+      "skill_tag": "inference",
+      "evidence": "These associations remain the subject of active research, and the precise division of labour between the stages is far from settled."
+    },
+    {
+      "question_id": "p_003_q03",
+      "type": "true_false_notgiven",
+      "question_text": "A short nap during the day is as useful for memory as a full night of sleep.",
+      "options": [],
+      "correct_answer": "NOT GIVEN",
+      "accepted_variants": [],
+      "explanation": "The passage does not discuss daytime naps.",
+      "skill_tag": "inference",
+      "evidence": null
+    },
+    {
+      "question_id": "p_003_q04",
+      "type": "matching_heading",
+      "question_text": "Choose the correct heading for Paragraph B.",
+      "options": [
+        "i. A process of stabilising new memories",
+        "ii. An outdated view of sleep",
+        "iii. Consequences for exam preparation",
+        "iv. Limitations of the research",
+        "v. The roles of separate sleep stages"
+      ],
+      "correct_answer": "i",
+      "accepted_variants": [],
+      "explanation": "Paragraph B defines memory consolidation and explains how it may work.",
+      "skill_tag": "main_idea",
+      "evidence": "A central idea in this field is memory consolidation: the gradual transformation of fragile, newly formed memories into more stable, long-lasting ones."
+    },
+    {
+      "question_id": "p_003_q05",
+      "type": "matching_heading",
+      "question_text": "Choose the correct heading for Paragraph E.",
+      "options": [
+        "i. A process of stabilising new memories",
+        "ii. An outdated view of sleep",
+        "iii. Consequences for exam preparation",
+        "iv. Limitations of the research",
+        "v. The roles of separate sleep stages"
+      ],
+      "correct_answer": "iv",
+      "accepted_variants": [],
+      "explanation": "Paragraph E presents criticisms of the evidence, such as its reliance on laboratory tasks.",
+      "skill_tag": "main_idea",
+      "evidence": "Critics caution against overstating these findings."
+    },
+    {
+      "question_id": "p_003_q06",
+      "type": "fill_blank",
+      "question_text": "The ______ is thought to act as a temporary store for recent experiences. Write ONE WORD ONLY.",
+      "options": [],
+      "correct_answer": "hippocampus",
+      "accepted_variants": [],
+      "explanation": "Paragraph B names the hippocampus as a temporary store.",
+      "skill_tag": "vocabulary",
+      "evidence": "According to one influential account, the hippocampus, a structure deep within the brain, acts as a temporary store for recent experiences."
+    },
+    {
+      "question_id": "p_003_q07",
+      "type": "fill_blank",
+      "question_text": "The retention of facts and events has been linked with deep, ______ sleep. Write NO MORE THAN TWO WORDS.",
+      "options": [],
+      "correct_answer": "slow-wave",
+      "accepted_variants": ["slow wave"],
+      "explanation": "Paragraph C links deep, slow-wave sleep with the retention of facts and events.",
+      "skill_tag": "detail",
+      "evidence": "Deep, slow-wave sleep has been linked particularly with the retention of facts and events, whereas rapid eye movement (REM) sleep has been associated with emotional processing and, according to some studies, with the kind of flexible thinking that allows people to see connections between ideas."
+    }
+  ]
+}
