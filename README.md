@@ -37,6 +37,22 @@ Then open <http://127.0.0.1:8000/health> — expect
 `{"status":"ok","components":{"sqlite":true,"chroma":true}}`.
 Interactive docs: <http://127.0.0.1:8000/docs>.
 
+## Validate data files
+
+Before adding new passages or vocab, check them against the schemas:
+
+```bash
+uv run python -m ielts_coach.scripts.validate_data
+```
+
+Every problem is listed as `file -> field: message` (e.g. `p_002.json -> questions.4.type: ...`);
+valid files are still accepted. Exit code is 1 if anything is invalid. Rules worth knowing:
+
+- `source` is mandatory — only original, self-written texts (no copyrighted IELTS books).
+- `question_id` must start with `<passage_id>_q` (e.g. `p_001_q03`).
+- `evidence` (optional) must be quoted verbatim from `text`, and must be `null` for NOT GIVEN.
+- A vocab file may contain one entry or a list of entries.
+
 ## Checks (must pass before reporting a phase done)
 
 ```bash
