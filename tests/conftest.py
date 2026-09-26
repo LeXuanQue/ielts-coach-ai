@@ -8,6 +8,18 @@ from fastapi.testclient import TestClient
 
 from ielts_coach.api.main import create_app
 from ielts_coach.config import Settings, get_settings
+from ielts_coach.schemas import Passage
+from ielts_coach.validation import load_passages
+
+FIXTURES_DIR = Path(__file__).resolve().parent / "fixtures"
+
+
+@pytest.fixture(scope="session")
+def passages() -> dict[str, Passage]:
+    """The 3 fixture passages, keyed by passage_id."""
+    report = load_passages(FIXTURES_DIR / "passages")
+    assert report.is_ok, report.format()
+    return {p.passage_id: p for p in report.valid}
 
 
 @pytest.fixture
