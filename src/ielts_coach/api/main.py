@@ -1,0 +1,37 @@
+"""FastAPI application factory and the shared ``{detail, code}`` error envelope."""
+
+from fastapi import FastAPI, Request
+from fastapi.exceptions import RequestValidationError
+from fastapi.responses import JSONResponse
+from starlette.exceptions import HTTPException as StarletteHTTPException
+
+from ielts_coach.api.routes import health
+
+
+async def _http_error_handler(_request: Request, exc: Exception) -> JSONResponse:
+    # Registered only for StarletteHTTPException; the broad type keeps Starlette's signature.
+    assert isinstance(exc, StarletteHTTPException)
+    return JSONResponse(
+        status_code=exc.status_code,
+        content={"detail": exc.detail, "code": f"http_{exc.status_code}"},
+    )
+
+
+async def _validation_error_handler(_request: Request, exc: Exception) -> JSONResponse:
+    assert isinstance(exc, RequestValidationError)
+    return JSONResponse(
+        status_code=422,
+        content={"detail": exc.errors(), "code": "validation_error"},
+    )
+
+
+def create_app() -> FastAPI:
+    """Build the API. A factory (not a module global) lets tests get a fresh app each time."""
+    app = FastAPI(title="IELTS Coach AI", version="0.1.0")
+    app.add_exception_handler(StarletteHTTPException, _http_error_handler)
+    app.add_exception_handler(RequestValidationError, _validation_error_handler)
+    app.include_router(health.router)
+    return app
+
+
+app = create_app()
