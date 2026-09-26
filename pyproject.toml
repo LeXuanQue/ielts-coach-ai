@@ -11,7 +11,18 @@ dependencies = [
     "pydantic-settings>=2.3",
     "sqlalchemy>=2.0",
     "chromadb>=0.5",
+    "sentence-transformers>=3.0",
+    "torch>=2.3",
 ]
+
+# CPU-only torch: MiniLM runs fine on CPU and this avoids a ~2.5 GB CUDA download.
+[tool.uv.sources]
+torch = [{ index = "pytorch-cpu" }]
+
+[[tool.uv.index]]
+name = "pytorch-cpu"
+url = "https://download.pytorch.org/whl/cpu"
+explicit = true
 
 [dependency-groups]
 dev = [
@@ -48,4 +59,5 @@ testpaths = ["tests"]
 addopts = "-ra --strict-markers"
 markers = [
     "needs_rag_core: depends on the unfinished RAG core (chunking, retriever); deselect with -m 'not needs_rag_core'",
+    "slow: downloads / runs the real embedding model; only runs when RUN_SLOW=1",
 ]

@@ -18,6 +18,7 @@ class Settings(BaseSettings):
 
     anthropic_api_key: SecretStr | None = None
     llm_model: str = "claude-sonnet-5"
+    embedding_model: str = "sentence-transformers/all-MiniLM-L6-v2"
     chroma_dir: Path = Path("data/chroma")
     sqlite_url: str = "sqlite:///data/ielts_coach.db"
 
