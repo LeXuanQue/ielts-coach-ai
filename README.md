@@ -53,6 +53,20 @@ valid files are still accepted. Exit code is 1 if anything is invalid. Rules wor
 - `evidence` (optional) must be quoted verbatim from `text`, and must be `null` for NOT GIVEN.
 - A vocab file may contain one entry or a list of entries.
 
+## Ingest passages into the vector store
+
+```bash
+uv run python -m ielts_coach.scripts.ingest
+```
+
+Validates `data/raw/passages`, chunks each passage, embeds the chunks with MiniLM and
+upserts them into Chroma (`CHROMA_DIR`). Safe to re-run. The first run downloads the
+model (~90 MB) into the Hugging Face cache — set `HF_HOME` (e.g. `F:\.hf-cache`) to keep
+it off a full C: drive.
+
+> Needs `rag/chunking.py` to be implemented first (see `docs/LEARNING.md`); until then
+> the command prints a TODO(leader) message and exits with code 1.
+
 ## Checks (must pass before reporting a phase done)
 
 ```bash
@@ -64,6 +78,11 @@ uv run pytest -m "not needs_rag_core"
 
 Tests marked `needs_rag_core` depend on the RAG core (`rag/chunking.py`,
 `rag/retriever.py`), which is still in progress; they stay deselected until then.
+See `docs/LEARNING.md`.
+
+The one test that loads the real embedding model is skipped by default; run it with
+`RUN_SLOW=1` (PowerShell: `$env:RUN_SLOW='1'`). All other tests use a fake embedder and
+never touch the network.
 
 ## Layout
 
@@ -71,5 +90,6 @@ Tests marked `needs_rag_core` depend on the RAG core (`rag/chunking.py`,
 src/ielts_coach/   config, schemas, rag/, generation/, scoring/, db/, api/, scripts/
 ui/                Streamlit demo (calls the API only)
 data/raw/          passages/ and vocab/ JSON (original, self-written content only)
-tests/             unit/, integration/, fixtures/
+tests/             unit/, integration/, fixtures/, fakes.py (FakeEmbedder, paragraph_chunker)
+docs/LEARNING.md   study notes for the RAG core functions
 ```
