@@ -98,7 +98,7 @@ class Passage(_Frozen):
     title: NonEmptyStr
     topic: Topic
     difficulty: Difficulty
-    source: NonEmptyStr  # origin / licence note is mandatory (see §11 rule 7)
+    source: NonEmptyStr  # origin / licence note is mandatory (see docs/SPEC.md §10 rule 7)
     text: NonEmptyStr
     questions: tuple[Question, ...] = ()
 

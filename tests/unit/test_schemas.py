@@ -1,4 +1,4 @@
-"""Tests for the Pydantic data contracts in §7 (passages, questions, vocab)."""
+"""Tests for the Pydantic data contracts in docs/SPEC.md §6 (passages, questions, vocab)."""
 
 from typing import Any
 
