@@ -178,8 +178,8 @@ All request/response bodies are Pydantic models. Errors return `{detail, code}` 
 
 ## 8. Rule-based Scoring (`scoring/rules.py`)
 
-- Normalize: lowercase, trim, collapse whitespace, strip trailing punctuation.
-- `true_false_notgiven`: accept `true/t`, `false/f`, `not given/ng`. Any mismatch where either the answer or the key is Not Given → `error_type = not_given_confusion`.
+- Normalize: lowercase, trim, collapse whitespace, strip all trailing `. , ; : ! ?` (then trim again). Apply it to **both** the learner's answer and the stored key.
+- `true_false_notgiven`: accept `true/t`, `false/f`, `not given/ng`. Any mismatch where either the answer or the key is Not Given → `error_type = not_given_confusion`. Empty or unrecognised answers are always `wrong_answer`, even when the key is Not Given.
 - `fill_blank`: match `correct_answer` or any `accepted_variants`; enforce the word limit stated in the question ("NO MORE THAN TWO WORDS") → `word_limit_exceeded`; Levenshtein distance ≤ 1 on a single word → incorrect with `error_type = spelling` (IELTS penalizes spelling).
 - `matching_heading`: exact match on option label (roman numerals, case-insensitive).
 - 100% unit-test coverage on this module, table-driven tests.
