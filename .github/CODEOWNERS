@@ -6,7 +6,13 @@
 # Default: the leader reviews everything until teammates' paths are added below.
 *                              @LeXuanQue
 
+# Backend: scoring, database and API.
+/src/ielts_coach/scoring/      @Ignaciol0
+/src/ielts_coach/db/           @Ignaciol0
+/src/ielts_coach/api/          @Ignaciol0
+
 # RAG core, question generation and CI rules stay with the leader.
 /src/ielts_coach/rag/          @LeXuanQue
 /src/ielts_coach/generation/   @LeXuanQue
+/src/ielts_coach/api/routes/questions.py  @LeXuanQue
 /.github/                      @LeXuanQue
