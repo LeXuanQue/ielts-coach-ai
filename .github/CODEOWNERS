@@ -1,0 +1,12 @@
+# Who must review a PR, by path. GitHub auto-requests these reviewers.
+# Syntax: <path pattern>  @github-username [@another]
+# The LAST matching line wins, so put the catch-all first and specific paths below it.
+# Docs: https://docs.github.com/en/repositories/managing-your-repositorys-settings-and-features/customizing-your-repository/about-code-owners
+
+# Default: the leader reviews everything until teammates' paths are added below.
+*                              @LeXuanQue
+
+# RAG core, question generation and CI rules stay with the leader.
+/src/ielts_coach/rag/          @LeXuanQue
+/src/ielts_coach/generation/   @LeXuanQue
+/.github/                      @LeXuanQue
