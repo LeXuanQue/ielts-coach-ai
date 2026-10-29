@@ -10,6 +10,7 @@ dependencies = [
     "pydantic>=2.7",
     "pydantic-settings>=2.3",
     "sqlalchemy>=2.0",
+    "anthropic>=0.40",
     "chromadb>=0.5",
     "sentence-transformers>=3.0",
     "torch>=2.3",

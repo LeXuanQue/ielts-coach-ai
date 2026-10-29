@@ -21,6 +21,7 @@ class Settings(BaseSettings):
     embedding_model: str = "sentence-transformers/all-MiniLM-L6-v2"
     chroma_dir: Path = Path("data/chroma")
     sqlite_url: str = "sqlite:///data/ielts_coach.db"
+    passages_dir: Path = Path("data/raw/passages")  # seeded into SQLite on first request
 
 
 @lru_cache

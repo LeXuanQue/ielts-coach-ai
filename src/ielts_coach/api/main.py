@@ -5,7 +5,7 @@ from fastapi.exceptions import RequestValidationError
 from fastapi.responses import JSONResponse
 from starlette.exceptions import HTTPException as StarletteHTTPException
 
-from ielts_coach.api.routes import health
+from ielts_coach.api.routes import health, learners, passages, questions, score, vocab
 
 
 async def _http_error_handler(_request: Request, exc: Exception) -> JSONResponse:
@@ -31,6 +31,11 @@ def create_app() -> FastAPI:
     app.add_exception_handler(StarletteHTTPException, _http_error_handler)
     app.add_exception_handler(RequestValidationError, _validation_error_handler)
     app.include_router(health.router)
+    app.include_router(learners.router)
+    app.include_router(passages.router)
+    app.include_router(questions.router)
+    app.include_router(score.router)
+    app.include_router(vocab.router)
     return app
 
 

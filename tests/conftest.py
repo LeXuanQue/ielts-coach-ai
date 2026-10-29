@@ -28,6 +28,7 @@ def test_settings(tmp_path: Path) -> Settings:
     return Settings(
         _env_file=None,
         chroma_dir=tmp_path / "chroma",
+        passages_dir=FIXTURES_DIR / "passages",
         sqlite_url=f"sqlite:///{(tmp_path / 'test.db').as_posix()}",
     )
 

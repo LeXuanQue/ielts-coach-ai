@@ -67,6 +67,17 @@ it off a full C: drive.
 > Needs `rag/chunking.py` to be implemented first (see `docs/LEARNING.md`); until then
 > the command prints a TODO(leader) message and exits with code 1.
 
+## Ingest vocabulary
+
+```bash
+uv run python -m ielts_coach.scripts.ingest_vocab
+```
+
+Validates `data/raw/vocab` and upserts the entries into their own Chroma collection
+(`vocab`). Safe to re-run, and it does not need `rag/chunking.py`. After that,
+`POST /vocab/quiz` returns multiple-choice items, and the answers are scored with
+`POST /score` using `"module": "vocab"`.
+
 ## Checks (must pass before reporting a phase done)
 
 ```bash
