@@ -10,7 +10,7 @@ Single source of truth for scope, contracts, and phases. Any change to §5–§9
 | Version | Date | Change |
 |---|---|---|
 | v1 | 2026-10 | MVP: Reading + Vocabulary |
-| v2 | 2026-11-16 (draft) | All four skills; crawled data from allow-listed licences; LLM rubric grading for Writing/Speaking; 4-person team; 4-week plan |
+| v2 | 2026-11-16 (draft) | All four skills; crawled data from allow-listed licences; LLM rubric grading for Writing/Speaking; 3-person team; Speaking limited to Parts 1–2; 4-week plan |
 
 ---
 
@@ -20,16 +20,15 @@ Single source of truth for scope, contracts, and phases. Any change to §5–§9
 **Long-term vision**: 4 skill modules (Reading, Listening, Writing, Speaking) sharing one knowledge layer and one Learner Profile, with a coach layer that tracks recurring errors and adapts practice.
 **This build (v2)**: **Reading, Listening, Writing, Speaking + Vocabulary**, each as the thinnest working vertical slice (see §2), delivered in 4 weeks (§11).
 
-**Team**: 4 students. Roles are labels, not names; directory ownership avoids merge conflicts.
+**Team**: 3 students. Roles are labels, not names; directory ownership avoids merge conflicts. Each owner also builds the Streamlit pages and the tests for their own skills; there is no separate UI role.
 
 | Role | Owns | Directories |
 |---|---|---|
-| A — Leader | RAG core, Reading flow, SPEC, review, integration, report | `rag/`, `docs/`, `scoring/` |
-| B — Data | Crawler, cleaning, labelling, data QA, Listening audio, Vocab growth | `crawler/`, `data/`, `scripts/` |
-| C — Backend/AI | Writing, Speaking, DB/API extensions, progress | `generation/`, `writing/`, `speaking/`, `db/`, `api/` |
-| D — UI/QA | Streamlit pages, E2E tests, README, slides, demo | `ui/`, `tests/integration/` |
+| A — Leader | RAG core (`chunk_passage`, `retrieve`), Reading/Vocab/Listening backend, progress, SPEC, review, integration, report, slides, demo | `rag/`, `scoring/`, `docs/`, `api/routes/{passages,questions,score,vocab,listening,learners}.py`; UI pages: Listening, Progress |
+| B — Data & content | Crawler, cleaning, labelling, data QA, Listening audio, Speaking/Writing prompts, Vocab growth, README | `crawler/`, `data/`, `scripts/`; UI: shared skeleton, Reading and Vocab pages |
+| C — Backend/AI | Writing and Speaking (backend and pages), schemas and DB tables | `generation/`, `writing/`, `speaking/`, `db/`, `schemas.py`, `api/routes/{writing,speaking}.py`; UI pages: Writing, Speaking |
 
-Code must be easy for teammates to read and extend.
+Changes to `schemas.py` and `db/` need A's review because every role depends on them. Code must be easy for teammates to read and extend.
 
 **Core principles**
 1. **Anything with a ground-truth answer is scored by deterministic rules, NEVER by an LLM** (Reading, Listening, Vocab). The LLM only *generates* questions and *explains* answers.
@@ -45,7 +44,7 @@ Code must be easy for teammates to read and extend.
 2. **Vocabulary**: collocations/definitions from the knowledge base; multiple-choice quiz.
 3. **Listening**: audio + transcript items; questions generated **offline** from the transcript and human-reviewed (`fill_blank`, `multiple_choice`); rule-based scoring (same rules as Reading).
 4. **Writing (Task 2)**: prompt → learner essay → rubric-based LLM feedback with four criteria and an estimated band.
-5. **Speaking (Parts 1–3)**: prompt → audio recording → ASR transcript → timing metrics + rubric-based LLM feedback on three criteria. **Pronunciation is not scored.**
+5. **Speaking (Parts 1–2; Part 3 is a stretch goal)**: prompt → audio recording → ASR transcript → timing metrics + rubric-based LLM feedback on three criteria. **Pronunciation is not scored.**
 6. **Data acquisition**: a crawler that builds the corpus from allow-listed, reusable sources (§13).
 7. Log attempts and errors per learner in SQLite; progress across modules.
 8. Streamlit demo UI with one page per skill + progress.
@@ -58,10 +57,11 @@ Code must be easy for teammates to read and extend.
 | Vocab | quiz by topic/band → scored result + explanation |
 | Listening | play audio → answer questions → rule-scored result; transcript shown after submit |
 | Writing | choose Task 2 prompt → write with word count + timer → feedback with 4 criteria + estimated band + history |
-| Speaking | choose Part 1/2/3 prompt → record → transcript + metrics + feedback with 3 criteria + history |
+| Speaking | choose Part 1/2 prompt → record → transcript + metrics + feedback with 3 criteria + history |
 
 ### Out of scope
 - Writing Task 1 (charts) — stretch goal only, first thing cut.
+- Speaking Part 3 — stretch goal; the data contract keeps room for it (§6.5) but v2 does not require it.
 - Pronunciation scoring, accent/phoneme analysis.
 - Auth, payments, multi-tenant, cloud deploy, fine-tuning.
 - Any LLM-based grading of Reading, Listening or Vocab answers.
@@ -255,7 +255,7 @@ Writing prompts are team-written (`license: original`) so they carry no third-pa
   "license": "original"
 }
 ```
-Part 2 uses `prep_seconds = 60`, `max_speak_seconds = 120`; Part 1 `45`; Part 3 `90`. These are app limits, not official IELTS rules.
+Part 2 uses `prep_seconds = 60`, `max_speak_seconds = 120`; Part 1 `45`. `part` is `1` or `2` in v2; `3` (suggested `max_speak_seconds = 90`) is reserved for the stretch goal. These are app limits, not official IELTS rules.
 
 ### 6.6 Writing feedback (API response, stored in `writing_submissions`)
 ```json
@@ -423,30 +423,27 @@ Each phase or week ends with a short report in its milestone: what was built, ho
 
 **Week 1 (16–22 Nov) — Foundations and contracts**
 - A: merge pending PRs; finish `chunk_passage`, then `retrieve`; this SPEC merged **by Wed 18 Nov**; milestones + issues created.
-- B: crawler skeleton (robots, rate limit, cache, licence field), `docs/DATA_SOURCES.md`, first sources (Wikipedia API + VOA Learning English, see `docs/DATA_SOURCES.md`).
-- C: schemas + tables for Writing/Listening/Speaking; `WRITING_RUBRIC_V1`; `POST /writing/submit` with a mocked LLM.
-- D: Streamlit skeleton with 5 pages; Reading flow calling the API.
+- B: crawler skeleton (robots, rate limit, cache, licence field), `docs/DATA_SOURCES.md` sign-offs, first sources (Wikipedia API + VOA Learning English, see `docs/DATA_SOURCES.md`); Streamlit skeleton with 5 pages; Reading flow calling the API.
+- C: schemas + tables for Writing/Listening/Speaking (A reviews); `WRITING_RUBRIC_V1`; `POST /writing/submit` with a mocked LLM.
 - ✅ **Gate (Sun 22 Nov):** CI green; SPEC v2 merged; RAG core tests green; ≥ 30 cleaned documents each with `source` + `license`; UI shows the Reading flow.
 
 **Week 2 (23–29 Nov) — Data at scale, Writing, Listening core**
-- A: ingest real data; `/passages/search` real; start the 20-query retrieval eval set.
-- B: ≥ 150 Reading candidates + Listening audio/transcripts; generate questions with the evidence check; team reviews by hand.
-- C: Listening schema/ingest/scoring; Writing end-to-end with history.
-- D: Reading + Vocab pages complete; Writing page (textarea, word count, timer, feedback view).
+- A: ingest real data; `/passages/search` real; start the 20-query retrieval eval set; Listening backend (ingest, `/listening/...`, scoring) on top of C's tables.
+- B: ≥ 150 Reading candidates + Listening audio/transcripts; generate questions with the evidence check; team reviews by hand; Reading + Vocab pages complete.
+- C: Writing end-to-end with history; Writing page (textarea, word count, timer, feedback view).
 - ✅ **Gate (Sun 29 Nov):** Reading + Vocab + Writing demo from the UI; ≥ 100 passages ingested, ≥ 30 reviewed by hand; Listening backend returns audio + public questions.
 
 **Week 3 (30 Nov–6 Dec) — Speaking, Listening UI, progress**
-- A: tune chunk size/overlap from eval numbers; review.
-- B: gap-filling crawl for under-represented topics; ≥ 40 Speaking prompts (self-written); Vocab growth.
-- C: Speaking (`/speaking/submit`: ASR, metrics, rubric); `/learners/{id}/progress` across modules.
-- D: Listening page (audio player); Speaking page (recorder, Part 2 timers); progress charts.
-- ✅ **Gate (Sun 6 Dec) = FEATURE FREEZE:** every skill has a working UI flow; from here only fixes.
+- A: Listening page (audio player); `/learners/{id}/progress` across modules + Progress page; tune chunk size/overlap from eval numbers; review.
+- B: gap-filling crawl for under-represented topics; ≥ 30 Speaking prompts (self-written, Parts 1–2); Vocab growth.
+- C: Speaking (`/speaking/submit`: ASR, metrics, rubric) and Speaking page (recorder, Part 2 timers).
+- ✅ **Gate (Sun 6 Dec) = FEATURE FREEZE:** every skill has a working UI flow; from here only fixes. If a skill is behind, cut in this order (Writing Task 1, coaching, Speaking Part 3, extra Listening types, UI polish) instead of slipping the freeze.
 
 **Week 4 (7–13 Dec) — Evaluation, hardening, submission**
-- A: final retrieval numbers; report draft by Wed 9 Dec (architecture diagram in Mermaid, limits, evaluation).
-- B: data cleanup, final licence check, source table for the report.
+- A: final retrieval numbers; report draft by Wed 9 Dec (architecture diagram in Mermaid, limits, evaluation); slides; demo script.
+- B: data cleanup, final licence check, source table for the report; README that runs from zero in < 15 minutes.
 - C: Writing and ASR sanity checks (§14); structured logging, friendly errors.
-- D: bug bash; README that runs from zero in < 15 minutes; slides; demo script; backup video.
+- All: bug bash on Thu 10 Dec; backup demo video.
 - ✅ **Gate:** code freeze Fri 11 Dec; two demo rehearsals 12–13 Dec; buffer and submission Mon 14 Dec.
 
 ---
@@ -454,7 +451,7 @@ Each phase or week ends with a short report in its milestone: what was built, ho
 ## 12. Definition of Done (v2)
 
 - A learner can: create a profile → complete at least one flow in **each** of Reading, Vocab, Listening, Writing and Speaking → see progress (accuracy for rule-scored modules, band trend for Writing/Speaking).
-- Data targets (adjust by leader decision): Reading ≥ 100 passages ingested, ≥ 30 reviewed by hand; Listening ≥ 10 reviewed items; Writing ≥ 20 prompts; Speaking ≥ 40 prompts; Vocab ≥ 100 entries.
+- Data targets (adjust by leader decision): Reading ≥ 100 passages ingested, ≥ 30 reviewed by hand; Listening ≥ 8 reviewed items; Writing ≥ 15 prompts; Speaking ≥ 30 prompts (Parts 1–2); Vocab ≥ 100 entries.
 - Every content item has `source` and an allow-listed `license`; `docs/DATA_SOURCES.md` is complete.
 - All non-`needs_rag_core` tests green; lint + type checks clean; LLM and ASR mocked in CI.
 - Retrieval eval reported with real numbers (hit@3, MRR on 20 hand-written queries). Writing/Speaking checks reported honestly, including when no human-rated reference data was available (§14).
