@@ -1,9 +1,9 @@
-# ROADMAP — IELTS Coach AI (4 kỹ năng) · 4 tuần · 4 người
+# ROADMAP — IELTS Coach AI (4 kỹ năng) · 4 tuần · 3 người
 
 > Bản **đề xuất**. Nó mở rộng phạm vi MVP trong `docs/SPEC.md` §2 (hiện chỉ Reading + Vocab) lên cả 4 kỹ năng.
 > Theo SPEC (đầu trang và §10.1), mọi thay đổi §5–§8 cần issue + leader duyệt. Phần "Thay đổi SPEC cần duyệt" ở cuối liệt kê cụ thể.
 
-**Giả định (sửa nếu sai):** hôm nay thứ Hai 16/11/2026; nộp **thứ Hai 14/12/2026**. Đội 4 người, vai trò A–D ở bên dưới chỉ là nhãn, chưa gán tên. Sản phẩm nộp = code + báo cáo + demo.
+**Giả định (sửa nếu sai):** hôm nay thứ Hai 16/11/2026; nộp **thứ Hai 14/12/2026**. Đội 3 người, vai trò A–C ở bên dưới chỉ là nhãn, chưa gán tên (repo hiện có chủ repo + 2 collaborator `Ignaciol0`, `TriRvn`). Sản phẩm nộp = code + báo cáo + demo.
 
 ---
 
@@ -14,18 +14,17 @@
    - Có đáp án đúng (Reading, Listening, Vocab): chấm bằng luật như SPEC §8, không dùng LLM.
    - Không có đáp án đúng (Writing, Speaking): chấm bằng LLM theo rubric, luôn gắn nhãn **"ước lượng"**, có kiểm chứng schema. Đây là ngoại lệ có chủ đích so với "LLM không chấm điểm" trong SPEC; cần ghi lại ở SPEC v2.
 3. **Dữ liệu tự crawl nhưng chỉ từ nguồn được phép dùng lại** (mục 3). Quy tắc SPEC §10.7 vẫn giữ: không lấy sách/đề IELTS có bản quyền, trường `source` bắt buộc.
-4. **Chia việc theo thư mục** để ít xung đột merge. PR nhỏ (< ~300 dòng), conventional commits, CI xanh mới review.
+4. **Chia việc theo thư mục** để ít xung đột merge. PR nhỏ (< ~300 dòng), conventional commits, CI xanh mới review. Mỗi người tự làm trang Streamlit cho kỹ năng của mình, không có vai UI riêng.
 
 ## 2. Vai trò và thư mục sở hữu
 
 | Vai | Phụ trách | Thư mục chính |
 |---|---|---|
-| **A — Leader** | RAG core (`chunk_passage`, `retrieve`), Reading flow, SPEC v2, review PR, tích hợp, báo cáo | `rag/`, `docs/`, `scoring/` |
-| **B — Dữ liệu** | Crawler, làm sạch, gắn nhãn, QA dữ liệu, audio Listening, mở rộng Vocab | `crawler/` (mới), `data/`, `scripts/` |
-| **C — Backend/AI** | Writing, Speaking (ASR + rubric LLM), mở rộng DB/API, tiến độ học | `generation/`, `writing/` và `speaking/` (mới), `db/`, `api/` |
-| **D — UI/QA** | Streamlit 5 trang, Listening player, test E2E, README, slide, demo | `ui/`, `tests/integration/` |
+| **A — Leader** | RAG core (`chunk_passage`, `retrieve`), backend Reading/Vocab/Listening, tiến độ học, SPEC v2, review PR, tích hợp, báo cáo, slide, demo; trang Listening và Tiến độ | `rag/`, `scoring/`, `docs/`, `api/routes/` (passages, questions, score, vocab, listening, learners) |
+| **B — Dữ liệu & nội dung** | Crawler, làm sạch, gắn nhãn, QA dữ liệu, audio Listening, prompt Speaking/Writing, mở rộng Vocab, README; khung Streamlit + trang Reading, Vocab | `crawler/` (mới), `data/`, `scripts/`, `ui/` (khung, Reading, Vocab) |
+| **C — Backend/AI** | Writing và Speaking (backend + trang), schema và bảng DB, rubric LLM, ASR | `generation/`, `writing/` và `speaking/` (mới), `db/`, `schemas.py`, `api/routes/` (writing, speaking), `ui/` (Writing, Speaking) |
 
-Ghi chú: GitHub hiện chỉ có 2 collaborator ngoài chủ repo (`Ignaciol0`, `TriRvn`); cần thêm người thứ 4 trước thứ Tư tuần 1.
+Ghi chú: thay đổi `schemas.py` và `db/` cần A review vì mọi vai đều phụ thuộc vào đó. Với 3 người, phạm vi đã được thu gọn: Speaking chỉ Part 1–2 (Part 3 là mục mở rộng), chỉ tiêu dữ liệu giảm nhẹ (xem mục 5).
 
 ## 3. Chiến lược crawl dữ liệu (đã chọn nguồn, cần kiểm tra lại ToS từng nguồn)
 
@@ -59,55 +58,54 @@ Ghi chú: GitHub hiện chỉ có 2 collaborator ngoài chủ repo (`Ignaciol0`,
 | **Vocab** | quiz trắc nghiệm theo topic/band (đã có backend; cần UI + thêm từ) |
 | **Listening** | phát audio → câu hỏi fill_blank/MCQ sinh từ transcript → chấm luật như Reading |
 | **Writing** | đề Task 2 → nhập bài, đếm từ, hẹn giờ → rubric LLM (TR, CC, LR, GRA) → band ước lượng + nhận xét + lịch sử |
-| **Speaking** | câu hỏi Part 1/2/3 → ghi âm → ASR (faster-whisper) → chỉ số lưu loát (tốc độ nói, ngắt nghỉ, từ đệm) + rubric LLM trên transcript |
+| **Speaking** | câu hỏi Part 1/2 (Part 3 là mục mở rộng) → ghi âm → ASR (faster-whisper) → chỉ số lưu loát (tốc độ nói, ngắt nghỉ, từ đệm) + rubric LLM trên transcript |
 
 Trung thực về giới hạn: **không chấm phát âm** (Pronunciation) ở bản này, chỉ gợi ý gần đúng; Task 1 (biểu đồ) của Writing là mục mở rộng.
 
 ## 5. Kế hoạch theo tuần
 
+Chỉ tiêu dữ liệu cho đội 3 người: Reading ≥ 100 passage đã ingest (≥ 30 duyệt tay), Listening ≥ 8, Writing ≥ 15 đề, Speaking ≥ 30 câu (Part 1–2), Vocab ≥ 100 từ.
+
 ### Tuần 1 (16/11–22/11) — Nền tảng và hợp đồng
 | Ai | Việc | Xong khi |
 |---|---|---|
-| A | Merge PR #2; hoàn thành `chunk_passage` rồi `retrieve`; viết SPEC v2 (mục 7); tạo milestone + issue W1–W4 | test `needs_rag_core` xanh; SPEC v2 được duyệt **trước thứ Tư 18/11** để các vai khác làm song song |
-| B | Khung crawler (robots, rate-limit, cache, trường giấy phép); `docs/DATA_SOURCES.md`; nguồn đầu tiên (Wikipedia API + VOA Learning English) | ≥ 30 văn bản sạch, mỗi cái có `source` + giấy phép |
-| C | Schema + bảng DB cho Writing/Listening/Speaking; prompt rubric Writing v1; `POST /writing/submit` với LLM mock | test xanh, JSON bị lỗi thì retry 1 lần rồi trả 502 |
-| D | Khung Streamlit 5 trang; nối luồng Reading gọi API; chuẩn bị CI cho UI | chạy được `uv run streamlit run ui/app.py` |
+| A | Hoàn thành `chunk_passage` rồi `retrieve`; SPEC v2 merge; quản lý milestone + issue W1–W4 | test `needs_rag_core` xanh; SPEC v2 được duyệt **trước thứ Tư 18/11** để các vai khác làm song song |
+| B | Khung crawler (robots, rate-limit, cache, trường giấy phép); `docs/DATA_SOURCES.md` ký duyệt; nguồn đầu tiên (Wikipedia API + VOA Learning English); khung Streamlit 5 trang + luồng Reading gọi API | ≥ 30 văn bản sạch, mỗi cái có `source` + giấy phép; chạy được `uv run streamlit run ui/app.py` |
+| C | Schema + bảng DB cho Writing/Listening/Speaking (A review); prompt rubric Writing v1; `POST /writing/submit` với LLM mock | test xanh, JSON bị lỗi thì retry 1 lần rồi trả 502 |
 
 **Cổng cuối tuần (Chủ nhật 22/11):** CI xanh, SPEC v2 đã merge, RAG core xong, ≥ 30 văn bản crawl sạch, UI hiện được luồng Reading.
 
 ### Tuần 2 (23/11–29/11) — Dữ liệu quy mô + Writing/Listening lõi
 | Ai | Việc | Xong khi |
 |---|---|---|
-| A | Ingest dữ liệu thật; `/passages/search` chạy thật; bắt đầu bộ 20 query đánh giá retrieval | tìm được passage theo topic/difficulty/câu hỏi tự do |
-| B | Crawl ≥ 150 ứng viên Reading + audio/transcript Listening; sinh câu hỏi + kiểm tra evidence; chia nhau duyệt tay | ≥ 100 passage đã ingest, ≥ 30 đã duyệt tay |
-| C | Listening: schema, ingest, sinh câu hỏi từ transcript, chấm bằng luật hiện có; Writing end-to-end + lịch sử | `/listening/*` và `/writing/*` có test, LLM luôn mock trong CI |
-| D | Trang Reading + Vocab hoàn chỉnh; trang Writing (textarea, đếm từ, hẹn giờ, hiển thị nhận xét) | demo Reading + Vocab + Writing từ UI |
+| A | Ingest dữ liệu thật; `/passages/search` chạy thật; bắt đầu bộ 20 query đánh giá retrieval; Listening backend (ingest, `/listening/*`, chấm luật) trên bảng của C | tìm được passage theo topic/difficulty/câu hỏi tự do; `/listening/*` có test |
+| B | Crawl ≥ 150 ứng viên Reading + audio/transcript Listening; sinh câu hỏi + kiểm tra evidence; cả đội chia nhau duyệt tay; hoàn thiện trang Reading + Vocab | ≥ 100 passage đã ingest, ≥ 30 đã duyệt tay |
+| C | Writing end-to-end + lịch sử; trang Writing (textarea, đếm từ, hẹn giờ, hiển thị nhận xét) | `/writing/*` có test, LLM luôn mock trong CI; demo Writing từ UI |
 
-**Cổng (29/11):** demo 3 luồng từ UI, ≥ 100 passage trong Chroma, Listening backend trả audio + câu hỏi.
+**Cổng (29/11):** demo Reading + Vocab + Writing từ UI, ≥ 100 passage trong Chroma, Listening backend trả audio + câu hỏi.
 
 ### Tuần 3 (30/11–6/12) — Speaking, Listening UI, tiến độ
 | Ai | Việc | Xong khi |
 |---|---|---|
-| A | Cân chunk size/overlap theo số liệu eval; review; chuẩn bị phần đánh giá cho báo cáo | số hit@3/MRR đầu tiên (thật, không bịa) |
-| B | Vòng crawl bổ sung cho topic còn thiếu; bộ câu hỏi Speaking Part 1/2/3 (≥ 40, tự viết); mở rộng Vocab từ corpus | phân bố topic/độ khó cân bằng |
-| C | Speaking: nhận file audio, faster-whisper, chỉ số lưu loát, rubric LLM; `GET /learners/{id}/progress` gộp 5 module | `POST /speaking/submit` chạy trên máy thật với audio mẫu |
-| D | Trang Listening (audio player); trang Speaking (ghi âm, đếm giờ Part 2: 1 phút chuẩn bị + 2 phút nói); biểu đồ tiến độ | đủ 5 trang chạy được |
+| A | Trang Listening (audio player); `GET /learners/{id}/progress` gộp các module + trang Tiến độ; cân chunk size/overlap theo số liệu eval; review | số hit@3/MRR đầu tiên (thật, không bịa); trang Listening + Tiến độ chạy được |
+| B | Vòng crawl bổ sung cho topic còn thiếu; bộ câu hỏi Speaking Part 1/2 (≥ 30, tự viết); mở rộng Vocab từ corpus | phân bố topic/độ khó cân bằng |
+| C | Speaking: nhận file audio, faster-whisper, chỉ số lưu loát, rubric LLM; trang Speaking (ghi âm, đếm giờ Part 2: 1 phút chuẩn bị + 2 phút nói) | `POST /speaking/submit` chạy trên máy thật với audio mẫu |
 
-**Cổng (Chủ nhật 6/12) = ĐÓNG BĂNG TÍNH NĂNG:** mỗi kỹ năng có luồng chạy được từ UI. Từ đây chỉ sửa lỗi.
+**Cổng (Chủ nhật 6/12) = ĐÓNG BĂNG TÍNH NĂNG:** mỗi kỹ năng có luồng chạy được từ UI. Từ đây chỉ sửa lỗi. Nếu kỹ năng nào trễ, cắt theo mục 6 thay vì dời mốc.
 
 ### Tuần 4 (7/12–13/12) — Đánh giá, hoàn thiện, nộp
 | Ai | Việc | Xong khi |
 |---|---|---|
-| A | Chốt số liệu retrieval; báo cáo (kiến trúc Mermaid, giới hạn, đánh giá) | báo cáo bản nháp thứ Tư 9/12 |
-| B | Dọn dữ liệu, kiểm tra giấy phép lần cuối, bảng nguồn trong báo cáo | `DATA_SOURCES.md` đầy đủ |
+| A | Chốt số liệu retrieval; báo cáo (kiến trúc Mermaid, giới hạn, đánh giá); slide; kịch bản demo | báo cáo bản nháp thứ Tư 9/12 |
+| B | Dọn dữ liệu, kiểm tra giấy phép lần cuối, bảng nguồn trong báo cáo; README chạy từ số 0 < 15 phút | `DATA_SOURCES.md` đầy đủ; README thử trên máy sạch |
 | C | Sanity check chấm Writing (so với ≥ 10 bài có band người chấm, nếu có) và ASR (WER trên vài mẫu); logging, thông báo lỗi thân thiện | số liệu trung thực, ghi rõ giới hạn |
-| D | Bug bash, README chạy từ số 0 < 15 phút, slide, kịch bản demo, quay video dự phòng | tập demo 2 lần |
+| Cả đội | Bug bash thứ Năm 10/12; quay video demo dự phòng | tập demo 2 lần |
 
 **Mốc:** khóa code thứ Sáu 11/12 · tập demo 12–13/12 · đệm 14/12 · **nộp 14/12**.
 
 ## 6. Nếu trễ: cắt theo thứ tự này
 
-1. Writing Task 1 (biểu đồ) · 2. Gợi ý ôn tập dựa trên lỗi lặp lại · 3. Speaking Part 3 và chỉ số phát âm gần đúng · 4. Listening nhiều section (chỉ giữ một dạng) · 5. Trau chuốt UI.
+1. Writing Task 1 (biểu đồ) · 2. Gợi ý ôn tập dựa trên lỗi lặp lại · 3. Speaking Part 3 (đã là mục mở rộng) và chỉ số phát âm gần đúng · 4. Listening nhiều section (chỉ giữ một dạng) · 5. Trau chuốt UI.
 
 **Không cắt:** crawler + dữ liệu, chấm điểm bằng luật, kiểm tra evidence, giấy phép dữ liệu.
 
@@ -119,19 +117,20 @@ Trung thực về giới hạn: **không chấm phát âm** (Pronunciation) ở 
 - **§7:** thêm `GET /listening/items`, `POST /writing/submit`, `GET /writing/prompts`, `GET /speaking/prompts`, `POST /speaking/submit`; mở rộng `/score` cho `module="listening"`.
 - **§8:** thêm rubric Writing/Speaking (bốn tiêu chí, thang 0–9, bước 0.5) và quy tắc "trả về JSON, có kiểm chứng, nhãn ước lượng".
 - **§10.7 (và câu tương ứng trong README):** hiện ghi passage phải "original, self-written". Crawl từ nguồn CC/public domain mâu thuẫn với câu này, nên cần sửa thành "tự viết **hoặc** có giấy phép cho phép dùng lại, kèm ghi nguồn và giấy phép trong `source`". Nếu không sửa, đội sẽ vi phạm chính quy tắc của mình.
+- **§1–§2:** đội 3 người (A/B/C), Speaking chỉ Part 1–2.
 - **§11:** thay danh sách phase bằng bốn mốc tuần ở trên.
 
 ## 8. Rủi ro chính
 
 | Rủi ro | Giảm thiểu |
 |---|---|
-| Phạm vi quá lớn cho 4 tuần | lát cắt mỏng + danh sách cắt (mục 6) + cổng cuối mỗi tuần |
+| Phạm vi quá lớn cho 4 tuần và 3 người | lát cắt mỏng + danh sách cắt (mục 6) + cổng cuối mỗi tuần; Speaking chỉ Part 1–2; chỉ tiêu dữ liệu đã giảm |
 | Nguồn dữ liệu có bản quyền / ToS cấm crawl | chỉ dùng nguồn trong bảng mục 3; xác minh từng nguồn trước khi crawl; ghi giấy phép |
 | LLM chấm Writing/Speaking lệch và không ổn định | nhãn "ước lượng"; chạy nhiều lần lấy trung vị; đối chiếu mẫu có điểm người chấm; nêu rõ trong báo cáo |
 | Chi phí/hạn mức API | cache theo `(passage_id, prompt_version)` như SPEC §9; mock trong CI; mỗi người dùng key riêng, không commit |
 | ASR chậm trên CPU | dùng model nhỏ (base/small), file ngắn; thử sớm trong tuần 3 |
-| Xung đột merge giữa 4 người | sở hữu theo thư mục (mục 2), CODEOWNERS, PR nhỏ, rebase hằng ngày |
-| Người thứ 4 chưa vào repo | thêm collaborator trước 18/11 |
+| Xung đột merge giữa 3 người | sở hữu theo thư mục (mục 2), CODEOWNERS, PR nhỏ, rebase hằng ngày |
+| Một người nghỉ/bận (đội chỉ 3 người, không có dự phòng) | mỗi vai có người đọc/review chéo; A nắm hợp đồng dữ liệu; cắt phạm vi theo mục 6 sớm, không đợi tuần 4 |
 
 ## 9. Nhịp làm việc của đội
 
