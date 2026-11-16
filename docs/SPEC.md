@@ -164,7 +164,7 @@ Shared enums: `topic` = `environment | technology | health | education | society
   "topic": "environment | technology | health | education | society | science | history",
   "difficulty": "band_5_6 | band_6_7 | band_7_8",
   "source": "string (required: origin note)",
-  "license": "original | public-domain | CC0-1.0 | CC-BY-4.0 | CC-BY-SA-4.0",
+  "license": "original | public-domain | CC0-1.0 | CC-BY-4.0 | CC-BY-2.5 | CC-BY-SA-4.0",
   "source_url": "string | null (required unless license is 'original')",
   "retrieved_at": "YYYY-MM-DD | null (required for crawled content)",
   "attribution": "string | null (required for CC-BY / CC-BY-SA)",
@@ -211,7 +211,7 @@ Unchanged. Vocabulary derived from the crawled corpus must use an original `defi
   "topic": "environment | technology | ...",
   "difficulty": "band_5_6 | band_6_7 | band_7_8",
   "source": "string",
-  "license": "original | public-domain | CC0-1.0 | CC-BY-4.0 | CC-BY-SA-4.0",
+  "license": "original | public-domain | CC0-1.0 | CC-BY-4.0 | CC-BY-2.5 | CC-BY-SA-4.0",
   "source_url": "string | null",
   "retrieved_at": "YYYY-MM-DD | null",
   "attribution": "string | null",
@@ -423,7 +423,7 @@ Each phase or week ends with a short report in its milestone: what was built, ho
 
 **Week 1 (16–22 Nov) — Foundations and contracts**
 - A: merge pending PRs; finish `chunk_passage`, then `retrieve`; this SPEC merged **by Wed 18 Nov**; milestones + issues created.
-- B: crawler skeleton (robots, rate limit, cache, licence field), `docs/DATA_SOURCES.md`, first source (Wikipedia API + OpenStax).
+- B: crawler skeleton (robots, rate limit, cache, licence field), `docs/DATA_SOURCES.md`, first sources (Wikipedia API + VOA Learning English, see `docs/DATA_SOURCES.md`).
 - C: schemas + tables for Writing/Listening/Speaking; `WRITING_RUBRIC_V1`; `POST /writing/submit` with a mocked LLM.
 - D: Streamlit skeleton with 5 pages; Reading flow calling the API.
 - ✅ **Gate (Sun 22 Nov):** CI green; SPEC v2 merged; RAG core tests green; ≥ 30 cleaned documents each with `source` + `license`; UI shows the Reading flow.
@@ -469,14 +469,14 @@ Each phase or week ends with a short report in its milestone: what was built, ho
 ### 13.1 Source allow-list
 `docs/DATA_SOURCES.md` lists every permitted source with: name, base URL, licence and licence URL, required attribution text, how it is fetched (API / HTML / RSS), who verified the terms and on what date. **A source not in that file must not be crawled.** Adding a source is a PR reviewed by the leader after someone has read the site's terms and `robots.txt`.
 
-Candidate sources (licence claims come from general knowledge and **must be verified against each site's current terms before first use**): Wikipedia / Simple Wikipedia (MediaWiki API), Wikinews, OpenStax textbooks, VOA Learning English (US-government content, third-party parts excluded), plus team-written and team-recorded material. Not allowed: IELTS or Cambridge/British Council/IDP material, commercial news sites, TED (NoDerivatives), anything whose terms forbid automated access.
+Sources approved so far, with the terms read on 2026-11-16 (summaries; each source still needs a human sign-off in `docs/DATA_SOURCES.md` before its adapter is written): Wikipedia (CC BY-SA 4.0), Wikinews (CC BY 4.0 / CC BY 2.5), VOA Learning English (public domain for VOA-produced items, agency and third-party material excluded), and team-written or team-recorded material. Candidates still to verify: Simple English Wikipedia, PLOS journals, NASA text. **Not allowed:** OpenStax (CC BY-NC-SA 4.0, NonCommercial), TED (CC BY-NC-ND 4.0), IELTS or Cambridge/British Council/IDP material, commercial news sites, anything whose terms forbid automated access. Earlier drafts listed OpenStax as CC BY; that was wrong. Whether to allow NonCommercial sources for a coursework demo is an open leader decision (`docs/DATA_SOURCES.md` §8).
 
 *This is engineering guidance, not legal advice.* If the corpus is ever redistributed beyond the course demo, get the licence terms (especially ShareAlike) checked.
 
 ### 13.2 Politeness rules
 - Respect `robots.txt`; skip disallowed paths.
 - Rate limit: at least 1 second between requests per host (configurable, never lower without leader approval).
-- Identify the crawler with a generic User-Agent such as `ielts-coach-ai-crawler/0.1`; do not put personal contact details in it.
+- Identify the crawler with a descriptive User-Agent such as `ielts-coach-ai-crawler/0.1 (<team-contact>) httpx/<version>`. Wikimedia requires contact information and may block clients without it, so `<team-contact>` is a **team-owned** address or page; never an individual's personal details.
 - Cache every response under `data/cache/` so a re-run does not hit the site again.
 - Prefer official APIs and bulk dumps over HTML scraping.
 
