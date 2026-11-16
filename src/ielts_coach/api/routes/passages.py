@@ -31,8 +31,8 @@ def list_passages(
         PassageMeta(
             passage_id=row.passage_id,
             title=row.title,
-            topic=row.topic,  # type: ignore[arg-type]
-            difficulty=row.difficulty,  # type: ignore[arg-type]
+            topic=row.topic,
+            difficulty=row.difficulty,
             question_count=len(row.questions),
         )
         for row in repo.list_passages(topic, difficulty)
