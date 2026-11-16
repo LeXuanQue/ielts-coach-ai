@@ -31,15 +31,18 @@ Ghi chú: GitHub hiện chỉ có 2 collaborator ngoài chủ repo (`Ignaciol0`,
 
 > Không phải tư vấn pháp lý. Trước khi crawl mỗi nguồn: đọc điều khoản, kiểm tra `robots.txt`, ưu tiên API chính thức, ghi giấy phép vào `docs/DATA_SOURCES.md`.
 
-| Nguồn | Dùng cho | Giấy phép (theo hiểu biết hiện tại, cần xác minh) | Ghi chú |
+| Nguồn | Dùng cho | Giấy phép (đọc trang chính thức ngày 16/11/2026, người thêm nguồn phải đọc lại) | Ghi chú |
 |---|---|---|---|
-| Wikipedia / Simple Wikipedia (MediaWiki API) | Reading band 6–8, ý tưởng đề Writing | CC BY-SA | Phải ghi nguồn; bản phái sinh giữ CC BY-SA |
-| Wikinews | Reading dạng tin | CC BY | Ghi nguồn |
-| OpenStax (tâm lý, xã hội, kinh tế, khoa học) | Reading band 7–8 (văn phong học thuật) | CC BY | Nguồn tốt nhất cho độ khó cao |
-| VOA Learning English | Listening (có audio + transcript), Reading band 5–6 | Nội dung do chính phủ Mỹ sản xuất, thường public domain, có phần của bên thứ ba bị loại trừ | Xác minh từng bài; trình độ khoảng B1–B2 |
-| Bài tự viết / do đội thu âm | Listening band cao, Writing/Speaking prompt | Của đội | Dùng khi nguồn ngoài không đủ |
+| Wikipedia (MediaWiki API) | Reading band 6–8, ý tưởng đề Writing | CC BY-SA 4.0 (và GFDL) | Phải ghi nguồn; bản chuyển thể giữ CC BY-SA; chỉ lấy văn bản, không lấy ảnh |
+| Wikinews | Reading dạng tin | CC BY 4.0 (sau 16/12/2024), CC BY 2.5 (2005 đến 2024) | Ghi nguồn; cần thêm `CC-BY-2.5` vào danh sách giấy phép cho phép (SPEC v2); khối lượng bài nhỏ |
+| VOA Learning English | Listening (có audio + transcript), Reading band 5–6 | Public domain với nội dung do VOA tự sản xuất | Loại bài có nguồn AP/Reuters/AFP hoặc tài liệu bên thứ ba; ghi nguồn VOA; trình độ đơn giản hóa, không phủ band 7–8 |
+| Bài tự viết / do đội thu âm | Listening band cao, Writing/Speaking prompt | Của đội | Dùng khi nguồn ngoài không đủ; viết từ danh sách chủ đề, không chép từ ngân hàng đề |
 
-**Tránh:** đề/sách IELTS, Cambridge, British Council, IDP, BBC, báo thương mại, TED (CC BY-NC-ND, cấm phái sinh), các trang cấm crawl trong ToS.
+Ứng viên chưa duyệt: Simple English Wikipedia, PLOS (CC BY 4.0, văn bản có thể quá khó), NASA (chưa rõ giấy phép phần chữ). Chi tiết và nhật ký xác minh: `docs/DATA_SOURCES.md`.
+
+**Tránh:** OpenStax (CC BY-NC-SA 4.0, cấm thương mại; bản nháp trước của tài liệu này ghi nhầm là CC BY), TED (CC BY-NC-ND, cấm phái sinh và cấm scrape), đề/sách IELTS, Cambridge, British Council, IDP, BBC, báo thương mại, các trang cấm crawl trong ToS.
+
+**Hệ quả:** bỏ OpenStax nên Reading band 7–8 chủ yếu lấy từ Wikipedia và bài tự viết, đây là phần yếu nhất của dữ liệu. Có cho phép nguồn NonCommercial trong bản demo bài tập hay không là quyết định của leader (xem `docs/DATA_SOURCES.md` mục 8).
 
 **Pipeline crawler (B làm, tái dùng phần lớn code hiện có):**
 `fetch (robots + rate-limit + cache thô) → làm sạch → khử trùng → kiểm tra giấy phép → gắn topic/difficulty → sinh câu hỏi (generation/ có kiểm tra evidence) → người duyệt → validate_data → ingest`
@@ -66,7 +69,7 @@ Trung thực về giới hạn: **không chấm phát âm** (Pronunciation) ở 
 | Ai | Việc | Xong khi |
 |---|---|---|
 | A | Merge PR #2; hoàn thành `chunk_passage` rồi `retrieve`; viết SPEC v2 (mục 7); tạo milestone + issue W1–W4 | test `needs_rag_core` xanh; SPEC v2 được duyệt **trước thứ Tư 18/11** để các vai khác làm song song |
-| B | Khung crawler (robots, rate-limit, cache, trường giấy phép); `docs/DATA_SOURCES.md`; nguồn #1 (Wikipedia API + OpenStax) | ≥ 30 văn bản sạch, mỗi cái có `source` + giấy phép |
+| B | Khung crawler (robots, rate-limit, cache, trường giấy phép); `docs/DATA_SOURCES.md`; nguồn đầu tiên (Wikipedia API + VOA Learning English) | ≥ 30 văn bản sạch, mỗi cái có `source` + giấy phép |
 | C | Schema + bảng DB cho Writing/Listening/Speaking; prompt rubric Writing v1; `POST /writing/submit` với LLM mock | test xanh, JSON bị lỗi thì retry 1 lần rồi trả 502 |
 | D | Khung Streamlit 5 trang; nối luồng Reading gọi API; chuẩn bị CI cho UI | chạy được `uv run streamlit run ui/app.py` |
 
