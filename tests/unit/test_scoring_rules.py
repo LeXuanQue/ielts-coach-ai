@@ -65,8 +65,15 @@ def test_normalize(raw: str, expected: str) -> None:
 
 @pytest.mark.parametrize(
     ("a", "b", "distance"),
-    [("", "", 0), ("abc", "abc", 0), ("abc", "abd", 1), ("abc", "ab", 1), ("ab", "abc", 1),
-     ("kitten", "sitting", 3), ("", "abc", 3)],
+    [
+        ("", "", 0),
+        ("abc", "abc", 0),
+        ("abc", "abd", 1),
+        ("abc", "ab", 1),
+        ("ab", "abc", 1),
+        ("kitten", "sitting", 3),
+        ("", "abc", 3),
+    ],
 )
 def test_levenshtein(a: str, b: str, distance: int) -> None:
     assert levenshtein(a, b) == distance
@@ -130,17 +137,33 @@ def test_true_false_notgiven(key: str, answer: str, correct: bool, error: ErrorT
         (_fill("sedum"), "sedum plant", False, "word_limit_exceeded"),
         (_fill("sedum"), "sedun plant", False, "word_limit_exceeded"),
         # key with a space: near-miss is not treated as a single-word spelling error
-        (_fill("solar power", "Fill ______. NO MORE THAN TWO WORDS."), "solar powr", False,
-         "wrong_answer"),
+        (
+            _fill("solar power", "Fill ______. NO MORE THAN TWO WORDS."),
+            "solar powr",
+            False,
+            "wrong_answer",
+        ),
         (_fill("solar power", "Fill ______. NO MORE THAN TWO WORDS."), "solar power", True, None),
-        (_fill("solar power", "Fill ______. NO MORE THAN TWO WORDS."), "the solar power", False,
-         "word_limit_exceeded"),
+        (
+            _fill("solar power", "Fill ______. NO MORE THAN TWO WORDS."),
+            "the solar power",
+            False,
+            "word_limit_exceeded",
+        ),
         # multi-word key with a single-word answer
-        (_fill("solar power", "Fill ______. NO MORE THAN TWO WORDS."), "solar", False,
-         "wrong_answer"),
+        (
+            _fill("solar power", "Fill ______. NO MORE THAN TWO WORDS."),
+            "solar",
+            False,
+            "wrong_answer",
+        ),
         # a multi-word key mixed with single-word variant: only the single word counts for spelling
-        (_fill("solar power", "Fill ______. NO MORE THAN TWO WORDS.", ["sun"]), "sin", False,
-         "spelling"),
+        (
+            _fill("solar power", "Fill ______. NO MORE THAN TWO WORDS.", ["sun"]),
+            "sin",
+            False,
+            "spelling",
+        ),
         # no stated limit: long answers are simply wrong
         (_fill("sedum", "Fill ______."), "sedum plant", False, "wrong_answer"),
     ],
