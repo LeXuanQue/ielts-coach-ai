@@ -35,7 +35,7 @@ Legend: ✅ approved for crawling (terms read, see sign-off) · 🟡 candidate, 
 ### 2.2 Wikinews — ✅
 - **Licence:** text published after 2024-12-16 is CC BY 4.0; from 2005-09-25 to 2024-12-15 CC BY 2.5; before 2005-09-25 public domain. Image licences vary. Text from other Wikimedia sites generally cannot be incorporated. ([Wikinews:Copyright](https://en.wikinews.org/wiki/Wikinews:Copyright))
 - **Reuse conditions:** attribute to "Wikinews"; check image pages if images are used (we use text only).
-- **Needs a SPEC change:** `CC-BY-2.5` must be on the licence allow-list (`schemas.ALLOWED_LICENSES`). The v2 draft of SPEC §6.1 adds it; until that merges, only post-2024-12-16 articles (`CC-BY-4.0`) are allowed.
+- **Licence allow-list:** `CC-BY-2.5` is approved (§8) and listed in SPEC §6.1. The code allow-list (`schemas.ALLOWED_LICENSES`) arrives with #15; until it merges with `CC-BY-2.5` in it, crawl only post-2024-12-16 articles (`CC-BY-4.0`).
 - **Fetching:** MediaWiki API, same etiquette and User-Agent as 2.1.
 - **Suitable for:** short news-style reading texts; volume is small, so do not rely on it for the 100-passage target.
 - **Sign-off:** terms read by ____ on ____ ; leader approval ____.
@@ -46,7 +46,7 @@ Legend: ✅ approved for crawling (terms read, see sign-off) · 🟡 candidate, 
 - **What we use:** article text and its MP3 where the item is VOA-produced. Do not use photos or logos.
 - **Fetching:** HTML pages found through `https://learningenglish.voanews.com/sitemap.xml`. `robots.txt` (read 2026-11-16) has no `Crawl-delay` and disallows patterns such as `/z/*/*/*/*`, `/comments/*`, `/embed/*`, `/podcast/sublink/*`, `/s?k=*`; article pages are not covered by those patterns, but re-check `robots.txt` at crawl time. Keep our 1 request per second limit.
 - **Level:** the language is deliberately simplified, so it fits band 5–6 Reading and Listening; it will not cover band 7–8. (Level claim is general knowledge, not measured.)
-- **Optional:** VOA asks for notice of planned use at `learningenglish@voanews.com`; whether to send one is a leader decision.
+- **Notice:** VOA asks for notice of planned use at `learningenglish@voanews.com`. The leader will send a short one (§8); crawling does not wait for it.
 - **Licence value:** `public-domain`; `attribution`: `Source: VOA Learning English (learningenglish.voanews.com), public domain.`
 - **Sign-off:** terms read by ____ on ____ ; leader approval ____.
 
@@ -100,13 +100,15 @@ The UI must show the attribution next to every crawled passage or Listening item
 5. Open a PR that adds the entry with sign-off lines filled in; leader approves.
 6. Only then write the adapter in `src/ielts_coach/crawler/`.
 
-## 8. Decisions needed from the leader
+## 8. Leader decisions
 
-1. **OpenStax / NonCommercial:** keep the strict "no NC" rule (default), or allow NC sources for a non-commercial coursework demo? Without OpenStax, band 7–8 Reading material mainly comes from Wikipedia and team-written texts, which is the weakest part of the corpus.
-2. **`CC-BY-2.5`** on the licence allow-list (needed for most Wikinews articles).
-3. **Contact string** for the User-Agent (`<team-contact>`): a shared address or project page.
-4. Whether to **notify VOA** about planned use.
-5. Whether NASA text and PLOS content are worth the verification effort.
+Decided by the leader on 2026-11-25 (issue #9).
+
+1. **OpenStax / NonCommercial:** the strict "no NC" rule stays. OpenStax and other NC sources remain excluded. Band 7–8 Reading material therefore mainly comes from Wikipedia and team-written texts, which is the weakest part of the corpus.
+2. **`CC-BY-2.5`:** approved for the licence allow-list.
+3. **Contact string** (`<team-contact>`): a project-owned mailbox, never a person's private email. The leader creates it; **it does not exist yet**. The crawler must not send requests while the User-Agent has no real contact.
+4. **VOA notice:** the leader sends a short notice to `learningenglish@voanews.com`. It is a courtesy and does not block crawling; **not sent yet**.
+5. **NASA and PLOS:** not verified for now. Both stay 🟡 and must not be crawled. Revisit only if the approved sources cannot meet the Reading target.
 
 ## 9. Verification log
 
