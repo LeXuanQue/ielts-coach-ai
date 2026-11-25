@@ -1,10 +1,55 @@
 """RAG core (owner: leader): split a passage into chunks for retrieval.
 
-Implement ``chunk_passage`` yourself. Guide: docs/LEARNING.md. Tests:
+Guide: docs/LEARNING.md. Tests:
     uv run pytest tests/unit/test_chunking.py -m needs_rag_core -x
 """
 
-from ielts_coach.schemas import Chunk
+import re
+
+from ielts_coach.schemas import Chunk, normalize_whitespace
+
+# Sentence end = . ! or ? followed by whitespace. Simple on purpose: an abbreviation such as
+# "e.g." is split too, which only makes a sentence shorter; no text is ever lost or altered.
+_SENTENCE_BREAK = re.compile(r"(?<=[.!?])\s+")
+_PARAGRAPH_BREAK = re.compile(r"\n\s*\n")
+
+
+def _check_settings(min_words: int, max_words: int, overlap_words: int) -> None:
+    if min_words < 1:
+        raise ValueError(f"min_words must be >= 1, got {min_words}")
+    if min_words > max_words:
+        raise ValueError(f"min_words ({min_words}) cannot exceed max_words ({max_words})")
+    if overlap_words < 0:
+        raise ValueError(f"overlap_words must be >= 0, got {overlap_words}")
+    if overlap_words >= max_words:
+        raise ValueError(f"overlap_words ({overlap_words}) must be smaller than max_words")
+
+
+def _split_paragraphs(text: str) -> list[list[str]]:
+    """Return the paragraphs of ``text`` as lists of whole sentences (blank ones dropped)."""
+    paragraphs = []
+    for raw in _PARAGRAPH_BREAK.split(text):
+        sentences = [s for s in _SENTENCE_BREAK.split(normalize_whitespace(raw)) if s]
+        if sentences:
+            paragraphs.append(sentences)
+    return paragraphs
+
+
+def _count_words(sentences: list[str]) -> int:
+    return sum(len(sentence.split()) for sentence in sentences)
+
+
+def _overlap_tail(sentences: list[str], budget: int) -> list[str]:
+    """The last whole sentences of ``sentences`` that together fit in ``budget`` words."""
+    tail: list[str] = []
+    used = 0
+    for sentence in reversed(sentences):
+        words = len(sentence.split())
+        if used + words > budget:
+            break
+        tail = [sentence, *tail]
+        used += words
+    return tail
 
 
 def chunk_passage(
@@ -51,4 +96,38 @@ def chunk_passage(
     Returns:
         The chunks, in reading order.
     """
-    raise NotImplementedError("TODO(leader): implement chunk_passage (see docs/LEARNING.md)")
+    _check_settings(min_words, max_words, overlap_words)
+    paragraphs = _split_paragraphs(text)
+    if not paragraphs:
+        raise ValueError("text is empty or only whitespace")
+
+    groups: list[list[str]] = []
+    buffer: list[str] = []
+    for paragraph in paragraphs:
+        for position, sentence in enumerate(paragraph):
+            words = len(sentence.split())
+            if buffer and _count_words(buffer) + words > max_words:
+                # The next sentence does not fit: close this chunk. Inside a paragraph the
+                # next chunk starts by repeating the tail of this one (the overlap), trimmed
+                # so that overlap + the new sentence still fit within max_words.
+                groups.append(buffer)
+                budget = min(overlap_words, max_words - words) if position > 0 else 0
+                buffer = _overlap_tail(buffer, budget)
+            buffer = [*buffer, sentence]
+        # A paragraph boundary is a natural cut once the chunk is big enough; a smaller
+        # buffer keeps growing into the next paragraph (this is the "merge short ones" rule).
+        if _count_words(buffer) >= min_words:
+            groups.append(buffer)
+            buffer = []
+    if buffer:
+        groups.append(buffer)
+
+    return [
+        Chunk(
+            passage_id=passage_id,
+            chunk_index=index,
+            text=" ".join(group),
+            word_count=_count_words(group),
+        )
+        for index, group in enumerate(groups)
+    ]

@@ -1,14 +1,29 @@
 """RAG core (owner: leader): find the chunks most relevant to a query.
 
-Implement ``retrieve`` yourself. Guide: docs/LEARNING.md. Tests:
+Guide: docs/LEARNING.md. Tests:
     uv run pytest tests/unit/test_retriever.py -m needs_rag_core -x
 """
+
+from typing import Any
 
 from ielts_coach.rag.store import ChunkStore
 from ielts_coach.schemas import RetrievedChunk
 
 # The only metadata fields callers may filter on (they are stored on every chunk).
 ALLOWED_FILTER_KEYS = frozenset({"topic", "difficulty"})
+
+
+def _build_where(filters: dict[str, str] | None) -> dict[str, Any] | None:
+    """Turn ``filters`` into a Chroma ``where`` clause (or ``None`` for no filtering)."""
+    if not filters:
+        return None
+    unknown = sorted(set(filters) - ALLOWED_FILTER_KEYS)
+    if unknown:
+        allowed = ", ".join(sorted(ALLOWED_FILTER_KEYS))
+        raise ValueError(f"unknown filter key(s) {unknown}; allowed: {allowed}")
+    conditions = [{key: filters[key]} for key in sorted(filters)]
+    # Chroma wants a bare condition for one filter and an explicit $and for several.
+    return conditions[0] if len(conditions) == 1 else {"$and": conditions}
 
 
 def retrieve(
@@ -51,4 +66,17 @@ def retrieve(
     Returns:
         Up to ``k`` ``RetrievedChunk`` objects, best first.
     """
-    raise NotImplementedError("TODO(leader): implement retrieve (see docs/LEARNING.md)")
+    if not query.strip():
+        raise ValueError("query must not be empty")
+    if k < 1:
+        raise ValueError(f"k must be >= 1, got {k}")
+    where = _build_where(filters)
+
+    # Same embedding model as the stored chunks, otherwise the vectors are not comparable.
+    [vector] = store.embedder.embed([query])
+    results = store.query_by_embedding(vector, n_results=k, where=where)
+
+    if min_score is not None:
+        results = [result for result in results if result.score >= min_score]
+    # The store already sorts best first; sorting again makes the contract independent of it.
+    return sorted(results, key=lambda result: result.score, reverse=True)[:k]
