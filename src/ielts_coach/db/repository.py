@@ -15,8 +15,10 @@ from ielts_coach.db.models import (
     LearnerRow,
     ListeningItemRow,
     PassageRow,
+    WritingPromptRow,
+    WritingSubmissionRow,
 )
-from ielts_coach.schemas import Passage, Question
+from ielts_coach.schemas import Passage, Question, WritingPrompt
 from ielts_coach.scoring.rules import ScoreResult
 from ielts_coach.validation import load_passages
 
@@ -228,3 +230,23 @@ class Repository:
             by_skill_tag=_bucketise(by_skill),
             by_question_type=_bucketise(by_type),
         )
+
+    # --- writing ----------------------------------------------------------
+
+    def upsert_writing_prompts(self, prompts: Iterable[WritingPrompt]) -> int:
+        """Insert or update Writing prompts; returns how many were written."""
+        count = 0
+        for prompt in prompts:
+            self.session.merge(WritingPromptRow(**prompt.model_dump()))
+            count += 1
+        self.session.commit()
+        return count
+
+    def get_writing_prompt(self, prompt_id: str) -> WritingPromptRow | None:
+        return self.session.get(WritingPromptRow, prompt_id)
+
+    def save_writing_submission(self, submission: WritingSubmissionRow) -> WritingSubmissionRow:
+        """Store one graded essay and return it with its new ``id``."""
+        self.session.add(submission)
+        self.session.commit()
+        return submission
