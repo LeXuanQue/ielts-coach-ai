@@ -13,6 +13,7 @@ from ielts_coach.db.models import (
     ErrorLogRow,
     GeneratedQuestionRow,
     LearnerRow,
+    ListeningItemRow,
     PassageRow,
 )
 from ielts_coach.schemas import Passage, Question
@@ -82,6 +83,10 @@ class Repository:
                     topic=passage.topic,
                     difficulty=passage.difficulty,
                     source=passage.source,
+                    license=passage.license,
+                    source_url=passage.source_url,
+                    retrieved_at=passage.retrieved_at,
+                    attribution=passage.attribution,
                     text=passage.text,
                     questions=[q.model_dump(mode="json") for q in passage.questions],
                 )
@@ -141,14 +146,17 @@ class Repository:
         self.session.commit()
 
     def find_question(self, question_id: str) -> Question | None:
-        """Look in the fixture passages first, then in cached LLM-generated questions."""
-        passage_id = passage_id_of(question_id)
+        """Look in passages, then listening items, then cached LLM-generated questions."""
+        passage_id = passage_id_of(question_id)  # also works for listening ids (l_001_q03)
 
-        passage = self.session.get(PassageRow, passage_id)
-        if passage is not None:
-            for raw in passage.questions:
-                if raw["question_id"] == question_id:
-                    return Question.model_validate(raw)
+        for owner in (
+            self.session.get(PassageRow, passage_id),
+            self.session.get(ListeningItemRow, passage_id),
+        ):
+            if owner is not None:
+                for raw in owner.questions:
+                    if raw["question_id"] == question_id:
+                        return Question.model_validate(raw)
 
         cached = self.session.scalars(
             select(GeneratedQuestionRow).where(GeneratedQuestionRow.passage_id == passage_id)

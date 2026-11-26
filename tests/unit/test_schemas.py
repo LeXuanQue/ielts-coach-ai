@@ -31,6 +31,7 @@ def make_passage(**overrides: Any) -> dict[str, Any]:
         "topic": "environment",
         "difficulty": "band_6_7",
         "source": "Original text written for tests.",
+        "license": "original",
         "text": "Roofs are hot.\n\nThe soil acts as insulation.",
         "questions": [make_question()],
     }
