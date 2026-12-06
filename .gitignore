@@ -18,5 +18,11 @@ htmlcov/
 data/chroma/
 *.db
 
+# Audio stays out of git (SPEC 13.4) except the three Listening demo recordings
+data/raw/audio/*
+!data/raw/audio/l_001.wav
+!data/raw/audio/l_002.wav
+!data/raw/audio/l_003.wav
+
 # Local tool state
 .omc/

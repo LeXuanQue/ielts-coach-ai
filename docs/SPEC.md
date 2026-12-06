@@ -492,6 +492,8 @@ fetch → clean → deduplicate → licence check → label (topic, difficulty)
 ### 13.4 Audio rule
 Audio files are **not committed** to git. `data/raw/audio/` is gitignored; each Listening JSON stores `audio_sha256`, and `scripts/ingest_listening.py` verifies the hash. A source URL (or an instruction for team-recorded files) lets any teammate fetch the same audio. Preferred audio: allow-listed source audio, otherwise team recordings. Local TTS is a fallback only after its model licence is verified; do not use unofficial online TTS endpoints.
 
+**Exception (leader decision, 2026-12-06):** the three Listening demo recordings `data/raw/audio/l_001.wav`, `l_002.wav` and `l_003.wav` (about 9 MB in total) may be committed. They are synthesised from team-written scripts with the Windows speech synthesizer, which only runs on Windows, so other machines cannot regenerate them. Conditions: each Listening JSON keeps `audio_sha256`; the script and steps that regenerate the audio are in the repo; the licence of the voice is recorded in `docs/DATA_SOURCES.md` (not verified yet); no other audio, such as learner recordings or crawled MP3s, is ever committed. `.gitignore` enforces this by ignoring everything in `data/raw/audio/` except these three files.
+
 ---
 
 ## 14. LLM Rubric Grading (Writing & Speaking)

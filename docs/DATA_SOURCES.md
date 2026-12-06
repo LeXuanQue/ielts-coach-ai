@@ -55,6 +55,7 @@ Legend: ✅ approved for crawling (terms read, see sign-off) · 🟡 candidate, 
 - Write from a topic list, **not** from existing IELTS question banks or prep websites; do not paraphrase them closely.
 - If an LLM drafted any text, say so in `source` (for example `drafted with an LLM, rewritten by <initials>`) and edit it substantially; the copyright status of purely machine-written text is unsettled.
 - Team recordings: only record people who agreed, and keep the file out of git (SPEC §13.4).
+- Synthesised Listening audio (exception, 2026-12-06): `data/raw/audio/l_001.wav` to `l_003.wav` were generated from team-written scripts with the Windows speech synthesizer (voice: Microsoft David Desktop). **The voice licence is not verified yet.** The author links the terms they checked in PR #21; until then treat these files as demo-only and do not redistribute them outside the course. They are committed under the exception in SPEC §13.4.
 
 ## 3. Candidates (not yet approved)
 
@@ -102,13 +103,14 @@ The UI must show the attribution next to every crawled passage or Listening item
 
 ## 8. Leader decisions
 
-Decided by the leader on 2026-11-25 (issue #9).
+Items 1–5 were decided by the leader on 2026-11-25 (issue #9); item 6 on 2026-12-06.
 
 1. **OpenStax / NonCommercial:** the strict "no NC" rule stays. OpenStax and other NC sources remain excluded. Band 7–8 Reading material therefore mainly comes from Wikipedia and team-written texts, which is the weakest part of the corpus.
 2. **`CC-BY-2.5`:** approved for the licence allow-list.
 3. **Contact string** (`<team-contact>`): a project-owned mailbox, never a person's private email. The leader creates it; **it does not exist yet**. The crawler must not send requests while the User-Agent has no real contact.
 4. **VOA notice:** the leader sends a short notice to `learningenglish@voanews.com`. It is a courtesy and does not block crawling; **not sent yet**.
 5. **NASA and PLOS:** not verified for now. Both stay 🟡 and must not be crawled. Revisit only if the approved sources cannot meet the Reading target.
+6. **Audio in git:** the three Listening demo WAV files (about 9 MB in total) may be committed as an exception to SPEC §13.4, because the Windows speech synthesizer cannot be run on other systems. The conditions are in SPEC §13.4. The licence of the voice still has to be verified (see 2.4).
 
 ## 9. Verification log
 
