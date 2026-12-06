@@ -17,9 +17,11 @@ from ielts_coach.db.repository import Repository
 
 @lru_cache
 def get_engine(url: str, passages_dir: Path) -> Engine:
-    """Create the engine once per database, ensure the tables exist and seed the passages.
+    """Create the engine once per database, ensure the tables exist and seed the content.
 
-    Seeding here means ``/score`` and ``/passages`` work without the raw JSON at request time.
+    Passages come from ``passages_dir``; listening items, Writing and Speaking prompts from
+    its sibling folders (``listening/``, ``writing/``, ``speaking/``) when they exist.
+    Seeding here means the routes work without the raw JSON at request time.
     """
     database = make_url(url).database
     if database and database != ":memory:":
@@ -28,7 +30,9 @@ def get_engine(url: str, passages_dir: Path) -> Engine:
     engine = create_engine(url)
     Base.metadata.create_all(engine)
     with Session(engine) as session:
-        Repository(session).seed_from_directory(passages_dir)
+        repo = Repository(session)
+        repo.seed_from_directory(passages_dir)
+        repo.seed_content(passages_dir.parent)
     return engine
 
 

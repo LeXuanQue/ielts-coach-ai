@@ -3,7 +3,8 @@
 The result is always an estimate, never an official IELTS score.
 """
 
-from typing import Annotated
+from datetime import datetime
+from typing import Annotated, Literal
 
 from fastapi import APIRouter, Depends, HTTPException, status
 from fastapi.responses import JSONResponse
@@ -15,7 +16,7 @@ from ielts_coach.db.repository import Repository
 from ielts_coach.db.session import get_repository
 from ielts_coach.generation.prompts import WRITING_RUBRIC_VERSION
 from ielts_coach.generation.rubric import AnthropicRubricLLM, RubricError, RubricLLM
-from ielts_coach.schemas import NonEmptyStr, WritingFeedback
+from ielts_coach.schemas import NonEmptyStr, Topic, WritingFeedback
 from ielts_coach.writing.grader import count_words, grade_essay
 
 router = APIRouter(tags=["writing"])
@@ -28,6 +29,27 @@ class WritingSubmitRequest(BaseModel):
     learner_id: int
     prompt_id: NonEmptyStr
     essay_text: str
+
+
+class WritingPromptOut(BaseModel):
+    prompt_id: str
+    task: str
+    topic: str
+    prompt_text: str
+    min_words: int
+    time_limit_minutes: int
+
+
+class WritingSubmissionOut(BaseModel):
+    submission_id: int
+    prompt_id: str
+    word_count: int
+    overall_band: float
+    criteria: dict[str, object]
+    strengths: list[str]
+    improvements: list[str]
+    essay_text: str
+    created_at: datetime
 
 
 def error_response(status_code: int, code: str, detail: str) -> JSONResponse:
@@ -111,3 +133,46 @@ def submit(
         rubric_version=WRITING_RUBRIC_VERSION,
         model=settings.llm_model,
     )
+
+
+@router.get("/writing/prompts", response_model=list[WritingPromptOut])
+def list_prompts(
+    repo: Annotated[Repository, Depends(get_repository)],
+    task: Literal["task_2"] | None = None,
+    topic: Topic | None = None,
+) -> list[WritingPromptOut]:
+    """List the team-written Writing prompts."""
+    return [
+        WritingPromptOut(
+            prompt_id=row.prompt_id,
+            task=row.task,
+            topic=row.topic,
+            prompt_text=row.prompt_text,
+            min_words=row.min_words,
+            time_limit_minutes=row.time_limit_minutes,
+        )
+        for row in repo.list_writing_prompts(task, topic)
+    ]
+
+
+@router.get("/learners/{learner_id}/writing", response_model=list[WritingSubmissionOut])
+def history(
+    learner_id: int, repo: Annotated[Repository, Depends(get_repository)]
+) -> list[WritingSubmissionOut]:
+    """The learner's past submissions, newest first."""
+    if repo.get_learner(learner_id) is None:
+        raise HTTPException(status.HTTP_404_NOT_FOUND, f"Learner {learner_id} not found")
+    return [
+        WritingSubmissionOut(
+            submission_id=row.id,
+            prompt_id=row.prompt_id,
+            word_count=row.word_count,
+            overall_band=row.overall_band,
+            criteria=row.criteria,
+            strengths=row.strengths,
+            improvements=row.improvements,
+            essay_text=row.essay_text,
+            created_at=row.created_at,
+        )
+        for row in repo.writing_history(learner_id)
+    ]

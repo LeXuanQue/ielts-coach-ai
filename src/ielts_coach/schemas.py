@@ -383,6 +383,8 @@ class SpeakingFeedback(_Frozen):
     criteria: SpeakingCriteria
     pronunciation: None = None
     overall_band: Band
+    strengths: tuple[NonEmptyStr, ...] = ()
+    improvements: tuple[NonEmptyStr, ...] = ()
     is_estimate: Literal[True] = True
     is_partial: Literal[True] = True
     asr_model: NonEmptyStr

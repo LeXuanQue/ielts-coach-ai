@@ -18,7 +18,7 @@ class ScoreRequest(BaseModel):
     learner_id: int
     question_id: str
     user_answer: str
-    module: Literal["reading", "vocab"]
+    module: Literal["reading", "vocab", "listening"]
 
 
 class ScoreResponse(BaseModel):
