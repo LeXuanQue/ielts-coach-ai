@@ -64,7 +64,9 @@ Honest limits: **pronunciation is not scored** in this version, only approximate
 
 ## 5. Weekly plan
 
-Data targets for a 3-person team: Reading ≥ 100 passages ingested (≥ 30 reviewed by hand), Listening ≥ 8, Writing ≥ 15 prompts, Speaking ≥ 30 prompts (Parts 1–2), Vocab ≥ 100 entries.
+> **Re-dated on 25 Nov 2026** because Week 1 slipped. The team Google Doc is the single source of truth for deadlines; this section keeps who-does-what. Gates: **catch-up Sun 29 Nov** (the Week 1 gate, plus schemas and `/writing/submit` merged), **feature freeze Sun 6 Dec** (Week 2 and Week 3 work), **final week Sun 13 Dec**; report draft Wed 9 Dec, bug bash Thu 10 Dec, code freeze Fri 11 Dec, submission Mon 14 Dec.
+
+Data targets for a 3-person team (lowered on 25 Nov 2026): Reading ≥ 40 passages ingested (≥ 20 reviewed by hand), Listening ≥ 4, Writing ≥ 10 prompts, Speaking ≥ 15 prompts (Parts 1–2), Vocab ≥ 50 entries.
 
 ### Week 1 (16–22 Nov) — Foundations and contracts
 | Who | Work | Done when |
@@ -73,22 +75,22 @@ Data targets for a 3-person team: Reading ≥ 100 passages ingested (≥ 30 revi
 | B | Crawler skeleton (robots, rate limit, cache, licence field); sign off `docs/DATA_SOURCES.md`; first sources (Wikipedia API + VOA Learning English); Streamlit skeleton with 5 pages + Reading flow calling the API | ≥ 30 clean documents, each with `source` + licence; `uv run streamlit run ui/app.py` works |
 | C | Schemas + DB tables for Writing/Listening/Speaking (A reviews); Writing rubric prompt v1; `POST /writing/submit` with a mocked LLM | tests green; invalid JSON is retried once, then returns 502 |
 
-**Gate (Sunday 22 Nov):** CI green, SPEC v2 merged, RAG core done, ≥ 30 clean crawled documents, UI shows the Reading flow.
+**Gate (re-dated from 22 Nov to the catch-up gate on Sunday 29 Nov):** CI green, SPEC v2 merged, RAG core done, ≥ 30 clean crawled documents, UI shows the Reading flow.
 
 ### Week 2 (23–29 Nov) — Data at scale + Writing/Listening core
 | Who | Work | Done when |
 |---|---|---|
-| A | Ingest real data; real `/passages/search`; start the 20-query retrieval eval set; Listening backend (ingest, `/listening/*`, rule-based scoring) on top of C's tables | passages can be found by topic/difficulty/free-text query; `/listening/*` has tests |
-| B | Crawl ≥ 150 Reading candidates + Listening audio/transcripts; generate questions + evidence check; the team splits hand review; finish the Reading + Vocab pages | ≥ 100 passages ingested, ≥ 30 reviewed by hand |
+| A | Ingest real data; real `/passages/search`; Listening backend (ingest, `/listening/*`, rule-based scoring) on top of C's tables | passages can be found by topic/difficulty/free-text query; `/listening/*` has tests |
+| B | Crawl Reading candidates + Listening audio/transcripts; generate questions + evidence check; the team splits hand review; finish the Reading + Vocab pages | ≥ 40 passages ingested, ≥ 20 reviewed by hand; ≥ 4 Listening items |
 | C | Writing end-to-end + history; Writing page (textarea, word count, timer, feedback view) | `/writing/*` has tests, LLM always mocked in CI; Writing demo from the UI |
 
-**Gate (29 Nov):** demo Reading + Vocab + Writing from the UI, ≥ 100 passages in Chroma, Listening backend returns audio + questions.
+**Gate (merged into the feature freeze, 6 Dec):** demo Reading + Vocab + Writing from the UI, ≥ 40 passages in Chroma, Listening backend returns audio + questions.
 
 ### Week 3 (30 Nov–6 Dec) — Speaking, Listening UI, progress
 | Who | Work | Done when |
 |---|---|---|
-| A | Listening page (audio player); `GET /learners/{id}/progress` across modules + Progress page; tune chunk size/overlap from eval numbers; review | first real hit@3/MRR numbers (not invented); Listening + Progress pages work |
-| B | Gap-filling crawl for under-represented topics; Speaking Part 1/2 prompt set (≥ 30, self-written); grow Vocab from the corpus | balanced topic/difficulty distribution |
+| A | Listening page (audio player); `GET /learners/{id}/progress` across modules + Progress page; review | Listening + Progress pages work |
+| B | Gap-filling crawl for under-represented topics; Speaking Part 1/2 prompt set (≥ 15) and ≥ 10 Writing prompts (self-written); grow Vocab to ≥ 50 from the corpus | balanced topic/difficulty distribution |
 | C | Speaking: accept an audio file, faster-whisper, fluency metrics, LLM rubric; Speaking page (recorder, Part 2 timer: 1 minute prep + 2 minutes speaking) | `POST /speaking/submit` runs on a real machine with a sample recording |
 
 **Gate (Sunday 6 Dec) = FEATURE FREEZE:** every skill has a working UI flow. From here only fixes. If a skill is behind, cut using section 6 instead of moving the milestone.
@@ -96,7 +98,7 @@ Data targets for a 3-person team: Reading ≥ 100 passages ingested (≥ 30 revi
 ### Week 4 (7–13 Dec) — Evaluation, hardening, submission
 | Who | Work | Done when |
 |---|---|---|
-| A | Final retrieval numbers; report (Mermaid architecture, limits, evaluation); slides; demo script | report draft by Wed 9 Dec |
+| A | 20-query retrieval eval set with real hit@3/MRR (optional if time allows: tune chunk size/overlap); report (Mermaid architecture, limits, evaluation); slides; demo script | report draft by Wed 9 Dec |
 | B | Data cleanup, final licence check, source table for the report; README that runs from zero in < 15 minutes | `DATA_SOURCES.md` complete; README tried on a clean machine |
 | C | Sanity check of Writing scoring (against ≥ 10 essays with a human-assigned band, if available) and ASR (WER on a few samples); logging, friendly error messages | honest numbers, limits stated |
 | Whole team | Bug bash on Thu 10 Dec; record a backup demo video | two demo rehearsals |

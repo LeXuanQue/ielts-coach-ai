@@ -37,7 +37,7 @@ Legend: ✅ approved for crawling (terms read, see sign-off) · 🟡 candidate, 
 - **Reuse conditions:** attribute to "Wikinews"; check image pages if images are used (we use text only).
 - **Licence allow-list:** `CC-BY-2.5` is approved (§8) and listed in SPEC §6.1. The code allow-list (`schemas.ALLOWED_LICENSES`) arrives with #15; until it merges with `CC-BY-2.5` in it, crawl only post-2024-12-16 articles (`CC-BY-4.0`).
 - **Fetching:** MediaWiki API, same etiquette and User-Agent as 2.1.
-- **Suitable for:** short news-style reading texts; volume is small, so do not rely on it for the 100-passage target.
+- **Suitable for:** short news-style reading texts; volume is small, so do not rely on it for the Reading passage target (≥ 40).
 - **Sign-off:** terms read by ____ on ____ ; leader approval ____.
 
 ### 2.3 VOA Learning English — ✅ for items produced exclusively by VOA
