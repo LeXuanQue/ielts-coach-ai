@@ -41,7 +41,7 @@ Candidates not yet approved: Simple English Wikipedia, PLOS (CC BY 4.0, text may
 
 **Avoid:** OpenStax (CC BY-NC-SA 4.0, non-commercial; an earlier draft of this document wrongly said CC BY), TED (CC BY-NC-ND, no derivatives and no scraping), IELTS books/tests, Cambridge, British Council, IDP, BBC, commercial news sites, and any site whose ToS forbids crawling.
 
-**Consequence:** with OpenStax excluded, Reading band 7–8 comes mainly from Wikipedia and self-written texts; this is the weakest part of the data. Whether NonCommercial sources may be used in a coursework demo is the leader's decision (see `docs/DATA_SOURCES.md` section 8).
+**Consequence:** with OpenStax excluded, Reading band 7–8 comes mainly from Wikipedia and self-written texts; this is the weakest part of the data. The leader decided on 2026-11-25 that NonCommercial sources stay excluded, also for the coursework demo (see `docs/DATA_SOURCES.md` section 8).
 
 **Crawler pipeline (B builds it, reusing most of the existing code):**
 `fetch (robots + rate limit + raw cache) → clean → deduplicate → check licence → tag topic/difficulty → generate questions (generation/ with evidence check) → human review → validate_data → ingest`
