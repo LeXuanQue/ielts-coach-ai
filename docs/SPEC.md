@@ -425,22 +425,22 @@ Each phase or week ends with a short report in its milestone: what was built, ho
 - A: merge pending PRs; finish `chunk_passage`, then `retrieve`; this SPEC merged **by Wed 18 Nov**; milestones + issues created.
 - B: crawler skeleton (robots, rate limit, cache, licence field), `docs/DATA_SOURCES.md` sign-offs, first sources (Wikipedia API + VOA Learning English, see `docs/DATA_SOURCES.md`); Streamlit skeleton with 5 pages; Reading flow calling the API.
 - C: schemas + tables for Writing/Listening/Speaking (A reviews); `WRITING_RUBRIC_V1`; `POST /writing/submit` with a mocked LLM.
-- ✅ **Gate (Sun 22 Nov):** CI green; SPEC v2 merged; RAG core tests green; ≥ 30 cleaned documents each with `source` + `license`; UI shows the Reading flow.
+- ✅ **Gate (re-dated on 25 Nov to the catch-up gate, Sun 29 Nov; the team Google Doc is the source of truth for deadlines):** CI green; SPEC v2 merged; RAG core tests green; ≥ 30 cleaned documents each with `source` + `license`; UI shows the Reading flow.
 
 **Week 2 (23–29 Nov) — Data at scale, Writing, Listening core**
-- A: ingest real data; `/passages/search` real; start the 20-query retrieval eval set; Listening backend (ingest, `/listening/...`, scoring) on top of C's tables.
-- B: ≥ 150 Reading candidates + Listening audio/transcripts; generate questions with the evidence check; team reviews by hand; Reading + Vocab pages complete.
+- A: ingest real data; `/passages/search` real; Listening backend (ingest, `/listening/...`, scoring) on top of C's tables.
+- B: Reading candidates + Listening audio/transcripts; generate questions with the evidence check; team reviews by hand; Reading + Vocab pages complete.
 - C: Writing end-to-end with history; Writing page (textarea, word count, timer, feedback view).
-- ✅ **Gate (Sun 29 Nov):** Reading + Vocab + Writing demo from the UI; ≥ 100 passages ingested, ≥ 30 reviewed by hand; Listening backend returns audio + public questions.
+- ✅ **Gate (merged into the feature freeze, Sun 6 Dec):** Reading + Vocab + Writing demo from the UI; ≥ 40 passages ingested, ≥ 20 reviewed by hand; Listening backend returns audio + public questions.
 
 **Week 3 (30 Nov–6 Dec) — Speaking, Listening UI, progress**
-- A: Listening page (audio player); `/learners/{id}/progress` across modules + Progress page; tune chunk size/overlap from eval numbers; review.
-- B: gap-filling crawl for under-represented topics; ≥ 30 Speaking prompts (self-written, Parts 1–2); Vocab growth.
+- A: Listening page (audio player); `/learners/{id}/progress` across modules + Progress page; review.
+- B: gap-filling crawl for under-represented topics; ≥ 15 Speaking prompts (self-written, Parts 1–2) and ≥ 10 Writing prompts; Vocab growth to ≥ 50.
 - C: Speaking (`/speaking/submit`: ASR, metrics, rubric) and Speaking page (recorder, Part 2 timers).
 - ✅ **Gate (Sun 6 Dec) = FEATURE FREEZE:** every skill has a working UI flow; from here only fixes. If a skill is behind, cut in this order (Writing Task 1, coaching, Speaking Part 3, extra Listening types, UI polish) instead of slipping the freeze.
 
 **Week 4 (7–13 Dec) — Evaluation, hardening, submission**
-- A: final retrieval numbers; report draft by Wed 9 Dec (architecture diagram in Mermaid, limits, evaluation); slides; demo script.
+- A: 20-query retrieval eval set with real numbers (optional: tune chunk size/overlap); report draft by Wed 9 Dec (architecture diagram in Mermaid, limits, evaluation); slides; demo script.
 - B: data cleanup, final licence check, source table for the report; README that runs from zero in < 15 minutes.
 - C: Writing and ASR sanity checks (§14); structured logging, friendly errors.
 - All: bug bash on Thu 10 Dec; backup demo video.
@@ -451,7 +451,7 @@ Each phase or week ends with a short report in its milestone: what was built, ho
 ## 12. Definition of Done (v2)
 
 - A learner can: create a profile → complete at least one flow in **each** of Reading, Vocab, Listening, Writing and Speaking → see progress (accuracy for rule-scored modules, band trend for Writing/Speaking).
-- Data targets (adjust by leader decision): Reading ≥ 100 passages ingested, ≥ 30 reviewed by hand; Listening ≥ 8 reviewed items; Writing ≥ 15 prompts; Speaking ≥ 30 prompts (Parts 1–2); Vocab ≥ 100 entries.
+- Data targets (adjust by leader decision): Reading ≥ 40 passages ingested, ≥ 20 reviewed by hand; Listening ≥ 4 reviewed items; Writing ≥ 10 prompts; Speaking ≥ 15 prompts (Parts 1–2); Vocab ≥ 50 entries (lowered on 25 Nov 2026).
 - Every content item has `source` and an allow-listed `license`; `docs/DATA_SOURCES.md` is complete.
 - All non-`needs_rag_core` tests green; lint + type checks clean; LLM and ASR mocked in CI.
 - Retrieval eval reported with real numbers (hit@3, MRR on 20 hand-written queries). Writing/Speaking checks reported honestly, including when no human-rated reference data was available (§14).
