@@ -4,7 +4,16 @@ Implement ``chunk_passage`` yourself. Guide: docs/LEARNING.md. Tests:
     uv run pytest tests/unit/test_chunking.py -m needs_rag_core -x
 """
 
-from ielts_coach.schemas import Chunk
+import re
+
+from ielts_coach.schemas import Chunk, normalize_whitespace
+
+_SENTENCE_BREAK = re.compile(r"(?<=[.!?])\s+")
+_PARAGRAPH_BREAK = re.compile(r"\n\s*\n")
+
+
+def _words(sentences: list[str]) -> int:
+    return sum(len(s.split()) for s in sentences)
 
 
 def chunk_passage(
@@ -51,4 +60,52 @@ def chunk_passage(
     Returns:
         The chunks, in reading order.
     """
-    raise NotImplementedError("TODO(leader): implement chunk_passage (see docs/LEARNING.md)")
+    if min_words < 1 or min_words > max_words:
+        raise ValueError(f"invalid min_words={min_words} / max_words={max_words}")
+    if overlap_words < 0 or overlap_words >= max_words:
+        raise ValueError(f"invalid overlap_words={overlap_words}")
+    if not text.strip():
+        raise ValueError("text is blank")
+
+    # (sentence, paragraph number) in reading order.
+    items: list[tuple[str, int]] = []
+    for p_no, paragraph in enumerate(_PARAGRAPH_BREAK.split(text)):
+        for sentence in _SENTENCE_BREAK.split(normalize_whitespace(paragraph)):
+            if sentence:
+                items.append((sentence, p_no))
+
+    groups: list[list[str]] = []
+    buffer: list[str] = []
+    prev_para = items[0][1]
+    for sentence, p_no in items:
+        n = len(sentence.split())
+        new_paragraph = p_no != prev_para
+        if buffer and new_paragraph and _words(buffer) >= min_words:
+            groups.append(buffer)
+            buffer = []
+        elif buffer and _words(buffer) + n > max_words:
+            groups.append(buffer)
+            overlap: list[str] = []
+            if not new_paragraph and overlap_words > 0:
+                for prev in reversed(buffer):
+                    candidate = [prev, *overlap]
+                    if _words(candidate) > overlap_words or len(candidate) >= len(buffer):
+                        break
+                    overlap = candidate
+                if _words(overlap) + n > max_words:
+                    overlap = []
+            buffer = overlap
+        buffer.append(sentence)
+        prev_para = p_no
+    if buffer:
+        groups.append(buffer)
+
+    return [
+        Chunk(
+            passage_id=passage_id,
+            chunk_index=i,
+            text=" ".join(group),
+            word_count=len(" ".join(group).split()),
+        )
+        for i, group in enumerate(groups)
+    ]
