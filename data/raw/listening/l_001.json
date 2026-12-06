@@ -1,0 +1,78 @@
+{
+  "listening_id": "l_001",
+  "title": "Joining the Riverside Sports Centre",
+  "topic": "health",
+  "difficulty": "band_5_6",
+  "source": "Original script written for the IELTS Coach AI project (2026); audio synthesised locally with the Windows speech synthesizer (Microsoft David Desktop).",
+  "license": "original",
+  "source_url": null,
+  "audio_file": "l_001.wav",
+  "audio_sha256": "04c77c7eac665468f816518b1d741b8513692c3f686bd66864252775fef28f12",
+  "duration_seconds": 68.4,
+  "transcript": "Good morning, and thank you for calling the Riverside Sports Centre. My name is Anna, and I can tell you about our membership options. We have two main types of membership. The standard membership costs thirty-two pounds a month and lets you use the gym and the swimming pool at any time. The off-peak membership is cheaper, at twenty-one pounds a month, but you can only come in before four o'clock on weekdays. All new members must book an induction session before they use the gym. The induction lasts forty-five minutes, and a trainer shows you how to use the machines safely. Our most popular classes are yoga and indoor cycling. Yoga classes take place on Tuesday and Thursday evenings, and they are free for standard members. If you want to join today, please bring a photo and proof of your address to the main reception. Parking is free for members, but please use the car park behind the tennis courts, because the front car park is for visitors only.",
+  "questions": [
+    {
+      "question_id": "l_001_q01",
+      "type": "fill_blank",
+      "question_text": "The standard membership costs ____ pounds a month.",
+      "correct_answer": "thirty-two",
+      "accepted_variants": [
+        "32",
+        "thirty two"
+      ],
+      "explanation": "Anna says the standard membership costs thirty-two pounds a month.",
+      "skill_tag": "detail",
+      "evidence": "The standard membership costs thirty-two pounds a month"
+    },
+    {
+      "question_id": "l_001_q02",
+      "type": "multiple_choice",
+      "question_text": "Off-peak members can only use the centre",
+      "options": [
+        "A. at weekends",
+        "B. before four o'clock on weekdays",
+        "C. after six o'clock in the evening"
+      ],
+      "correct_answer": "B",
+      "explanation": "Off-peak members can only come in before four o'clock on weekdays.",
+      "skill_tag": "detail",
+      "evidence": "you can only come in before four o'clock on weekdays"
+    },
+    {
+      "question_id": "l_001_q03",
+      "type": "fill_blank",
+      "question_text": "The induction session lasts ____ minutes.",
+      "correct_answer": "forty-five",
+      "accepted_variants": [
+        "45",
+        "forty five"
+      ],
+      "explanation": "The induction lasts forty-five minutes.",
+      "skill_tag": "detail",
+      "evidence": "The induction lasts forty-five minutes"
+    },
+    {
+      "question_id": "l_001_q04",
+      "type": "multiple_choice",
+      "question_text": "Which class is free for standard members?",
+      "options": [
+        "A. Yoga",
+        "B. Indoor cycling",
+        "C. Swimming lessons"
+      ],
+      "correct_answer": "A",
+      "explanation": "Yoga classes are free for standard members.",
+      "skill_tag": "detail",
+      "evidence": "Yoga classes take place on Tuesday and Thursday evenings, and they are free for standard members."
+    },
+    {
+      "question_id": "l_001_q05",
+      "type": "fill_blank",
+      "question_text": "Members should park behind the ____ courts.",
+      "correct_answer": "tennis",
+      "explanation": "Members should use the car park behind the tennis courts.",
+      "skill_tag": "detail",
+      "evidence": "please use the car park behind the tennis courts"
+    }
+  ]
+}

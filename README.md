@@ -1,106 +1,117 @@
 # IELTS Coach AI
 
-AI coaching system for IELTS learners. **MVP scope: Reading + Vocabulary.**
+AI coaching system for IELTS learners covering the four skills plus vocabulary.
+
+| Skill | What the learner does | How it is scored |
+|---|---|---|
+| Reading | read a passage (or find one with RAG search), answer TFNG / headings / MCQ / gap-fill | deterministic rules |
+| Listening | play a recording, answer gap-fill / MCQ, then see the transcript | deterministic rules |
+| Vocabulary | multiple-choice quiz by topic and band | deterministic rules |
+| Writing Task 2 | write an essay with word count and timer | LLM rubric (TR, CC, LR, GRA) → **estimated** band |
+| Speaking Part 1/2 | record an answer in the browser | faster-whisper ASR + fluency metrics + LLM rubric → **estimated**, partial band (no pronunciation) |
 
 - Passages are retrieved with RAG (ChromaDB + `all-MiniLM-L6-v2`).
-- An LLM (Claude) *generates* questions and *explains* answers.
-- Answers are scored by **deterministic rules, never by the LLM**.
+- An LLM (Claude) generates extra Reading questions (evidence-checked) and grades Writing/Speaking against a rubric.
+  Its output is validated against a schema, retried once, and every band is labelled as an estimate.
+- Reading, Listening and Vocab answers are scored by **deterministic rules, never by the LLM**.
 
-See `docs/SPEC.md` for the full spec, data contracts, and phase plan.
+See `docs/SPEC.md` for the spec, data contracts and API.
 
 ## Requirements
 
-- [uv](https://docs.astral.sh/uv/) ≥ 0.4 (it installs Python 3.11 for you)
+- [uv](https://docs.astral.sh/uv/) ≥ 0.4 (it installs Python 3.11 for you). If `uv` is not on your PATH,
+  `python -m uv ...` works too.
 - Git
 
-## Setup
+## Quick start (≈ 10 minutes)
 
 ```bash
 git clone <repo-url> ielts-coach-ai
 cd ielts-coach-ai
-uv sync                      # creates .venv with Python 3.11 + all deps
-cp .env.example .env         # Windows PowerShell: Copy-Item .env.example .env
+uv sync --all-extras                     # deps + faster-whisper for Speaking
+cp .env.example .env                     # PowerShell: Copy-Item .env.example .env
+# put your ANTHROPIC_API_KEY in .env (needed only for Writing, Speaking and question generation)
+
+uv run python -m ielts_coach.scripts.validate_data   # check every content file
+uv run python -m ielts_coach.scripts.ingest          # passages -> Chroma (downloads MiniLM, ~90 MB)
+uv run python -m ielts_coach.scripts.ingest_vocab    # vocab -> Chroma
+
+uv run uvicorn ielts_coach.api.main:app              # terminal 1: API on :8000
+uv run streamlit run ui/app.py                       # terminal 2: UI on :8501
 ```
 
-Fill `ANTHROPIC_API_KEY` in `.env` (only needed from Phase 4, question generation).
+Open <http://localhost:8501>, create a learner profile in the sidebar and pick a skill.
+API docs: <http://127.0.0.1:8000/docs>. Health check: <http://127.0.0.1:8000/health>.
 
-> Low disk space on C:? Set `UV_CACHE_DIR` to another drive before `uv sync`,
-> e.g. `$env:UV_CACHE_DIR='F:\.uv-cache'`.
+Without an API key, Reading, Listening, Vocab and Progress work fully; Writing/Speaking
+submissions return `503 ANTHROPIC_API_KEY is not configured`.
 
-## Run the API
+The first Speaking submission downloads the faster-whisper `base.en` model (~140 MB) and takes
+~20 s to load; later ones take a few seconds. Change the size with `ASR_MODEL` in `.env`.
 
-```bash
-uv run uvicorn ielts_coach.api.main:app --reload
-```
+> Low disk space on C:? Set `UV_CACHE_DIR` and `HF_HOME` to another drive first,
+> e.g. `$env:UV_CACHE_DIR='F:\.uv-cache'; $env:HF_HOME='F:\.hf-cache'`.
 
-Then open <http://127.0.0.1:8000/health> — expect
-`{"status":"ok","components":{"sqlite":true,"chroma":true}}`.
-Interactive docs: <http://127.0.0.1:8000/docs>.
+## Content
 
-## Validate data files
+All content lives in `data/raw/` and is loaded into SQLite on the API's first request.
 
-Before adding new passages or vocab, check them against the schemas:
+| Folder | Contents | Count |
+|---|---|---|
+| `passages/` | Reading passages with hand-written questions and verbatim evidence | 8 |
+| `listening/` + `audio/` | scripts, questions and WAV audio | 3 |
+| `writing/` | Task 2 prompts | 15 |
+| `speaking/` | Part 1 and Part 2 prompts (with cue cards) | 30 |
+| `vocab/` | vocabulary entries | 39 |
 
-```bash
-uv run python -m ielts_coach.scripts.validate_data
-```
+Everything is original, written for this project (`license: "original"`). Listening audio was
+synthesised locally from the team's scripts with the Windows speech synthesizer. Crawled content
+must follow `docs/DATA_SOURCES.md`: only allow-listed licences, with `source`, `source_url`,
+`retrieved_at` and `attribution` filled in.
 
-Every problem is listed as `file -> field: message` (e.g. `p_002.json -> questions.4.type: ...`);
-valid files are still accepted. Exit code is 1 if anything is invalid. Rules worth knowing:
+Rules the validator enforces (`uv run python -m ielts_coach.scripts.validate_data`):
 
-- `source` is mandatory — only original, self-written texts (no copyrighted IELTS books).
-- `question_id` must start with `<passage_id>_q` (e.g. `p_001_q03`).
-- `evidence` (optional) must be quoted verbatim from `text`, and must be `null` for NOT GIVEN.
-- A vocab file may contain one entry or a list of entries.
+- `source` and `license` are mandatory; non-original content also needs `source_url` and `retrieved_at`.
+- `question_id` must start with `<passage_id>_q` / `<listening_id>_q` (e.g. `p_001_q03`).
+- `evidence` must be quoted verbatim from the text/transcript, and `null` for NOT GIVEN.
+- Listening questions are `fill_blank` or `multiple_choice` and always need evidence.
 
-## Ingest passages into the vector store
-
-```bash
-uv run python -m ielts_coach.scripts.ingest
-```
-
-Validates `data/raw/passages`, chunks each passage, embeds the chunks with MiniLM and
-upserts them into Chroma (`CHROMA_DIR`). Safe to re-run. The first run downloads the
-model (~90 MB) into the Hugging Face cache — set `HF_HOME` (e.g. `F:\.hf-cache`) to keep
-it off a full C: drive.
-
-> Needs `rag/chunking.py` to be implemented first (see `docs/LEARNING.md`); until then
-> the command prints a TODO(leader) message and exits with code 1.
-
-## Ingest vocabulary
+## Checks
 
 ```bash
-uv run python -m ielts_coach.scripts.ingest_vocab
-```
-
-Validates `data/raw/vocab` and upserts the entries into their own Chroma collection
-(`vocab`). Safe to re-run, and it does not need `rag/chunking.py`. After that,
-`POST /vocab/quiz` returns multiple-choice items, and the answers are scored with
-`POST /score` using `"module": "vocab"`.
-
-## Checks (must pass before reporting a phase done)
-
-```bash
-uv run ruff check
-uv run ruff format --check
+uv run ruff check .
+uv run ruff format --check .
 uv run mypy src
-uv run pytest -m "not needs_rag_core"
+uv run pytest
 ```
 
-Tests marked `needs_rag_core` depend on the RAG core (`rag/chunking.py`,
-`rag/retriever.py`), which is still in progress; they stay deselected until then.
-See `docs/LEARNING.md`.
-
+The LLM and ASR are always fakes in tests, so the suite needs no network and no API key.
 The one test that loads the real embedding model is skipped by default; run it with
-`RUN_SLOW=1` (PowerShell: `$env:RUN_SLOW='1'`). All other tests use a fake embedder and
-never touch the network.
+`RUN_SLOW=1` (PowerShell: `$env:RUN_SLOW='1'`).
 
 ## Layout
 
 ```
-src/ielts_coach/   config, schemas, rag/, generation/, scoring/, db/, api/, scripts/
-ui/                Streamlit demo (calls the API only)
-data/raw/          passages/ and vocab/ JSON (original, self-written content only)
-tests/             unit/, integration/, fixtures/, fakes.py (FakeEmbedder, paragraph_chunker)
-docs/LEARNING.md   study notes for the RAG core functions
+src/ielts_coach/
+  api/routes/      health, learners, passages, questions, score, vocab, listening, writing, speaking
+  rag/             chunking, embedding, store, retriever, vocab_store
+  generation/      prompts (versioned), question generation, rubric helpers
+  scoring/         deterministic rules for Reading / Listening / Vocab
+  writing/         essay grader (rubric validation, band arithmetic)
+  speaking/        ASR (faster-whisper), fluency metrics, transcript grader
+  db/              SQLAlchemy models, repository, session + seeding
+  scripts/         validate_data, ingest, ingest_vocab
+ui/                Streamlit app (app.py + views/), talks to the API only (IELTS_API_URL)
+data/raw/          passages/, listening/, audio/, writing/, speaking/, vocab/
+tests/             unit/, integration/, fixtures/, fakes.py
+docs/              SPEC, ROADMAP, DATA_SOURCES, LEARNING
 ```
+
+## Known limits
+
+- Writing and Speaking bands are AI estimates for practice, not official IELTS scores; they have
+  not been validated against examiner-rated samples.
+- Pronunciation is not scored; the Speaking band averages three criteria only.
+- ASR errors change the transcript and therefore the feedback; Whisper tends to drop filler words,
+  so `filler_count` under-counts.
+- The content set is small (8 passages, 3 listening items), which is enough for a demo, not for a course.

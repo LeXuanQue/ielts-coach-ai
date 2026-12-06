@@ -1,0 +1,79 @@
+{
+  "passage_id": "p_006",
+  "title": "Life Without Sunlight",
+  "topic": "science",
+  "difficulty": "band_7_8",
+  "source": "Original text written for the IELTS Coach AI project (2026). Free to reuse under CC BY 4.0.",
+  "license": "original",
+  "source_url": null,
+  "text": "Deep beneath the surface of the ocean, far below the reach of sunlight, lies one of the least explored environments on Earth. For centuries, scientists assumed that little could survive in such cold, dark and high-pressure conditions. That assumption was overturned in 1977, when researchers using a small submarine discovered hydrothermal vents on the floor of the Pacific Ocean.\n\nHydrothermal vents form where seawater seeps into cracks in the ocean floor, is heated by hot rock below, and then rises again, carrying dissolved minerals. When this superheated water meets the near-freezing water of the deep sea, the minerals solidify, gradually building tall chimney-like structures.\n\nWhat astonished the researchers was not the chimneys themselves but the dense communities of animals around them, including giant tube worms, clams and shrimp. Since no sunlight reaches these depths, the animals could not depend on plants for energy. Instead, the food chain is based on bacteria that obtain energy from chemicals in the vent water, a process called chemosynthesis.\n\nThe discovery changed scientific thinking in several ways. It showed that life does not necessarily require sunlight, which has led some scientists to suggest that similar environments might exist on moons such as Europa, where an ocean may lie beneath a thick layer of ice. It has also prompted a debate about the origins of life itself, since some researchers argue that the first living cells on Earth may have formed in conditions resembling those at the vents.\n\nToday, the vents face a new pressure. Several companies are interested in mining the mineral deposits they create, which contain copper, zinc and gold. Marine biologists warn that, because many vent species are found nowhere else, mining could destroy entire ecosystems before they have even been studied.",
+  "questions": [
+    {
+      "question_id": "p_006_q01",
+      "type": "true_false_notgiven",
+      "question_text": "Hydrothermal vents were discovered by a team using a small submarine.",
+      "correct_answer": "TRUE",
+      "explanation": "Researchers using a small submarine discovered the vents in 1977.",
+      "skill_tag": "detail",
+      "evidence": "when researchers using a small submarine discovered hydrothermal vents on the floor of the Pacific Ocean"
+    },
+    {
+      "question_id": "p_006_q02",
+      "type": "true_false_notgiven",
+      "question_text": "The researchers were mainly surprised by the size of the chimneys.",
+      "correct_answer": "FALSE",
+      "explanation": "What astonished them was the animal communities, not the chimneys.",
+      "skill_tag": "detail",
+      "evidence": "What astonished the researchers was not the chimneys themselves but the dense communities of animals around them"
+    },
+    {
+      "question_id": "p_006_q03",
+      "type": "true_false_notgiven",
+      "question_text": "Giant tube worms can live for more than two hundred years.",
+      "correct_answer": "NOT GIVEN",
+      "explanation": "The passage does not mention the lifespan of tube worms.",
+      "skill_tag": "detail",
+      "evidence": null
+    },
+    {
+      "question_id": "p_006_q04",
+      "type": "fill_blank",
+      "question_text": "Bacteria at the vents obtain energy through a process called ____. Write NO MORE THAN TWO WORDS.",
+      "correct_answer": "chemosynthesis",
+      "accepted_variants": [],
+      "explanation": "The food chain is based on chemosynthesis.",
+      "skill_tag": "vocabulary",
+      "evidence": "a process called chemosynthesis"
+    },
+    {
+      "question_id": "p_006_q05",
+      "type": "multiple_choice",
+      "question_text": "Why do some scientists mention Europa?",
+      "options": [
+        "A. It has hydrothermal vents that have been photographed",
+        "B. Similar life-supporting environments might exist there",
+        "C. It is a possible source of copper and gold",
+        "D. Its ice is similar to deep seawater"
+      ],
+      "correct_answer": "B",
+      "explanation": "Life without sunlight suggests similar environments might exist on moons such as Europa.",
+      "skill_tag": "inference",
+      "evidence": "similar environments might exist on moons such as Europa"
+    },
+    {
+      "question_id": "p_006_q06",
+      "type": "multiple_choice",
+      "question_text": "What concern do marine biologists raise about mining?",
+      "options": [
+        "A. It is too expensive",
+        "B. It may destroy unique ecosystems",
+        "C. It will pollute beaches",
+        "D. It will make vents hotter"
+      ],
+      "correct_answer": "B",
+      "explanation": "Many vent species are found nowhere else, so mining could destroy entire ecosystems.",
+      "skill_tag": "detail",
+      "evidence": "mining could destroy entire ecosystems before they have even been studied"
+    }
+  ]
+}

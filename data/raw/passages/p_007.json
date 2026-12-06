@@ -1,0 +1,73 @@
+{
+  "passage_id": "p_007",
+  "title": "The Silk Road",
+  "topic": "history",
+  "difficulty": "band_6_7",
+  "source": "Original text written for the IELTS Coach AI project (2026). Free to reuse under CC BY 4.0.",
+  "license": "original",
+  "source_url": null,
+  "text": "For more than a thousand years, a network of trade routes connected China with Central Asia, the Middle East and Europe. In the nineteenth century, a German geographer gave this network the name by which it is still known today: the Silk Road. The name is somewhat misleading, however, because it was never a single road, and silk was only one of many goods that travelled along it.\n\nMerchants rarely made the whole journey from one end to the other. Instead, goods passed from trader to trader, each covering a relatively short section of the route. A bolt of silk might change hands many times before it reached a market in the Mediterranean, becoming more expensive at every stage.\n\nAlongside silk, the routes carried spices, paper, glass, horses and precious metals. Equally important was the movement of ideas. Religions such as Buddhism spread from India into China, while techniques like papermaking gradually travelled westwards. Travellers also carried new crops, musical instruments and artistic styles.\n\nNot everything that travelled along the routes was welcome. Historians believe that disease also spread through these networks, and many link the arrival of the plague in Europe in the fourteenth century to trade with Central Asia.\n\nThe importance of the overland routes declined after European sailors established sea routes to Asia in the late fifteenth century. Ships could carry far larger cargoes than camels, and they avoided the taxes charged at each stage of the overland journey. Even so, the Silk Road left a lasting legacy in the cities that grew rich along it and in the cultural exchange it made possible.",
+  "questions": [
+    {
+      "question_id": "p_007_q01",
+      "type": "true_false_notgiven",
+      "question_text": "The name 'Silk Road' was created in the nineteenth century.",
+      "correct_answer": "TRUE",
+      "explanation": "A German geographer gave the network its name in the nineteenth century.",
+      "skill_tag": "detail",
+      "evidence": "In the nineteenth century, a German geographer gave this network the name by which it is still known today"
+    },
+    {
+      "question_id": "p_007_q02",
+      "type": "true_false_notgiven",
+      "question_text": "Most merchants travelled the whole route from China to Europe.",
+      "correct_answer": "FALSE",
+      "explanation": "Merchants rarely made the whole journey.",
+      "skill_tag": "detail",
+      "evidence": "Merchants rarely made the whole journey from one end to the other."
+    },
+    {
+      "question_id": "p_007_q03",
+      "type": "true_false_notgiven",
+      "question_text": "Silk was cheaper in the Mediterranean than in China.",
+      "correct_answer": "FALSE",
+      "explanation": "Silk became more expensive at every stage.",
+      "skill_tag": "inference",
+      "evidence": "becoming more expensive at every stage"
+    },
+    {
+      "question_id": "p_007_q04",
+      "type": "multiple_choice",
+      "question_text": "Which of these travelled westwards along the routes?",
+      "options": [
+        "A. Buddhism",
+        "B. Papermaking",
+        "C. The plague from Europe",
+        "D. Camels from the Mediterranean"
+      ],
+      "correct_answer": "B",
+      "explanation": "Papermaking gradually travelled westwards.",
+      "skill_tag": "detail",
+      "evidence": "techniques like papermaking gradually travelled westwards"
+    },
+    {
+      "question_id": "p_007_q05",
+      "type": "fill_blank",
+      "question_text": "Sea routes avoided the ____ charged at each stage of the overland journey. Write NO MORE THAN TWO WORDS.",
+      "correct_answer": "taxes",
+      "accepted_variants": [],
+      "explanation": "Ships avoided the taxes charged along the overland route.",
+      "skill_tag": "detail",
+      "evidence": "they avoided the taxes charged at each stage of the overland journey"
+    },
+    {
+      "question_id": "p_007_q06",
+      "type": "true_false_notgiven",
+      "question_text": "The German geographer travelled along the Silk Road himself.",
+      "correct_answer": "NOT GIVEN",
+      "explanation": "The passage does not say whether he travelled the route.",
+      "skill_tag": "detail",
+      "evidence": null
+    }
+  ]
+}

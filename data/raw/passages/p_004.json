@@ -1,0 +1,79 @@
+{
+  "passage_id": "p_004",
+  "title": "The Flipped Classroom",
+  "topic": "education",
+  "difficulty": "band_5_6",
+  "source": "Original text written for the IELTS Coach AI project (2026). Free to reuse under CC BY 4.0.",
+  "license": "original",
+  "source_url": null,
+  "text": "For most of the twentieth century, a classroom looked much the same in almost every country: rows of desks facing a teacher who stood at the front. In recent years, however, a growing number of schools have experimented with what is often called the flipped classroom.\n\nThe idea is simple. Instead of listening to a lecture in class and doing exercises at home, students watch short video lessons at home and use class time for practice. The teacher moves around the room, helping students who are stuck and asking questions that push stronger students further.\n\nSupporters say that this approach makes better use of the teacher's time. When a student does not understand a point in a video, they can pause it and watch it again, something that is impossible during a live lecture. Class time also becomes more active, which many teachers believe improves concentration.\n\nCritics point out several problems. Not every family has a reliable internet connection, so some students cannot watch the videos at home. Others simply do not watch them, and arrive in class unprepared. Making good videos also takes teachers a great deal of time, at least in the first year.\n\nResearch on the method has produced mixed results. Some studies report small improvements in test scores, especially in mathematics, while others find no clear difference. Most researchers agree that the flipped classroom works best when teachers check that the videos have been watched, for example with a short quiz at the start of each lesson.",
+  "questions": [
+    {
+      "question_id": "p_004_q01",
+      "type": "true_false_notgiven",
+      "question_text": "In a flipped classroom, students watch video lessons at home.",
+      "correct_answer": "TRUE",
+      "explanation": "Students watch short video lessons at home and practise in class.",
+      "skill_tag": "detail",
+      "evidence": "students watch short video lessons at home and use class time for practice"
+    },
+    {
+      "question_id": "p_004_q02",
+      "type": "true_false_notgiven",
+      "question_text": "Students can pause a live lecture to hear a point again.",
+      "correct_answer": "FALSE",
+      "explanation": "The passage says pausing is impossible during a live lecture.",
+      "skill_tag": "detail",
+      "evidence": "something that is impossible during a live lecture"
+    },
+    {
+      "question_id": "p_004_q03",
+      "type": "true_false_notgiven",
+      "question_text": "The flipped classroom was first used in Canada.",
+      "correct_answer": "NOT GIVEN",
+      "explanation": "The passage does not say where the method was first used.",
+      "skill_tag": "detail",
+      "evidence": null
+    },
+    {
+      "question_id": "p_004_q04",
+      "type": "multiple_choice",
+      "question_text": "Which problem do critics mention?",
+      "options": [
+        "A. Videos are too short",
+        "B. Some students lack a reliable internet connection",
+        "C. Teachers dislike moving around the room",
+        "D. Tests become more difficult"
+      ],
+      "correct_answer": "B",
+      "explanation": "Critics say not every family has a reliable internet connection.",
+      "skill_tag": "detail",
+      "evidence": "Not every family has a reliable internet connection"
+    },
+    {
+      "question_id": "p_004_q05",
+      "type": "multiple_choice",
+      "question_text": "What do most researchers agree on?",
+      "options": [
+        "A. The method always raises test scores",
+        "B. The method only works in mathematics",
+        "C. Teachers should check that videos have been watched",
+        "D. Videos should replace teachers"
+      ],
+      "correct_answer": "C",
+      "explanation": "Researchers agree it works best when teachers check the videos were watched.",
+      "skill_tag": "main_idea",
+      "evidence": "the flipped classroom works best when teachers check that the videos have been watched"
+    },
+    {
+      "question_id": "p_004_q06",
+      "type": "fill_blank",
+      "question_text": "Teachers can use a short ____ at the start of each lesson. Write NO MORE THAN TWO WORDS.",
+      "correct_answer": "quiz",
+      "accepted_variants": [],
+      "explanation": "A short quiz checks whether students watched the videos.",
+      "skill_tag": "detail",
+      "evidence": "for example with a short quiz at the start of each lesson"
+    }
+  ]
+}

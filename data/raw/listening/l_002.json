@@ -1,0 +1,61 @@
+{
+  "listening_id": "l_002",
+  "title": "A Talk on Urban Beekeeping",
+  "topic": "environment",
+  "difficulty": "band_6_7",
+  "source": "Original script written for the IELTS Coach AI project (2026); audio synthesised locally with the Windows speech synthesizer (Microsoft David Desktop).",
+  "license": "original",
+  "source_url": null,
+  "audio_file": "l_002.wav",
+  "audio_sha256": "bdb55555d4dacba788d2bab07b666d438e974fa41bf166fb992000b4b926ecee",
+  "duration_seconds": 71.0,
+  "transcript": "Today I would like to talk about a hobby that has become surprisingly popular in cities: keeping bees. Twenty years ago, most people thought of beekeeping as something that only happened in the countryside. Now, many cities have hundreds of hives on rooftops, balconies and in community gardens. One reason is that city bees often have a wider variety of flowers to visit than bees on farms, where a single crop may cover a huge area. Another reason is that people want to feel connected to nature, even in busy urban areas. However, there are some problems. In a few cities, the number of hives has grown so quickly that there are not enough flowers for all the bees. This can harm wild bees, which compete for the same food. For this reason, some experts now recommend that new beekeepers plant flowers before they buy a hive. If you are interested in starting, the best first step is to join a local beekeeping association, where experienced members can give you practical advice.",
+  "questions": [
+    {
+      "question_id": "l_002_q01",
+      "type": "multiple_choice",
+      "question_text": "According to the speaker, city bees may have an advantage because",
+      "options": [
+        "A. cities are warmer than farms",
+        "B. they can visit a wider variety of flowers",
+        "C. there are fewer predators in cities"
+      ],
+      "correct_answer": "B",
+      "explanation": "City bees often have a wider variety of flowers to visit than bees on farms.",
+      "skill_tag": "main_idea",
+      "evidence": "city bees often have a wider variety of flowers to visit than bees on farms"
+    },
+    {
+      "question_id": "l_002_q02",
+      "type": "fill_blank",
+      "question_text": "Too many hives can harm ____ bees, which compete for the same food.",
+      "correct_answer": "wild",
+      "explanation": "The speaker says this can harm wild bees.",
+      "skill_tag": "detail",
+      "evidence": "This can harm wild bees, which compete for the same food."
+    },
+    {
+      "question_id": "l_002_q03",
+      "type": "multiple_choice",
+      "question_text": "What do some experts recommend new beekeepers do first?",
+      "options": [
+        "A. buy two hives instead of one",
+        "B. keep bees only in the countryside",
+        "C. plant flowers before buying a hive"
+      ],
+      "correct_answer": "C",
+      "explanation": "Experts recommend planting flowers before buying a hive.",
+      "skill_tag": "detail",
+      "evidence": "some experts now recommend that new beekeepers plant flowers before they buy a hive"
+    },
+    {
+      "question_id": "l_002_q04",
+      "type": "fill_blank",
+      "question_text": "The best first step is to join a local beekeeping ____.",
+      "correct_answer": "association",
+      "explanation": "The speaker suggests joining a local beekeeping association.",
+      "skill_tag": "detail",
+      "evidence": "the best first step is to join a local beekeeping association"
+    }
+  ]
+}
