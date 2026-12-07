@@ -18,7 +18,7 @@ Single source of truth for scope, contracts, and phases. Any change to §5–§9
 
 **Product**: IELTS Coach AI — an AI coaching system for IELTS learners.
 **Long-term vision**: 4 skill modules (Reading, Listening, Writing, Speaking) sharing one knowledge layer and one Learner Profile, with a coach layer that tracks recurring errors and adapts practice.
-**This build (v2)**: **Reading, Listening, Writing, Speaking + Vocabulary**, each as the thinnest working vertical slice (see §2), delivered in 4 weeks (§11).
+**This build (v2)**: **Reading, Listening, Writing, Speaking + Vocabulary**, each as the thinnest working vertical slice (see §2), delivered per the weekly milestones in §11.
 
 **Team**: 3 students. Roles are labels, not names; directory ownership avoids merge conflicts. Each owner also builds the Streamlit pages and the tests for their own skills; there is no separate UI role.
 
@@ -49,7 +49,7 @@ Changes to `schemas.py` and `db/` need A's review because every role depends on 
 7. Log attempts and errors per learner in SQLite; progress across modules.
 8. Streamlit demo UI with one page per skill + progress.
 
-### Minimum viable slice per skill ("done" for the 4-week build)
+### Minimum viable slice per skill ("done" for this build)
 
 | Skill | Done when |
 |---|---|
@@ -419,7 +419,7 @@ Each phase or week ends with a short report in its milestone: what was built, ho
 | 4 — Question generation | ✅ done (a hallucinated mock response is rejected by the evidence check; tests present and passing) |
 | 5 — Vocab | ✅ done (ingest into its own collection, `/vocab/quiz`; tests passing) |
 
-### v2 weekly milestones (dates assume submission on Mon 14 Dec 2026)
+### v2 weekly milestones (updated 7 Dec 2026: submission before 23:00 on Fri 18 Dec, presentation Mon 21 Dec)
 
 **Week 1 (16–22 Nov) — Foundations and contracts**
 - A: merge pending PRs; finish `chunk_passage`, then `retrieve`; this SPEC merged **by Wed 18 Nov**; milestones + issues created.
@@ -439,12 +439,17 @@ Each phase or week ends with a short report in its milestone: what was built, ho
 - C: Speaking (`/speaking/submit`: ASR, metrics, rubric) and Speaking page (recorder, Part 2 timers).
 - ✅ **Gate (Sun 6 Dec) = FEATURE FREEZE:** every skill has a working UI flow; from here only fixes. If a skill is behind, cut in this order (Writing Task 1, coaching, Speaking Part 3, extra Listening types, UI polish) instead of slipping the freeze.
 
-**Week 4 (7–13 Dec) — Evaluation, hardening, submission**
-- A: 20-query retrieval eval set with real numbers (optional: tune chunk size/overlap); report draft by Wed 9 Dec (architecture diagram in Mermaid, limits, evaluation); slides; demo script.
+**Week 4 (7–13 Dec) — Integration, evaluation, hardening**
+- A: merge PR #21 by Wed 9 Dec; 20-query retrieval eval set with real numbers (optional: tune chunk size/overlap).
 - B: data cleanup, final licence check, source table for the report; README that runs from zero in < 15 minutes.
 - C: Writing and ASR sanity checks (§14); structured logging, friendly errors.
-- All: bug bash on Thu 10 Dec; backup demo video.
-- ✅ **Gate:** code freeze Fri 11 Dec; two demo rehearsals 12–13 Dec; buffer and submission Mon 14 Dec.
+- All: run all five skills for real and fix bugs, 10–13 Dec (bug bash on Thu 10 Dec).
+- ✅ **Gate (Sun 13 Dec) = CODE FREEZE.**
+
+**Week 5 (14–21 Dec) — Report, submission, presentation**
+- A: report draft of every section (P1–P5) by Mon 14 Dec (architecture diagram in Mermaid, limits, evaluation); final results and slides by Wed 16 Dec; demo script; backup demo video.
+- All: submit on Thu 17 Dec (hard deadline before 23:00 on Fri 18 Dec, no late window); two demo rehearsals 19–20 Dec.
+- ✅ **Gate:** presentation and demo on Mon 21 Dec.
 
 ---
 

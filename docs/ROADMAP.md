@@ -1,15 +1,15 @@
-# ROADMAP — IELTS Coach AI (4 skills) · 4 weeks · 3 people
+# ROADMAP — IELTS Coach AI (4 skills) · 5 weeks · 3 people
 
 > This is a **proposal**. It extends the MVP scope in `docs/SPEC.md` §2 (originally Reading + Vocab only) to all four IELTS skills.
 > Per the SPEC (header and §10.1), any change to §5–§8 needs an issue and leader approval. Section 7 ("SPEC changes needing approval") lists them.
 
-**Assumptions (correct them if wrong):** today is Monday 16 Nov 2026; submission is **Monday 14 Dec 2026**. The team is 3 people; roles A–C below are labels, not names (the repo currently has the owner plus 2 collaborators, `Ignaciol0` and `TriRvn`). Deliverable = code + report + demo.
+**Assumptions (correct them if wrong):** the plan was written on Monday 16 Nov 2026. Per the module brief, submission is **before 23:00 on Friday 18 Dec 2026** and the presentation is **Monday 21 Dec 2026**. The team is 3 people; roles A–C below are labels, not names (the repo currently has the owner plus 2 collaborators, `Ignaciol0` and `TriRvn`). Deliverable = code + 2500-word report + slides + demo.
 
 ---
 
-## 1. Principles for finishing in 4 weeks
+## 1. Principles for finishing on time
 
-1. **A thin slice of all four skills first, polish later.** By the end of week 3 every skill must have a working UI flow (happy path). Week 4 is only for fixes, measurement and writing the report.
+1. **A thin slice of all four skills first, polish later.** By the end of week 3 every skill must have a working UI flow (happy path). From week 4 on there are only fixes, measurement and report writing.
 2. **Scoring depends on the kind of task.**
    - Tasks with a correct answer (Reading, Listening, Vocab): rule-based scoring as in SPEC §8, no LLM.
    - Tasks without one (Writing, Speaking): rubric-based LLM scoring, always labelled **"estimate"**, with schema validation. This is a deliberate exception to the SPEC's "the LLM does not grade" and must be recorded in SPEC v2.
@@ -64,7 +64,7 @@ Honest limits: **pronunciation is not scored** in this version, only approximate
 
 ## 5. Weekly plan
 
-> **Re-dated on 25 Nov 2026** because Week 1 slipped. The team Google Doc is the single source of truth for deadlines; this section keeps who-does-what. Gates: **catch-up Sun 29 Nov** (the Week 1 gate, plus schemas and `/writing/submit` merged), **feature freeze Sun 6 Dec** (Week 2 and Week 3 work), **final week Sun 13 Dec**; report draft Wed 9 Dec, bug bash Thu 10 Dec, code freeze Fri 11 Dec, submission Mon 14 Dec.
+> **Re-dated on 25 Nov 2026** because Week 1 slipped, and **on 7 Dec 2026** to the dates in the module brief. The team Google Doc is the single source of truth for deadlines; this section keeps who-does-what. Gates: **catch-up Sun 29 Nov** (the Week 1 gate, plus schemas and `/writing/submit` merged), **feature freeze Sun 6 Dec** (Week 2 and Week 3 work), **code freeze Sun 13 Dec**; report draft Mon 14 Dec, final results and slides Wed 16 Dec, submit Thu 17 Dec (hard deadline before 23:00 on Fri 18 Dec), presentation Mon 21 Dec.
 
 Data targets for a 3-person team (lowered on 25 Nov 2026): Reading ≥ 40 passages ingested (≥ 20 reviewed by hand), Listening ≥ 4, Writing ≥ 10 prompts, Speaking ≥ 15 prompts (Parts 1–2), Vocab ≥ 50 entries.
 
@@ -95,15 +95,23 @@ Data targets for a 3-person team (lowered on 25 Nov 2026): Reading ≥ 40 passag
 
 **Gate (Sunday 6 Dec) = FEATURE FREEZE:** every skill has a working UI flow. From here only fixes. If a skill is behind, cut using section 6 instead of moving the milestone.
 
-### Week 4 (7–13 Dec) — Evaluation, hardening, submission
+### Week 4 (7–13 Dec) — Integration, evaluation, hardening
 | Who | Work | Done when |
 |---|---|---|
-| A | 20-query retrieval eval set with real hit@3/MRR (optional if time allows: tune chunk size/overlap); report (Mermaid architecture, limits, evaluation); slides; demo script | report draft by Wed 9 Dec |
+| A | Merge PR #21 by Wed 9 Dec; 20-query retrieval eval set with real hit@3/MRR (optional if time allows: tune chunk size/overlap) | PR #21 is in main; numbers are measured |
 | B | Data cleanup, final licence check, source table for the report; README that runs from zero in < 15 minutes | `DATA_SOURCES.md` complete; README tried on a clean machine |
 | C | Sanity check of Writing scoring (against ≥ 10 essays with a human-assigned band, if available) and ASR (WER on a few samples); logging, friendly error messages | honest numbers, limits stated |
-| Whole team | Bug bash on Thu 10 Dec; record a backup demo video | two demo rehearsals |
+| Whole team | Run all five skills for real and fix bugs, 10–13 Dec (bug bash Thu 10 Dec) | every skill verified in the demo setup |
 
-**Milestones:** code freeze Fri 11 Dec · demo rehearsals 12–13 Dec · buffer 14 Dec · **submission 14 Dec**.
+**Gate (Sunday 13 Dec) = CODE FREEZE.**
+
+### Week 5 (14–21 Dec) — Report, submission, presentation
+| Who | Work | Done when |
+|---|---|---|
+| A | Report (draft of every section, P1–P5, by Mon 14 Dec); slides; demo script; backup demo video | final results and slides by Wed 16 Dec |
+| Whole team | Submit report and slides; rehearse the demo | submitted; two rehearsals done |
+
+**Milestones:** submit Thu 17 Dec (hard deadline before 23:00 on Fri 18 Dec, no late window) · demo rehearsals 19–20 Dec · **presentation Mon 21 Dec**.
 
 ## 6. If we fall behind: cut in this order
 
@@ -120,13 +128,13 @@ Data targets for a 3-person team (lowered on 25 Nov 2026): Reading ≥ 40 passag
 - **§8:** add Writing/Speaking rubrics (four criteria, scale 0–9, step 0.5) and the rule "return JSON, validated, labelled as an estimate".
 - **§10.7 (and the matching sentence in the README):** it currently says passages must be "original, self-written". Crawling from CC/public-domain sources contradicts that, so it must become "self-written **or** under a licence that allows reuse, with the source and licence recorded in `source`". If it is not changed, the team would break its own rule.
 - **§1–§2:** 3-person team (A/B/C), Speaking limited to Parts 1–2.
-- **§11:** replace the phase list with the four weekly milestones above.
+- **§11:** replace the phase list with the weekly milestones above.
 
 ## 8. Main risks
 
 | Risk | Mitigation |
 |---|---|
-| Scope too large for 4 weeks and 3 people | thin slice + cut list (section 6) + a gate at the end of each week; Speaking Parts 1–2 only; data targets already lowered |
+| Scope too large for the schedule and 3 people | thin slice + cut list (section 6) + a gate at the end of each week; Speaking Parts 1–2 only; data targets already lowered |
 | Copyrighted data / ToS that forbids crawling | use only the sources in the section 3 table; verify each source before crawling; record the licence |
 | LLM grading of Writing/Speaking is biased and unstable | "estimate" label; run several times and take the median; compare against samples with human-assigned scores; state this in the report |
 | API cost/quota | cache by `(passage_id, prompt_version)` as in SPEC §9; mock in CI; each person uses their own key, never committed |
