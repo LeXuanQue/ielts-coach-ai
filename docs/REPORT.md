@@ -1,27 +1,80 @@
-# IELTS Coach AI: project report (skeleton)
+# IELTS Coach AI: group report (skeleton)
 
-> **Status: skeleton, started 6 Dec 2026. Draft due Wed 9 Dec (A), submission Mon 14 Dec.**
+> **IT159 Artificial Intelligence, group assessment, report and presentation, 30% of the module.**
+> Zip the report and slides and submit on Blackboard **before 23:00, Fri 18 Dec 2026** (no 48-hour late window).
+> 15-minute presentation: **Mon 21 Dec 2026, Lab A1.604.** Marks and feedback: 28 Dec. Pass mark: 50%.
 >
-> How to use this file: every section says what goes in it and lists facts that are already settled in the repo.
-> `TODO(measure)` marks a number that must come from a real run: never fill it with an estimate.
-> `TODO(write)` marks prose still to be written. `TODO(owner)` marks a fact only B or C can supply.
-> Delete these notes before submission.
+> | Part | Section | Marks | Word budget (of 2500, in proportion to marks) |
+> |---|---|---|---|
+> | P1 | Introduction | 10 | 250 |
+> | P2 | Related work | 20 | 500 |
+> | P3 | Methodology | 30 | 750 |
+> | P4 | Implementation and results | 30 | 750 |
+> | P5 | Evaluation and conclusion | 10 | 250 |
+>
+> The brief does not say whether tables, references and appendices count towards 2500 words: **ask the lecturer.**
+> A demo program is assessed together with the report.
+>
+> **Academic integrity:** at submission you confirm the work is your own, and text matching is used.
+> The notes in this skeleton are prompts, not report text: write the prose yourselves. Check the module's rule on
+> AI tools (parts of the repository were drafted with an AI assistant) and declare that use if the rule asks for it.
+>
+> Markers: `TODO(write)` prose to write; `TODO(measure)` a number from a real run, never an estimate;
+> `TODO(owner)` a fact only B or C can supply; `TODO(verify)` a claim or reference to check at its source.
+> Delete all notes before submission.
 
-## Abstract
+## 1. Introduction (P1, about 250 words)
 
-`TODO(write)`: 150 words. What the system is (practice app for IELTS Reading, Listening, Writing, Speaking and Vocabulary), how it works (retrieval over a self-crawled corpus, rule-based scoring where an answer key exists, rubric-based LLM feedback where none does), what was measured, and the main limit (Writing and Speaking bands are estimates).
+The marking scheme asks for **scope, objectives and solution**. Section 4 is marked on whether its results follow what is promised here, so promise only what is built.
 
-## 1. Introduction
+- **Overview:** a practice app for IELTS with five functions: Reading, Listening, Writing, Speaking and Vocabulary, plus progress tracking.
+- **Problem statement:** `TODO(write)`: what a learner lacks when practising alone, and why this is a complex problem (open-ended answers have no answer key; speech has to be turned into text first; generated questions can be wrong).
+- **Why it is needed:** `TODO(write)`: the case the presentation must also make.
+- **Scope:** Writing Task 2 and Speaking Parts 1-2. Out of scope: Writing Task 1, Speaking Part 3, pronunciation scoring, accounts.
+- **Objectives** (section 5 answers them one by one):
+  1. Five working functions behind one interface.
+  2. Deterministic scoring wherever an answer key exists.
+  3. Rubric-based feedback for Writing and Speaking, always labelled an estimate.
+  4. Find passages by meaning, measured with hit@3 and MRR.
+- **Solution in one paragraph:** `TODO(write)`.
 
-- **Problem:** `TODO(write)`: why practising IELTS needs feedback and fresh material, and why a general chatbot is not enough (no answer key, no licence trail, no tracking across modules).
-- **Goals (SPEC §1-2):** four skills plus Vocabulary, each as the thinnest working vertical slice; progress across modules; a corpus built by our own crawler from allow-listed sources.
-- **Principles (SPEC §1):**
-  1. Anything with a ground-truth answer (Reading, Listening, Vocab) is scored by deterministic rules, never by an LLM.
-  2. Writing and Speaking have no ground truth: they are graded by an LLM against a fixed rubric and always labelled an **estimate**. Arithmetic (word counts, band averaging, rounding, timing metrics) is done in code.
-  3. An LLM band is never presented as an official IELTS score.
-- **Contributions and team:** see section 8.
+Do not promise a self-crawled corpus unless a real crawl has been run and its items are in the app.
 
-## 2. System architecture
+## 2. Related work (P2, about 500 words)
+
+The marking scheme: at least two applications reviewed (50-59), existing applications **and** tools and techniques (60-69), with **analysis and evaluation** of them (70-79).
+
+### 2.1 Existing applications
+
+Pick at least two or three, try each one, and record what you saw. `TODO(verify)` candidates: Cambridge "Write & Improve", ELSA Speak, a British Council or IDP IELTS practice app, a general chatbot used as a tutor.
+
+| Application | Skills covered | How feedback is produced | Strength | Gap | Date tried |
+|---|---|---|---|---|---|
+| `TODO(write)` | | | | | |
+
+### 2.2 Tools and techniques
+
+For each: what it is, why it was chosen, one alternative and its trade-off.
+
+| Technique | Starting reference (`TODO(verify)`: read it before citing) |
+|---|---|
+| Retrieval-augmented generation | Lewis et al., 2020, arXiv:2005.11401 |
+| Sentence embeddings | Reimers and Gurevych, 2019 (Sentence-BERT), arXiv:1908.10084 |
+| MiniLM | Wang et al., 2020, arXiv:2002.10957 |
+| Speech recognition | Radford et al., 2022 (Whisper), arXiv:2212.04356 |
+| LLM as a grader, and automated essay scoring | `TODO(write)`: find one survey or study and state its limits |
+
+Be precise: the app retrieves passages for the learner; say clearly where an LLM does and does not receive retrieved text.
+
+### 2.3 Gap and position
+
+`TODO(write)`: what the reviewed work leaves open and which part of it this project addresses. Claim no more than that.
+
+## 3. Methodology (P3, about 750 words)
+
+The marking scheme: full information, with **diagrams and solution described clearly** (70-79).
+
+### 3.1 Architecture
 
 ```mermaid
 flowchart LR
@@ -44,169 +97,125 @@ flowchart LR
     P --> W
     R --> RT
     R --> DB
-    R -->|rule-based scoring| R
     W --> LLM
     W --> ASR
     W --> DB
     R -.->|offline question generation| LLM
 ```
 
-`TODO(write)`: one paragraph per box. Facts already settled (SPEC §3):
+### 3.2 Principles
 
-| Layer | Choice |
-|---|---|
-| Vector DB | ChromaDB, persistent local directory |
-| Embeddings | `sentence-transformers/all-MiniLM-L6-v2`, run locally; cosine similarity |
-| LLM | Anthropic API via the `anthropic` SDK; model name from `LLM_MODEL` |
-| ASR | `faster-whisper`, CPU, int8; model name from `ASR_MODEL` |
-| Backend | FastAPI, Pydantic v2, SQLite through SQLAlchemy 2.0 |
-| Frontend | Streamlit |
-| Quality gates | pytest, ruff, mypy; the LLM is always mocked in CI |
+1. Reading, Listening and Vocabulary have a ground truth: they are scored by rules, never by an LLM.
+2. Writing and Speaking have none: an LLM grades against a fixed rubric, the result is labelled an estimate, and code does all arithmetic.
+3. An LLM band is never presented as an official IELTS score.
 
-`TODO(owner)`: confirm the final `LLM_MODEL` and `ASR_MODEL` values actually used for the demo (the model ID in `.env.example` was not yet confirmed against a real call).
+### 3.3 Data
 
-## 3. Data
+- Sources and licences: the allow-list in `docs/DATA_SOURCES.md`; NonCommercial sources and official IELTS material are excluded.
+- `TODO(owner)`: where the corpus actually came from (written by hand, drafted with an LLM, or crawled). State it exactly.
+- Items are validated against a schema before ingestion; each carries `source` and `license`.
 
-### 3.1 Sources and licences
+### 3.4 Retrieval
 
-Built from the allow-list in `docs/DATA_SOURCES.md` (SPEC §13.1): Wikipedia (CC BY-SA 4.0), Wikinews, VOA Learning English (VOA-produced items only), and team-written or team-recorded material. Excluded on purpose: OpenStax and TED (NonCommercial), and any IELTS, Cambridge, British Council or IDP material. Leader decision of 25 Nov 2026: NonCommercial sources stay excluded, also for the coursework demo.
+- Chunking: whole sentences only; short paragraphs merged; long ones split with an overlap of whole sentences. Defaults: 50 to 250 words, overlap up to 20.
+- The query is embedded with the same model as the chunks; Chroma ranks by cosine distance; `score = 1 - distance`; topic and difficulty filters narrow the search first.
 
-`TODO(owner)`: source table for the report (source, licence, items used, date terms were read). B owns this (final week).
+### 3.5 Question generation and rule-based scoring
 
-### 3.2 Pipeline
+- Generated questions must pass an evidence check: the quoted evidence appears verbatim in the text, otherwise the question is rejected.
+- Answers are compared with a stored key by exact or normalised match.
+
+### 3.6 Writing and Speaking feedback
 
 ```mermaid
-flowchart LR
-    F[fetch] --> C[clean] --> D[deduplicate] --> L[licence check] --> LB[label topic and difficulty]
-    LB --> Q[generate questions + evidence check] --> S[data/staging]
-    S -->|human review in a PR| RAW[data/raw] --> V[validate_data] --> I[ingest into Chroma]
+sequenceDiagram
+    participant U as Learner
+    participant A as API
+    participant S as faster-whisper
+    participant L as LLM
+    U->>A: essay, or audio recording
+    opt Speaking
+        A->>S: transcribe with word timestamps
+        S-->>A: transcript
+        A->>A: compute fluency metrics
+    end
+    A->>L: rubric prompt, learner text as delimited data
+    L-->>A: JSON with criterion bands and quotes
+    A->>A: validate, check quotes, compute overall band
+    A-->>U: feedback labelled as an estimate
 ```
 
-- Politeness (SPEC §13.2): robots.txt respected, at most one request per second per host, descriptive User-Agent, raw cache.
-- Nothing enters `data/raw/` without a human reviewing it in a PR.
-- `TODO(owner)`: state honestly whether the crawler was built and how many items it produced. If the corpus was written by hand, say so here.
+- Writing: four criteria. Speaking: three; pronunciation is not scored.
+- Invalid JSON or a quote that is not in the learner text is retried once, then returns an error.
+- Overall band: `floor(mean * 2 + 0.5) / 2`.
 
-### 3.3 Corpus size against the targets
+## 4. Implementation and results (P4, about 750 words)
 
-Targets were lowered on 25 Nov 2026 because Week 1 slipped (SPEC §12).
+The marking scheme: functions follow the introduction (60-69), **all five functions implemented** (70-79), a perfected demonstration (80 and above).
 
-| Module | Target | Reached | Source of the number |
+Repository: https://github.com/LeXuanQue/ielts-coach-ai (**currently private: the marker needs access before submission**).
+
+### 4.1 Stack
+
+Python, FastAPI, Pydantic v2, SQLite, ChromaDB, `all-MiniLM-L6-v2`, Anthropic SDK, `faster-whisper`, Streamlit; pytest, ruff and mypy in CI with the LLM mocked.
+
+`TODO(owner)`: the `LLM_MODEL` and `ASR_MODEL` values really used in the demo.
+
+### 4.2 The five functions
+
+Fill a row only after running the flow in the demo setup, with a real LLM where the flow uses one. One screenshot each.
+
+| Function | What the learner does | Verified on (date) | Figure |
 |---|---|---|---|
-| Reading passages | 40 (20 reviewed by hand) | `TODO(measure)` | count in `data/raw/passages`; review count from B |
-| Listening items | 4 | `TODO(measure)` | `data/raw/listening` |
-| Writing prompts | 10 | `TODO(measure)` | `data/raw/writing` |
-| Speaking prompts (Parts 1-2) | 15 | `TODO(measure)` | `data/raw/speaking` |
-| Vocab entries | 50 | `TODO(measure)` | `data/raw/vocab` |
+| Reading | pick a topic, read, answer, get a rule-scored result | `TODO(measure)` | |
+| Vocabulary | take a quiz, get a scored result | `TODO(measure)` | |
+| Listening | play audio, answer, see the transcript after submitting | `TODO(measure)` | |
+| Writing | choose a Task 2 prompt, write, get feedback | `TODO(measure)` | |
+| Speaking | record an answer, get transcript, metrics and feedback | `TODO(measure)` | |
 
-Say plainly where the targets were missed and why.
+### 4.3 Content in the app
 
-### 3.4 Difficulty labels
-
-Difficulty combines readability features with an LLM judgement and its accuracy is **unverified** (SPEC §13.3). `TODO(measure)`: agreement on about 20 hand-checked items, if done; otherwise state that it was not checked.
-
-## 4. Methods
-
-### 4.1 Retrieval (RAG core)
-
-- **Chunking:** whole sentences only; paragraphs shorter than the minimum are merged; no chunk above the maximum; pieces of a split paragraph overlap by whole sentences. Defaults: min 50 words, max 250, overlap up to 20. Why: an embedding squeezes a text into one vector, so a whole passage blurs its topics while single sentences lose context.
-- **Retrieval:** the query is embedded with the same model as the chunks; Chroma returns the nearest chunks by cosine distance; `score = 1 - distance`; optional metadata filters (`topic`, `difficulty`) narrow the search before ranking.
-- `TODO(write)`: one diagram or worked example of a query going through the pipeline.
-
-### 4.2 Question generation and scoring (Reading, Listening, Vocab)
-
-- Questions are generated offline by an LLM and must pass an **evidence check**: the quoted evidence has to appear verbatim in the text, otherwise the question is rejected.
-- Scoring is rule-based: exact or normalised match against a stored answer. The LLM never grades these modules.
-
-### 4.3 Writing and Speaking feedback
-
-- Four Writing criteria (task response, coherence and cohesion, lexical resource, grammatical range and accuracy); three Speaking criteria (fluency and coherence, lexical resource, grammatical range and accuracy). Pronunciation is **not** scored.
-- The prompt is a versioned constant and is stored with each result. Learner text goes in as delimited data, output must be valid JSON, quotes must appear verbatim in the learner text, and invalid output is retried once and then returns an error.
-- Code computes word count, speaking metrics and the overall band: `floor(mean * 2 + 0.5) / 2` (half-up to the nearest 0.5, not Python's `round`).
-- Speaking pipeline: upload, validate, `faster-whisper` with word timestamps, metrics (speech rate, pauses, fillers, type-token ratio), then the rubric prompt on transcript plus metrics.
-
-## 5. Evaluation
-
-Report only numbers that were measured (SPEC §14.5). Say how many items each number is based on.
-
-### 5.1 Retrieval: hit@3 and MRR
-
-- **Definitions:** hit@3 is the share of queries whose passage appears among the first 3 chunks; MRR is the mean of 1/rank of the first chunk of the right passage within the first 10 (0 if absent). Relevance is judged per passage, not per chunk. A chance baseline is reported next to the result: the expected hit@3 of picking 3 chunks at random.
-- **Query set:** `data/eval/retrieval_queries.json`. SPEC asks for 20 hand-written queries; the working set has more, in four kinds (direct, paraphrase, detail, confusable). `TODO(write)`: say which set the reported numbers use.
-- **Run:** `uv run python -m ielts_coach.scripts.eval_retrieval` (real MiniLM model, in-memory Chroma).
-
-| Metric | Value |
-|---|---|
-| Queries | `TODO(measure)` |
-| Passages in the index | `TODO(measure)` |
-| hit@3 | `TODO(measure)` |
-| MRR | `TODO(measure)` |
-| Chance baseline for hit@3 | `TODO(measure)` |
-
-**Must state in the report:**
-- who wrote the queries. The first set was drafted by an AI assistant and not yet reviewed by a human; a teammate who has not read the passages should rewrite at least the paraphrase and detail queries before the numbers are quoted;
-- with few passages on clearly different topics, hit@3 saturates, so MRR and the confusable queries are the informative part;
-- any misranked query and why (read the "not ranked first" list of the run).
-
-`TODO(optional)`: effect of chunk size and overlap, if time allows.
-
-### 5.2 Writing sanity check
-
-`TODO(measure)`: if at least 10 essays with a human-assigned band exist, report mean absolute error and the share within 0.5 band, with n. If no reference data exists, write that sentence explicitly and report no accuracy.
-
-### 5.3 ASR
-
-`TODO(measure)`: word error rate on a few recordings with known transcripts, with the sample size. State that Whisper-style models tend to drop fillers, so the filler count probably under-counts.
-
-### 5.4 Grader stability
-
-`TODO(measure)`: grade the same essay several times and report the spread of the overall band.
-
-These checks are sanity checks, not a validation of the grader. Say that in the report.
-
-## 6. Limits and risks
-
-Write each as a plain statement, not an apology.
-
-- Writing and Speaking bands are **estimates**, not IELTS scores; the grader has not been validated against examiners.
-- Pronunciation is not scored; the Speaking score covers three of the four official criteria.
-- ASR errors change the transcript, so grammar and vocabulary feedback inherits them.
-- Corpus is small (see 3.3) and difficulty labels are unverified (3.4).
-- The retrieval query set is small and partly AI-drafted (5.1).
-- Writing Task 1 and Speaking Part 3 are not implemented.
-- Speaking upload: the duration check runs after transcription, so a large upload still costs the full ASR time, and there is no rate limiting. Fine for a demo, not for production.
-- Licences: the corpus mixes CC BY-SA, CC BY and public-domain sources; redistribution beyond the course demo needs the terms checked again (SPEC §13.1 is engineering guidance, not legal advice). The Listening demo audio was synthesised with a Windows voice whose licence was not yet verified (`docs/DATA_SOURCES.md`).
-- No authentication or multi-user separation.
-- Cost and latency of LLM calls: `TODO(measure)`.
-
-## 7. Ethics and responsible use
-
-`TODO(write)`: short. Estimated bands can mislead a learner; how the UI labels them; learner recordings are not stored beyond processing (confirm with C); only allow-listed, reusable material is used and no official IELTS material is reproduced.
-
-## 8. Team and process
-
-| Role | Owner | Area |
+| Module | Team target | In the app |
 |---|---|---|
-| A | LeXuanQue | RAG core, Reading/Vocab/Listening backend, progress, SPEC, review, report |
-| B | TriRvn | crawler and data, Listening audio, prompts, Vocab, README |
-| C | Ignacio | Writing and Speaking, schemas and DB, LLM rubric, ASR |
+| Reading passages | 40 | `TODO(measure)` |
+| Listening items | 4 | `TODO(measure)` |
+| Writing prompts | 10 | `TODO(measure)` |
+| Speaking prompts | 15 | `TODO(measure)` |
+| Vocabulary entries | 50 | `TODO(measure)` |
 
-`TODO(write)`: process in 3 lines (one branch per issue, tests first, CI green, leader review within 24 hours). **Be honest about the schedule:** Week 1 slipped and the plan was re-dated on 25 Nov 2026; targets were lowered; which parts were delivered by whom is in the git history. `TODO(owner)`: each member checks their own paragraph.
+### 4.4 Experimental results
 
-## 9. Conclusion and future work
+Report only measured numbers, each with its sample size.
 
-`TODO(write)`: what was achieved against the goals in section 1; what was cut (Writing Task 1, review recommendations, Speaking Part 3). Future work: more and reviewed data, a human-rated reference set for Writing and Speaking, pronunciation scoring, learner-adaptive practice from repeated mistakes.
+**Retrieval.** hit@3: share of queries whose passage is among the first 3 chunks. MRR: mean of 1/rank of the first chunk of the right passage within the first 10. Run: `uv run python -m ielts_coach.scripts.eval_retrieval`.
 
-## Appendix A. Reproduce the results
+| Queries | Passages | hit@3 | Chance hit@3 | MRR |
+|---|---|---|---|---|
+| `TODO(measure)` | `TODO(measure)` | `TODO(measure)` | `TODO(measure)` | `TODO(measure)` |
 
-`TODO(owner)`: the README must let a new machine run the project from zero in under 15 minutes; copy the exact commands here after trying them on a clean machine.
+State who wrote the queries. The first set was drafted by an AI assistant: a teammate who has not read the passages should rewrite it before any number is quoted. With few passages on different topics hit@3 saturates, so discuss MRR and the misranked queries.
 
-```text
-uv sync
-uv run pytest
-uv run python -m ielts_coach.scripts.ingest
-uv run python -m ielts_coach.scripts.eval_retrieval
-```
+**Writing grader.** `TODO(measure)`: with at least 10 human-banded essays, mean absolute error and share within 0.5 band. Without them, say so and report no accuracy.
 
-## Appendix B. References
+**Grader stability.** `TODO(measure)`: spread of the overall band over repeated grading of one essay.
 
-`TODO(write)`: cite each source with a URL and access date: sentence-transformers (MiniLM), ChromaDB, faster-whisper, the Anthropic API documentation, the licence texts of every source used (`docs/DATA_SOURCES.md`).
+**Speech recognition.** `TODO(measure)`: word error rate on a few recordings with known transcripts.
+
+## 5. Evaluation and conclusion (P5, about 250 words)
+
+The marking scheme: the evaluation **matches the analysis of the system** exactly and the conclusion is clear.
+
+| Objective (section 1) | Evidence (section 4) | Met? |
+|---|---|---|
+| 1. Five working functions | 4.2 | `TODO(write)` |
+| 2. Rule-based scoring | tests, 4.2 | `TODO(write)` |
+| 3. Rubric feedback labelled as an estimate | 4.2, 4.4 | `TODO(write)` |
+| 4. Retrieval by meaning, measured | 4.4 | `TODO(write)` |
+
+- **Limits:** bands are estimates that were not validated against examiners; no pronunciation score; ASR errors carry into the feedback; small corpus; no rate limiting or accounts; the licence of the Listening voice is not yet verified.
+- **Team and schedule:** `TODO(write)`: who did what, and what was cut because the first week slipped.
+- **Conclusion and future work:** `TODO(write)`.
+
+## References
+
+`TODO(write)`: every cited paper, application and tool, with URL and access date.
