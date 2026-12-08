@@ -514,5 +514,148 @@
     "example": "All new members must book an induction session.",
     "topic": "health",
     "band_level": "band_5_6"
+  },
+  {
+    "vocab_id": "v_040",
+    "headword": "inequality",
+    "part_of_speech": "noun",
+    "definition": "An unfair difference in wealth, rights or opportunities between groups.",
+    "collocations": [
+      "income inequality",
+      "reduce inequality"
+    ],
+    "example": "Better public transport can reduce inequality between rich and poor districts.",
+    "topic": "society",
+    "band_level": "band_6_7"
+  },
+  {
+    "vocab_id": "v_041",
+    "headword": "cohesion",
+    "part_of_speech": "noun",
+    "definition": "The quality that keeps the members of a group united.",
+    "collocations": [
+      "social cohesion",
+      "community cohesion"
+    ],
+    "example": "Shared public spaces help to build social cohesion.",
+    "topic": "society",
+    "band_level": "band_7_8"
+  },
+  {
+    "vocab_id": "v_042",
+    "headword": "contribute",
+    "part_of_speech": "verb",
+    "definition": "To give something, such as time or money, towards a shared goal.",
+    "collocations": [
+      "contribute to",
+      "contribute significantly"
+    ],
+    "example": "Volunteers contribute many hours to local charities every week.",
+    "topic": "society",
+    "band_level": "band_5_6"
+  },
+  {
+    "vocab_id": "v_043",
+    "headword": "sedentary",
+    "part_of_speech": "adjective",
+    "definition": "Involving a lot of sitting and very little physical activity.",
+    "collocations": [
+      "sedentary lifestyle",
+      "sedentary job"
+    ],
+    "example": "Office workers often lead a sedentary lifestyle.",
+    "topic": "health",
+    "band_level": "band_7_8"
+  },
+  {
+    "vocab_id": "v_044",
+    "headword": "prevention",
+    "part_of_speech": "noun",
+    "definition": "Action that stops something bad from happening.",
+    "collocations": [
+      "disease prevention",
+      "crime prevention"
+    ],
+    "example": "Spending on prevention is usually cheaper than treating an illness.",
+    "topic": "health",
+    "band_level": "band_5_6"
+  },
+  {
+    "vocab_id": "v_045",
+    "headword": "hypothesis",
+    "part_of_speech": "noun",
+    "definition": "An idea that explains something and still has to be tested.",
+    "collocations": [
+      "test a hypothesis",
+      "support a hypothesis"
+    ],
+    "example": "The results of the experiment did not support the hypothesis.",
+    "topic": "science",
+    "band_level": "band_6_7"
+  },
+  {
+    "vocab_id": "v_046",
+    "headword": "replicate",
+    "part_of_speech": "verb",
+    "definition": "To repeat a study or process and obtain the same result.",
+    "collocations": [
+      "replicate a study",
+      "replicate the findings"
+    ],
+    "example": "Other laboratories were unable to replicate the findings.",
+    "topic": "science",
+    "band_level": "band_7_8"
+  },
+  {
+    "vocab_id": "v_047",
+    "headword": "preserve",
+    "part_of_speech": "verb",
+    "definition": "To keep something in good condition so that it survives.",
+    "collocations": [
+      "preserve a building",
+      "preserve traditions"
+    ],
+    "example": "Dry desert air helped to preserve the ancient documents.",
+    "topic": "history",
+    "band_level": "band_5_6"
+  },
+  {
+    "vocab_id": "v_048",
+    "headword": "artefact",
+    "part_of_speech": "noun",
+    "definition": "An object made by people long ago that is of historical interest.",
+    "collocations": [
+      "ancient artefact",
+      "museum artefact"
+    ],
+    "example": "Each artefact in the museum is labelled with the place where it was found.",
+    "topic": "history",
+    "band_level": "band_6_7"
+  },
+  {
+    "vocab_id": "v_049",
+    "headword": "biodiversity",
+    "part_of_speech": "noun",
+    "definition": "The variety of plants and animals living in an area.",
+    "collocations": [
+      "loss of biodiversity",
+      "protect biodiversity"
+    ],
+    "example": "Clearing forests leads to a serious loss of biodiversity.",
+    "topic": "environment",
+    "band_level": "band_6_7"
+  },
+  {
+    "vocab_id": "v_050",
+    "headword": "deplete",
+    "part_of_speech": "verb",
+    "definition": "To use up so much of a supply that little is left.",
+    "collocations": [
+      "deplete resources",
+      "severely depleted"
+    ],
+    "example": "Overfishing can deplete stocks faster than they recover.",
+    "topic": "environment",
+    "band_level": "band_7_8"
   }
 ]

@@ -63,9 +63,10 @@ All content lives in `data/raw/` and is loaded into SQLite on the API's first re
 | `listening/` + `audio/` | scripts, questions and WAV audio | 3 |
 | `writing/` | Task 2 prompts | 15 |
 | `speaking/` | Part 1 and Part 2 prompts (with cue cards) | 30 |
-| `vocab/` | vocabulary entries | 39 |
+| `vocab/` | vocabulary entries | 50 |
 
-Everything is original, written for this project (`license: "original"`). Listening audio was
+Everything is original, written for this project (`license: "original"`). Vocabulary entries
+`v_040` to `v_050` were drafted with an LLM and still need a teammate's review. Listening audio was
 synthesised locally from the team's scripts with the Windows speech synthesizer. Crawled content
 must follow `docs/DATA_SOURCES.md`: only allow-listed licences, with `source`, `source_url`,
 `retrieved_at` and `attribution` filled in.
