@@ -42,6 +42,7 @@ uv run streamlit run ui/app.py                       # terminal 2: UI on :8501
 
 Open <http://localhost:8501>, create a learner profile in the sidebar and pick a skill.
 API docs: <http://127.0.0.1:8000/docs>. Health check: <http://127.0.0.1:8000/health>.
+Both servers listen on this machine only; for the UI this is set in `.streamlit/config.toml`.
 
 Without an API key, Reading, Listening, Vocab and Progress work fully; Writing/Speaking
 submissions return `503 ANTHROPIC_API_KEY is not configured`.
