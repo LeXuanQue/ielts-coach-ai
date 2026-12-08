@@ -1,0 +1,79 @@
+{
+  "passage_id": "p_005",
+  "title": "Loneliness in the City",
+  "topic": "society",
+  "difficulty": "band_6_7",
+  "source": "Original text written for the IELTS Coach AI project (2026). Free to reuse under CC BY 4.0.",
+  "license": "original",
+  "source_url": null,
+  "text": "In many large cities, people now live longer than ever before, yet surveys suggest that a growing number of them feel lonely. Loneliness is not the same as being alone. A person can live by themselves and feel perfectly content, while another can be surrounded by colleagues and family and still feel isolated.\n\nResearchers have become increasingly interested in loneliness because of its link to health. Long-term loneliness has been associated with poor sleep, higher blood pressure and a greater risk of depression. Some public health experts now describe it as a problem that deserves the same attention as smoking or lack of exercise.\n\nSeveral features of modern city life may contribute to the problem. People move home more often than previous generations did, so they have less time to build relationships with neighbours. Long working hours and long commutes leave little energy for social activities. Online communication can help people stay in touch, but it does not always replace the comfort of meeting face to face.\n\nCities have tried a range of responses. Some councils fund community centres where people of different ages can share meals or learn new skills together. In a number of countries, doctors are able to refer patients to local clubs and volunteer groups, an approach known as social prescribing. Urban planners have also begun to design streets with more benches, small parks and shared gardens, because these spaces encourage casual conversations between strangers.\n\nNone of these measures is a complete solution, and their effects are difficult to measure. However, they reflect a growing recognition that the design of a city shapes not only how people travel and work, but also how connected they feel.",
+  "questions": [
+    {
+      "question_id": "p_005_q01",
+      "type": "true_false_notgiven",
+      "question_text": "According to the passage, people who live alone always feel lonely.",
+      "correct_answer": "FALSE",
+      "explanation": "A person can live by themselves and feel perfectly content.",
+      "skill_tag": "detail",
+      "evidence": "A person can live by themselves and feel perfectly content"
+    },
+    {
+      "question_id": "p_005_q02",
+      "type": "true_false_notgiven",
+      "question_text": "Long-term loneliness has been linked to higher blood pressure.",
+      "correct_answer": "TRUE",
+      "explanation": "The passage lists higher blood pressure among the associated problems.",
+      "skill_tag": "detail",
+      "evidence": "Long-term loneliness has been associated with poor sleep, higher blood pressure and a greater risk of depression."
+    },
+    {
+      "question_id": "p_005_q03",
+      "type": "true_false_notgiven",
+      "question_text": "Loneliness is more common among men than women.",
+      "correct_answer": "NOT GIVEN",
+      "explanation": "The passage does not compare men and women.",
+      "skill_tag": "detail",
+      "evidence": null
+    },
+    {
+      "question_id": "p_005_q04",
+      "type": "multiple_choice",
+      "question_text": "Why do people today have less time to know their neighbours?",
+      "options": [
+        "A. They move home more often",
+        "B. Neighbours are less friendly",
+        "C. Cities have fewer houses",
+        "D. They prefer online friends"
+      ],
+      "correct_answer": "A",
+      "explanation": "People move home more often than previous generations.",
+      "skill_tag": "detail",
+      "evidence": "People move home more often than previous generations did, so they have less time to build relationships with neighbours."
+    },
+    {
+      "question_id": "p_005_q05",
+      "type": "fill_blank",
+      "question_text": "When doctors refer patients to local clubs, this is called social ____. Write NO MORE THAN TWO WORDS.",
+      "correct_answer": "prescribing",
+      "accepted_variants": [],
+      "explanation": "The approach is known as social prescribing.",
+      "skill_tag": "vocabulary",
+      "evidence": "an approach known as social prescribing"
+    },
+    {
+      "question_id": "p_005_q06",
+      "type": "multiple_choice",
+      "question_text": "What is the writer's main point in the final paragraph?",
+      "options": [
+        "A. The measures have solved loneliness",
+        "B. City design affects how connected people feel",
+        "C. Loneliness cannot be studied",
+        "D. Doctors should not treat loneliness"
+      ],
+      "correct_answer": "B",
+      "explanation": "The writer concludes that city design shapes how connected people feel.",
+      "skill_tag": "main_idea",
+      "evidence": "the design of a city shapes not only how people travel and work, but also how connected they feel"
+    }
+  ]
+}

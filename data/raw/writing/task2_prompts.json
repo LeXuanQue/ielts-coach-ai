@@ -1,0 +1,152 @@
+[
+  {
+    "prompt_id": "w_001",
+    "task": "task_2",
+    "topic": "environment",
+    "prompt_text": "Some people believe that individuals can do little to improve the environment and that only governments and large companies can make a real difference. To what extent do you agree or disagree?",
+    "min_words": 250,
+    "time_limit_minutes": 40,
+    "source": "Original prompt written for the IELTS Coach AI project (2026).",
+    "license": "original"
+  },
+  {
+    "prompt_id": "w_002",
+    "task": "task_2",
+    "topic": "environment",
+    "prompt_text": "In many countries, people are throwing away more food than ever before. What are the causes of this problem, and what can be done to reduce it?",
+    "min_words": 250,
+    "time_limit_minutes": 40,
+    "source": "Original prompt written for the IELTS Coach AI project (2026).",
+    "license": "original"
+  },
+  {
+    "prompt_id": "w_003",
+    "task": "task_2",
+    "topic": "technology",
+    "prompt_text": "Many people now work from home using computers and the internet. Do the advantages of this development outweigh the disadvantages?",
+    "min_words": 250,
+    "time_limit_minutes": 40,
+    "source": "Original prompt written for the IELTS Coach AI project (2026).",
+    "license": "original"
+  },
+  {
+    "prompt_id": "w_004",
+    "task": "task_2",
+    "topic": "technology",
+    "prompt_text": "Some people think that children should not be allowed to own smartphones until they are teenagers. Discuss both views and give your own opinion.",
+    "min_words": 250,
+    "time_limit_minutes": 40,
+    "source": "Original prompt written for the IELTS Coach AI project (2026).",
+    "license": "original"
+  },
+  {
+    "prompt_id": "w_005",
+    "task": "task_2",
+    "topic": "technology",
+    "prompt_text": "Artificial intelligence is increasingly used to make decisions that used to be made by people. Is this a positive or negative development?",
+    "min_words": 250,
+    "time_limit_minutes": 40,
+    "source": "Original prompt written for the IELTS Coach AI project (2026).",
+    "license": "original"
+  },
+  {
+    "prompt_id": "w_006",
+    "task": "task_2",
+    "topic": "health",
+    "prompt_text": "Governments should spend more money on preventing illness than on treating people who are already ill. To what extent do you agree or disagree?",
+    "min_words": 250,
+    "time_limit_minutes": 40,
+    "source": "Original prompt written for the IELTS Coach AI project (2026).",
+    "license": "original"
+  },
+  {
+    "prompt_id": "w_007",
+    "task": "task_2",
+    "topic": "health",
+    "prompt_text": "In many countries, the number of people who are overweight is increasing. What are the main causes of this, and what solutions can you suggest?",
+    "min_words": 250,
+    "time_limit_minutes": 40,
+    "source": "Original prompt written for the IELTS Coach AI project (2026).",
+    "license": "original"
+  },
+  {
+    "prompt_id": "w_008",
+    "task": "task_2",
+    "topic": "education",
+    "prompt_text": "Some people believe that university education should be free for all students, while others think students should pay for it themselves. Discuss both views and give your own opinion.",
+    "min_words": 250,
+    "time_limit_minutes": 40,
+    "source": "Original prompt written for the IELTS Coach AI project (2026).",
+    "license": "original"
+  },
+  {
+    "prompt_id": "w_009",
+    "task": "task_2",
+    "topic": "education",
+    "prompt_text": "Many schools now teach students practical skills such as cooking and managing money. Some say this time would be better spent on academic subjects. Discuss both views and give your opinion.",
+    "min_words": 250,
+    "time_limit_minutes": 40,
+    "source": "Original prompt written for the IELTS Coach AI project (2026).",
+    "license": "original"
+  },
+  {
+    "prompt_id": "w_010",
+    "task": "task_2",
+    "topic": "education",
+    "prompt_text": "Some people think that learning a foreign language at primary school is more effective than learning it at secondary school. Do you agree or disagree?",
+    "min_words": 250,
+    "time_limit_minutes": 40,
+    "source": "Original prompt written for the IELTS Coach AI project (2026).",
+    "license": "original"
+  },
+  {
+    "prompt_id": "w_011",
+    "task": "task_2",
+    "topic": "society",
+    "prompt_text": "In many cities, young people are finding it harder to buy their own homes. What problems does this cause, and what can be done about it?",
+    "min_words": 250,
+    "time_limit_minutes": 40,
+    "source": "Original prompt written for the IELTS Coach AI project (2026).",
+    "license": "original"
+  },
+  {
+    "prompt_id": "w_012",
+    "task": "task_2",
+    "topic": "society",
+    "prompt_text": "Some people think that older people should be encouraged to keep working after the usual retirement age. Do the advantages of this outweigh the disadvantages?",
+    "min_words": 250,
+    "time_limit_minutes": 40,
+    "source": "Original prompt written for the IELTS Coach AI project (2026).",
+    "license": "original"
+  },
+  {
+    "prompt_id": "w_013",
+    "task": "task_2",
+    "topic": "science",
+    "prompt_text": "Space exploration costs a great deal of money. Some people think this money would be better spent on solving problems on Earth. To what extent do you agree or disagree?",
+    "min_words": 250,
+    "time_limit_minutes": 40,
+    "source": "Original prompt written for the IELTS Coach AI project (2026).",
+    "license": "original"
+  },
+  {
+    "prompt_id": "w_014",
+    "task": "task_2",
+    "topic": "history",
+    "prompt_text": "Some people think that museums should be free for everyone, while others believe visitors should pay. Discuss both views and give your own opinion.",
+    "min_words": 250,
+    "time_limit_minutes": 40,
+    "source": "Original prompt written for the IELTS Coach AI project (2026).",
+    "license": "original"
+  },
+  {
+    "prompt_id": "w_015",
+    "task": "task_2",
+    "topic": "history",
+    "prompt_text": "Many old buildings in cities are being replaced by modern ones. Should governments protect historic buildings, or is it more important to build new homes and offices?",
+    "min_words": 250,
+    "time_limit_minutes": 40,
+    "source": "Original prompt written for the IELTS Coach AI project (2026).",
+    "license": "original"
+  }
+]

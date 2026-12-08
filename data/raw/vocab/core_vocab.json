@@ -4,7 +4,11 @@
     "headword": "neglected",
     "part_of_speech": "adjective",
     "definition": "Not given enough care or attention.",
-    "collocations": ["neglected area", "badly neglected", "long neglected"],
+    "collocations": [
+      "neglected area",
+      "badly neglected",
+      "long neglected"
+    ],
     "example": "Flat roofs are among the most neglected surfaces in a city.",
     "topic": "environment",
     "band_level": "band_6_7"
@@ -14,7 +18,11 @@
     "headword": "insulation",
     "part_of_speech": "noun",
     "definition": "Material that stops heat, cold or sound from passing through.",
-    "collocations": ["thermal insulation", "provide insulation", "layer of insulation"],
+    "collocations": [
+      "thermal insulation",
+      "provide insulation",
+      "layer of insulation"
+    ],
     "example": "A thick layer of soil provides good insulation in summer.",
     "topic": "environment",
     "band_level": "band_6_7"
@@ -24,7 +32,11 @@
     "headword": "sustainable",
     "part_of_speech": "adjective",
     "definition": "Able to continue for a long time without harming the environment.",
-    "collocations": ["sustainable development", "environmentally sustainable", "sustainable energy"],
+    "collocations": [
+      "sustainable development",
+      "environmentally sustainable",
+      "sustainable energy"
+    ],
     "example": "Many cities are looking for more sustainable ways to manage rainwater.",
     "topic": "environment",
     "band_level": "band_5_6"
@@ -34,7 +46,11 @@
     "headword": "commute",
     "part_of_speech": "verb",
     "definition": "To travel regularly between home and your place of work or study.",
-    "collocations": ["commute to work", "commute by bike", "daily commute"],
+    "collocations": [
+      "commute to work",
+      "commute by bike",
+      "daily commute"
+    ],
     "example": "More people now commute by e-bike to avoid heavy traffic.",
     "topic": "technology",
     "band_level": "band_5_6"
@@ -44,7 +60,11 @@
     "headword": "affordable",
     "part_of_speech": "adjective",
     "definition": "Cheap enough for most people to buy.",
-    "collocations": ["affordable price", "more affordable", "affordable housing"],
+    "collocations": [
+      "affordable price",
+      "more affordable",
+      "affordable housing"
+    ],
     "example": "Lighter batteries have made electric bikes more affordable.",
     "topic": "technology",
     "band_level": "band_5_6"
@@ -54,7 +74,10 @@
     "headword": "consolidation",
     "part_of_speech": "noun",
     "definition": "The process of making something stronger or more stable.",
-    "collocations": ["memory consolidation", "a period of consolidation"],
+    "collocations": [
+      "memory consolidation",
+      "a period of consolidation"
+    ],
     "example": "Sleep appears to play a key role in memory consolidation.",
     "topic": "health",
     "band_level": "band_7_8"
@@ -64,7 +87,11 @@
     "headword": "deprive",
     "part_of_speech": "verb",
     "definition": "To take something important away from someone, or to stop them having it.",
-    "collocations": ["deprive someone of", "sleep-deprived", "be deprived of"],
+    "collocations": [
+      "deprive someone of",
+      "sleep-deprived",
+      "be deprived of"
+    ],
     "example": "Studying all night deprives the brain of time to process new information.",
     "topic": "health",
     "band_level": "band_7_8"
@@ -74,7 +101,11 @@
     "headword": "retention",
     "part_of_speech": "noun",
     "definition": "The ability to keep or remember something.",
-    "collocations": ["memory retention", "knowledge retention", "improve retention"],
+    "collocations": [
+      "memory retention",
+      "knowledge retention",
+      "improve retention"
+    ],
     "example": "Regular review improves the retention of new vocabulary.",
     "topic": "education",
     "band_level": "band_7_8"
@@ -84,7 +115,11 @@
     "headword": "overstate",
     "part_of_speech": "verb",
     "definition": "To describe something as larger or more important than it really is.",
-    "collocations": ["overstate the case", "overstate the importance of", "hard to overstate"],
+    "collocations": [
+      "overstate the case",
+      "overstate the importance of",
+      "hard to overstate"
+    ],
     "example": "Researchers warn against overstating the results of small studies.",
     "topic": "science",
     "band_level": "band_7_8"
@@ -94,9 +129,390 @@
     "headword": "curriculum",
     "part_of_speech": "noun",
     "definition": "The subjects and content that are taught in a school or course.",
-    "collocations": ["school curriculum", "national curriculum", "part of the curriculum"],
+    "collocations": [
+      "school curriculum",
+      "national curriculum",
+      "part of the curriculum"
+    ],
     "example": "Some schools have added rooftop gardening to their science curriculum.",
     "topic": "education",
     "band_level": "band_6_7"
+  },
+  {
+    "vocab_id": "v_011",
+    "headword": "concentration",
+    "part_of_speech": "noun",
+    "definition": "The ability to keep your attention on one thing.",
+    "collocations": [
+      "improve concentration",
+      "lose concentration"
+    ],
+    "example": "Class time also becomes more active, which many teachers believe improves concentration.",
+    "topic": "education",
+    "band_level": "band_5_6"
+  },
+  {
+    "vocab_id": "v_012",
+    "headword": "unprepared",
+    "part_of_speech": "adjective",
+    "definition": "Not ready for something.",
+    "collocations": [
+      "arrive unprepared",
+      "completely unprepared"
+    ],
+    "example": "Others simply do not watch them, and arrive in class unprepared.",
+    "topic": "education",
+    "band_level": "band_5_6"
+  },
+  {
+    "vocab_id": "v_013",
+    "headword": "approach",
+    "part_of_speech": "noun",
+    "definition": "A way of dealing with something.",
+    "collocations": [
+      "new approach",
+      "take an approach"
+    ],
+    "example": "Supporters say that this approach makes better use of the teacher's time.",
+    "topic": "education",
+    "band_level": "band_5_6"
+  },
+  {
+    "vocab_id": "v_014",
+    "headword": "participant",
+    "part_of_speech": "noun",
+    "definition": "A person who takes part in an activity or study.",
+    "collocations": [
+      "research participant",
+      "contact participants"
+    ],
+    "example": "You must get permission before you contact any participants.",
+    "topic": "education",
+    "band_level": "band_6_7"
+  },
+  {
+    "vocab_id": "v_015",
+    "headword": "analyse",
+    "part_of_speech": "verb",
+    "definition": "To examine something in detail in order to understand it.",
+    "collocations": [
+      "analyse data",
+      "analyse results"
+    ],
+    "example": "Interviews take longer to analyse.",
+    "topic": "education",
+    "band_level": "band_6_7"
+  },
+  {
+    "vocab_id": "v_016",
+    "headword": "isolated",
+    "part_of_speech": "adjective",
+    "definition": "Feeling alone and without contact with other people.",
+    "collocations": [
+      "feel isolated",
+      "socially isolated"
+    ],
+    "example": "Another can be surrounded by family and still feel isolated.",
+    "topic": "society",
+    "band_level": "band_6_7"
+  },
+  {
+    "vocab_id": "v_017",
+    "headword": "content",
+    "part_of_speech": "adjective",
+    "definition": "Happy and satisfied.",
+    "collocations": [
+      "perfectly content",
+      "content with"
+    ],
+    "example": "A person can live by themselves and feel perfectly content.",
+    "topic": "society",
+    "band_level": "band_6_7"
+  },
+  {
+    "vocab_id": "v_018",
+    "headword": "recognition",
+    "part_of_speech": "noun",
+    "definition": "Acceptance that something is true or important.",
+    "collocations": [
+      "growing recognition",
+      "gain recognition"
+    ],
+    "example": "They reflect a growing recognition that city design matters.",
+    "topic": "society",
+    "band_level": "band_7_8"
+  },
+  {
+    "vocab_id": "v_019",
+    "headword": "casual",
+    "part_of_speech": "adjective",
+    "definition": "Relaxed and not planned.",
+    "collocations": [
+      "casual conversation",
+      "casual clothes"
+    ],
+    "example": "These spaces encourage casual conversations between strangers.",
+    "topic": "society",
+    "band_level": "band_6_7"
+  },
+  {
+    "vocab_id": "v_020",
+    "headword": "assumption",
+    "part_of_speech": "noun",
+    "definition": "Something that you accept as true without proof.",
+    "collocations": [
+      "make an assumption",
+      "overturn an assumption"
+    ],
+    "example": "That assumption was overturned in 1977.",
+    "topic": "science",
+    "band_level": "band_7_8"
+  },
+  {
+    "vocab_id": "v_021",
+    "headword": "overturn",
+    "part_of_speech": "verb",
+    "definition": "To show that an idea or decision is wrong and replace it.",
+    "collocations": [
+      "overturn a theory",
+      "overturn a decision"
+    ],
+    "example": "That assumption was overturned in 1977.",
+    "topic": "science",
+    "band_level": "band_7_8"
+  },
+  {
+    "vocab_id": "v_022",
+    "headword": "dense",
+    "part_of_speech": "adjective",
+    "definition": "Containing many things close together.",
+    "collocations": [
+      "dense forest",
+      "dense population"
+    ],
+    "example": "Dense communities of animals live around the vents.",
+    "topic": "science",
+    "band_level": "band_6_7"
+  },
+  {
+    "vocab_id": "v_023",
+    "headword": "solidify",
+    "part_of_speech": "verb",
+    "definition": "To become hard or solid.",
+    "collocations": [
+      "solidify quickly",
+      "begin to solidify"
+    ],
+    "example": "The minerals solidify, gradually building tall structures.",
+    "topic": "science",
+    "band_level": "band_7_8"
+  },
+  {
+    "vocab_id": "v_024",
+    "headword": "ecosystem",
+    "part_of_speech": "noun",
+    "definition": "All the living things in an area and their environment.",
+    "collocations": [
+      "fragile ecosystem",
+      "marine ecosystem"
+    ],
+    "example": "Mining could destroy entire ecosystems.",
+    "topic": "environment",
+    "band_level": "band_6_7"
+  },
+  {
+    "vocab_id": "v_025",
+    "headword": "contaminate",
+    "part_of_speech": "verb",
+    "definition": "To make something dirty or harmful by adding a dangerous substance.",
+    "collocations": [
+      "contaminate water",
+      "contaminated soil"
+    ],
+    "example": "Lead and mercury can contaminate soil and water.",
+    "topic": "environment",
+    "band_level": "band_7_8"
+  },
+  {
+    "vocab_id": "v_026",
+    "headword": "hazardous",
+    "part_of_speech": "adjective",
+    "definition": "Dangerous, especially to health.",
+    "collocations": [
+      "hazardous waste",
+      "hazardous substances"
+    ],
+    "example": "Electronic waste contains hazardous substances.",
+    "topic": "environment",
+    "band_level": "band_7_8"
+  },
+  {
+    "vocab_id": "v_027",
+    "headword": "dismantle",
+    "part_of_speech": "verb",
+    "definition": "To take something apart into its separate pieces.",
+    "collocations": [
+      "dismantle a machine",
+      "easy to dismantle"
+    ],
+    "example": "Companies should design products that are easier to repair and dismantle.",
+    "topic": "technology",
+    "band_level": "band_7_8"
+  },
+  {
+    "vocab_id": "v_028",
+    "headword": "discarded",
+    "part_of_speech": "adjective",
+    "definition": "Thrown away because no longer wanted.",
+    "collocations": [
+      "discarded phones",
+      "discarded packaging"
+    ],
+    "example": "A tonne of discarded phones contains gold.",
+    "topic": "technology",
+    "band_level": "band_7_8"
+  },
+  {
+    "vocab_id": "v_029",
+    "headword": "component",
+    "part_of_speech": "noun",
+    "definition": "One of the parts that make up a machine or system.",
+    "collocations": [
+      "electronic component",
+      "key component"
+    ],
+    "example": "Modern devices are made from hundreds of components.",
+    "topic": "technology",
+    "band_level": "band_6_7"
+  },
+  {
+    "vocab_id": "v_030",
+    "headword": "reliable",
+    "part_of_speech": "adjective",
+    "definition": "Able to be trusted to work well.",
+    "collocations": [
+      "reliable connection",
+      "reliable source"
+    ],
+    "example": "Not every family has a reliable internet connection.",
+    "topic": "technology",
+    "band_level": "band_5_6"
+  },
+  {
+    "vocab_id": "v_031",
+    "headword": "paradox",
+    "part_of_speech": "noun",
+    "definition": "A situation with two facts that seem to contradict each other.",
+    "collocations": [
+      "a strange paradox",
+      "present a paradox"
+    ],
+    "example": "Electronic waste presents a paradox.",
+    "topic": "technology",
+    "band_level": "band_7_8"
+  },
+  {
+    "vocab_id": "v_032",
+    "headword": "legacy",
+    "part_of_speech": "noun",
+    "definition": "Something that continues to exist from the past.",
+    "collocations": [
+      "lasting legacy",
+      "leave a legacy"
+    ],
+    "example": "The Silk Road left a lasting legacy.",
+    "topic": "history",
+    "band_level": "band_7_8"
+  },
+  {
+    "vocab_id": "v_033",
+    "headword": "misleading",
+    "part_of_speech": "adjective",
+    "definition": "Giving the wrong idea.",
+    "collocations": [
+      "misleading name",
+      "highly misleading"
+    ],
+    "example": "The name is somewhat misleading.",
+    "topic": "history",
+    "band_level": "band_6_7"
+  },
+  {
+    "vocab_id": "v_034",
+    "headword": "merchant",
+    "part_of_speech": "noun",
+    "definition": "A person who buys and sells goods, especially in large amounts.",
+    "collocations": [
+      "wealthy merchant",
+      "merchant ship"
+    ],
+    "example": "Merchants rarely made the whole journey.",
+    "topic": "history",
+    "band_level": "band_5_6"
+  },
+  {
+    "vocab_id": "v_035",
+    "headword": "decline",
+    "part_of_speech": "verb",
+    "definition": "To become less in amount or importance.",
+    "collocations": [
+      "decline sharply",
+      "begin to decline"
+    ],
+    "example": "The importance of the overland routes declined.",
+    "topic": "history",
+    "band_level": "band_6_7"
+  },
+  {
+    "vocab_id": "v_036",
+    "headword": "cargo",
+    "part_of_speech": "noun",
+    "definition": "Goods carried by a ship, plane or vehicle.",
+    "collocations": [
+      "cargo ship",
+      "carry cargo"
+    ],
+    "example": "Ships could carry far larger cargoes than camels.",
+    "topic": "history",
+    "band_level": "band_6_7"
+  },
+  {
+    "vocab_id": "v_037",
+    "headword": "depression",
+    "part_of_speech": "noun",
+    "definition": "A medical condition of feeling very sad for a long time.",
+    "collocations": [
+      "suffer from depression",
+      "risk of depression"
+    ],
+    "example": "Loneliness is linked to a greater risk of depression.",
+    "topic": "health",
+    "band_level": "band_6_7"
+  },
+  {
+    "vocab_id": "v_038",
+    "headword": "refer",
+    "part_of_speech": "verb",
+    "definition": "To send someone to another person or place for help.",
+    "collocations": [
+      "refer a patient",
+      "refer to a specialist"
+    ],
+    "example": "Doctors are able to refer patients to local clubs.",
+    "topic": "health",
+    "band_level": "band_6_7"
+  },
+  {
+    "vocab_id": "v_039",
+    "headword": "induction",
+    "part_of_speech": "noun",
+    "definition": "An introduction to a new job, place or organisation.",
+    "collocations": [
+      "induction session",
+      "staff induction"
+    ],
+    "example": "All new members must book an induction session.",
+    "topic": "health",
+    "band_level": "band_5_6"
   }
 ]

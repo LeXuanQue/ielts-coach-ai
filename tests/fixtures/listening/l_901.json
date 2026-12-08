@@ -1,0 +1,41 @@
+{
+  "listening_id": "l_901",
+  "title": "Library tour (test)",
+  "topic": "society",
+  "difficulty": "band_5_6",
+  "source": "Written by the team for tests",
+  "license": "original",
+  "source_url": null,
+  "audio_file": "l_901.wav",
+  "audio_sha256": "56d4af65701c26df20bd4021eda95b6e830348ce3a746086079fe89285548dc9",
+  "duration_seconds": 1.0,
+  "transcript": "Welcome to the city library tour. The library opens at nine o'clock every morning. Members can borrow up to six books at a time. The reading room is on the second floor.",
+  "questions": [
+    {
+      "question_id": "l_901_q01",
+      "type": "fill_blank",
+      "question_text": "Members can borrow up to ____ books at a time.",
+      "correct_answer": "six",
+      "accepted_variants": [
+        "6"
+      ],
+      "explanation": "The speaker says six books.",
+      "skill_tag": "detail",
+      "evidence": "Members can borrow up to six books at a time."
+    },
+    {
+      "question_id": "l_901_q02",
+      "type": "multiple_choice",
+      "question_text": "Where is the reading room?",
+      "options": [
+        "A. Ground floor",
+        "B. First floor",
+        "C. Second floor"
+      ],
+      "correct_answer": "C",
+      "explanation": "It is on the second floor.",
+      "skill_tag": "detail",
+      "evidence": "The reading room is on the second floor."
+    }
+  ]
+}

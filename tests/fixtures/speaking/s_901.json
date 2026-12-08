@@ -1,0 +1,28 @@
+[
+  {
+    "prompt_id": "s_901",
+    "part": 1,
+    "topic": "hometown",
+    "prompt_text": "Where is your hometown?",
+    "cue_points": [],
+    "prep_seconds": 0,
+    "max_speak_seconds": 45,
+    "source": "Written by the team for tests",
+    "license": "original"
+  },
+  {
+    "prompt_id": "s_902",
+    "part": 2,
+    "topic": "travel",
+    "prompt_text": "Describe a trip you enjoyed.",
+    "cue_points": [
+      "where you went",
+      "who you went with",
+      "why you enjoyed it"
+    ],
+    "prep_seconds": 60,
+    "max_speak_seconds": 120,
+    "source": "Written by the team for tests",
+    "license": "original"
+  }
+]

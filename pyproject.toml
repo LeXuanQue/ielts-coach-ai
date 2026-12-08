@@ -14,6 +14,14 @@ dependencies = [
     "chromadb>=0.5",
     "sentence-transformers>=3.0",
     "torch>=2.3",
+    "python-multipart>=0.0.34",
+    "streamlit>=1.68.0",
+    "httpx>=0.28.1",
+]
+
+[project.optional-dependencies]
+speaking = [
+    "faster-whisper>=1.2.1",
 ]
 
 # CPU-only torch: MiniLM runs fine on CPU and this avoids a ~2.5 GB CUDA download.

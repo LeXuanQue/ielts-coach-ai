@@ -12,7 +12,13 @@ from typing import Generic, TypeVar
 
 from pydantic import BaseModel, ValidationError
 
-from ielts_coach.schemas import Passage, VocabEntry
+from ielts_coach.schemas import (
+    ListeningItem,
+    Passage,
+    SpeakingPrompt,
+    VocabEntry,
+    WritingPrompt,
+)
 
 ModelT = TypeVar("ModelT", bound=BaseModel)
 
@@ -58,6 +64,21 @@ def load_passages(directory: Path) -> ValidationReport[Passage]:
 def load_vocab(directory: Path) -> ValidationReport[VocabEntry]:
     """Validate every ``*.json`` vocab file in ``directory`` (object or list of objects)."""
     return _load_directory(directory, VocabEntry, id_field="vocab_id")
+
+
+def load_listening(directory: Path) -> ValidationReport[ListeningItem]:
+    """Validate every ``*.json`` listening item in ``directory``."""
+    return _load_directory(directory, ListeningItem, id_field="listening_id")
+
+
+def load_writing_prompts(directory: Path) -> ValidationReport[WritingPrompt]:
+    """Validate every ``*.json`` Writing prompt file (object or list) in ``directory``."""
+    return _load_directory(directory, WritingPrompt, id_field="prompt_id")
+
+
+def load_speaking_prompts(directory: Path) -> ValidationReport[SpeakingPrompt]:
+    """Validate every ``*.json`` Speaking prompt file (object or list) in ``directory``."""
+    return _load_directory(directory, SpeakingPrompt, id_field="prompt_id")
 
 
 def _field_path(prefix: str, loc: Sequence[int | str]) -> str:

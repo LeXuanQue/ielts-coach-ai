@@ -51,4 +51,20 @@ def retrieve(
     Returns:
         Up to ``k`` ``RetrievedChunk`` objects, best first.
     """
-    raise NotImplementedError("TODO(leader): implement retrieve (see docs/LEARNING.md)")
+    if not query.strip():
+        raise ValueError("query is blank")
+    if k < 1:
+        raise ValueError(f"k must be >= 1, got {k}")
+    filters = filters or {}
+    unknown = set(filters) - ALLOWED_FILTER_KEYS
+    if unknown:
+        raise ValueError(f"unknown filter keys: {sorted(unknown)}")
+
+    clauses = [{key: value} for key, value in filters.items()]
+    where = None if not clauses else clauses[0] if len(clauses) == 1 else {"$and": clauses}
+
+    vector = store.embedder.embed([query])[0]
+    results = store.query_by_embedding(vector, k, where)
+    if min_score is not None:
+        results = [r for r in results if r.score >= min_score]
+    return sorted(results, key=lambda r: r.score, reverse=True)[:k]

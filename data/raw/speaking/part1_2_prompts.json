@@ -1,0 +1,392 @@
+[
+  {
+    "prompt_id": "s_001",
+    "part": 1,
+    "topic": "hometown",
+    "prompt_text": "Where is your hometown, and what do you like most about it?",
+    "cue_points": [],
+    "prep_seconds": 0,
+    "max_speak_seconds": 45,
+    "source": "Original prompt written for the IELTS Coach AI project (2026).",
+    "license": "original"
+  },
+  {
+    "prompt_id": "s_002",
+    "part": 1,
+    "topic": "hometown",
+    "prompt_text": "Has your hometown changed much in recent years?",
+    "cue_points": [],
+    "prep_seconds": 0,
+    "max_speak_seconds": 45,
+    "source": "Original prompt written for the IELTS Coach AI project (2026).",
+    "license": "original"
+  },
+  {
+    "prompt_id": "s_003",
+    "part": 1,
+    "topic": "work or study",
+    "prompt_text": "Do you work or are you a student? What do you enjoy about it?",
+    "cue_points": [],
+    "prep_seconds": 0,
+    "max_speak_seconds": 45,
+    "source": "Original prompt written for the IELTS Coach AI project (2026).",
+    "license": "original"
+  },
+  {
+    "prompt_id": "s_004",
+    "part": 1,
+    "topic": "work or study",
+    "prompt_text": "Why did you choose your subject or job?",
+    "cue_points": [],
+    "prep_seconds": 0,
+    "max_speak_seconds": 45,
+    "source": "Original prompt written for the IELTS Coach AI project (2026).",
+    "license": "original"
+  },
+  {
+    "prompt_id": "s_005",
+    "part": 1,
+    "topic": "home",
+    "prompt_text": "Do you live in a house or a flat? Describe it briefly.",
+    "cue_points": [],
+    "prep_seconds": 0,
+    "max_speak_seconds": 45,
+    "source": "Original prompt written for the IELTS Coach AI project (2026).",
+    "license": "original"
+  },
+  {
+    "prompt_id": "s_006",
+    "part": 1,
+    "topic": "home",
+    "prompt_text": "Which room in your home do you spend the most time in? Why?",
+    "cue_points": [],
+    "prep_seconds": 0,
+    "max_speak_seconds": 45,
+    "source": "Original prompt written for the IELTS Coach AI project (2026).",
+    "license": "original"
+  },
+  {
+    "prompt_id": "s_007",
+    "part": 1,
+    "topic": "free time",
+    "prompt_text": "What do you usually do in your free time?",
+    "cue_points": [],
+    "prep_seconds": 0,
+    "max_speak_seconds": 45,
+    "source": "Original prompt written for the IELTS Coach AI project (2026).",
+    "license": "original"
+  },
+  {
+    "prompt_id": "s_008",
+    "part": 1,
+    "topic": "music",
+    "prompt_text": "What kind of music do you enjoy, and when do you listen to it?",
+    "cue_points": [],
+    "prep_seconds": 0,
+    "max_speak_seconds": 45,
+    "source": "Original prompt written for the IELTS Coach AI project (2026).",
+    "license": "original"
+  },
+  {
+    "prompt_id": "s_009",
+    "part": 1,
+    "topic": "reading",
+    "prompt_text": "Do you prefer reading books on paper or on a screen? Why?",
+    "cue_points": [],
+    "prep_seconds": 0,
+    "max_speak_seconds": 45,
+    "source": "Original prompt written for the IELTS Coach AI project (2026).",
+    "license": "original"
+  },
+  {
+    "prompt_id": "s_010",
+    "part": 1,
+    "topic": "food",
+    "prompt_text": "What is a typical meal in your country?",
+    "cue_points": [],
+    "prep_seconds": 0,
+    "max_speak_seconds": 45,
+    "source": "Original prompt written for the IELTS Coach AI project (2026).",
+    "license": "original"
+  },
+  {
+    "prompt_id": "s_011",
+    "part": 1,
+    "topic": "weather",
+    "prompt_text": "What is your favourite kind of weather? Why?",
+    "cue_points": [],
+    "prep_seconds": 0,
+    "max_speak_seconds": 45,
+    "source": "Original prompt written for the IELTS Coach AI project (2026).",
+    "license": "original"
+  },
+  {
+    "prompt_id": "s_012",
+    "part": 1,
+    "topic": "transport",
+    "prompt_text": "How do you usually travel to work or school?",
+    "cue_points": [],
+    "prep_seconds": 0,
+    "max_speak_seconds": 45,
+    "source": "Original prompt written for the IELTS Coach AI project (2026).",
+    "license": "original"
+  },
+  {
+    "prompt_id": "s_013",
+    "part": 1,
+    "topic": "technology",
+    "prompt_text": "How often do you use your phone each day, and what for?",
+    "cue_points": [],
+    "prep_seconds": 0,
+    "max_speak_seconds": 45,
+    "source": "Original prompt written for the IELTS Coach AI project (2026).",
+    "license": "original"
+  },
+  {
+    "prompt_id": "s_014",
+    "part": 1,
+    "topic": "friends",
+    "prompt_text": "Do you prefer spending time with one friend or with a group?",
+    "cue_points": [],
+    "prep_seconds": 0,
+    "max_speak_seconds": 45,
+    "source": "Original prompt written for the IELTS Coach AI project (2026).",
+    "license": "original"
+  },
+  {
+    "prompt_id": "s_015",
+    "part": 1,
+    "topic": "sport",
+    "prompt_text": "Did you play any sports when you were a child?",
+    "cue_points": [],
+    "prep_seconds": 0,
+    "max_speak_seconds": 45,
+    "source": "Original prompt written for the IELTS Coach AI project (2026).",
+    "license": "original"
+  },
+  {
+    "prompt_id": "s_016",
+    "part": 1,
+    "topic": "shopping",
+    "prompt_text": "Do you enjoy shopping? Why or why not?",
+    "cue_points": [],
+    "prep_seconds": 0,
+    "max_speak_seconds": 45,
+    "source": "Original prompt written for the IELTS Coach AI project (2026).",
+    "license": "original"
+  },
+  {
+    "prompt_id": "s_017",
+    "part": 1,
+    "topic": "sleep",
+    "prompt_text": "Do you think people today get enough sleep?",
+    "cue_points": [],
+    "prep_seconds": 0,
+    "max_speak_seconds": 45,
+    "source": "Original prompt written for the IELTS Coach AI project (2026).",
+    "license": "original"
+  },
+  {
+    "prompt_id": "s_018",
+    "part": 1,
+    "topic": "travel",
+    "prompt_text": "Do you prefer travelling alone or with other people?",
+    "cue_points": [],
+    "prep_seconds": 0,
+    "max_speak_seconds": 45,
+    "source": "Original prompt written for the IELTS Coach AI project (2026).",
+    "license": "original"
+  },
+  {
+    "prompt_id": "s_019",
+    "part": 2,
+    "topic": "people",
+    "prompt_text": "Describe a person who has had an important influence on your life.",
+    "cue_points": [
+      "who the person is",
+      "how you know them",
+      "what they have done",
+      "and explain why they influenced you so much"
+    ],
+    "prep_seconds": 60,
+    "max_speak_seconds": 120,
+    "source": "Original prompt written for the IELTS Coach AI project (2026).",
+    "license": "original"
+  },
+  {
+    "prompt_id": "s_020",
+    "part": 2,
+    "topic": "places",
+    "prompt_text": "Describe a place you visited that you would like to go back to.",
+    "cue_points": [
+      "where it is",
+      "when you went there",
+      "what you did there",
+      "and explain why you want to return"
+    ],
+    "prep_seconds": 60,
+    "max_speak_seconds": 120,
+    "source": "Original prompt written for the IELTS Coach AI project (2026).",
+    "license": "original"
+  },
+  {
+    "prompt_id": "s_021",
+    "part": 2,
+    "topic": "objects",
+    "prompt_text": "Describe something you own that is very important to you.",
+    "cue_points": [
+      "what it is",
+      "how long you have had it",
+      "how you got it",
+      "and explain why it is important to you"
+    ],
+    "prep_seconds": 60,
+    "max_speak_seconds": 120,
+    "source": "Original prompt written for the IELTS Coach AI project (2026).",
+    "license": "original"
+  },
+  {
+    "prompt_id": "s_022",
+    "part": 2,
+    "topic": "events",
+    "prompt_text": "Describe a celebration you enjoyed.",
+    "cue_points": [
+      "what the celebration was",
+      "where it took place",
+      "who was there",
+      "and explain why you enjoyed it"
+    ],
+    "prep_seconds": 60,
+    "max_speak_seconds": 120,
+    "source": "Original prompt written for the IELTS Coach AI project (2026).",
+    "license": "original"
+  },
+  {
+    "prompt_id": "s_023",
+    "part": 2,
+    "topic": "skills",
+    "prompt_text": "Describe a skill you learned that took a long time to master.",
+    "cue_points": [
+      "what the skill is",
+      "when you started learning it",
+      "how you learned it",
+      "and explain why it took a long time"
+    ],
+    "prep_seconds": 60,
+    "max_speak_seconds": 120,
+    "source": "Original prompt written for the IELTS Coach AI project (2026).",
+    "license": "original"
+  },
+  {
+    "prompt_id": "s_024",
+    "part": 2,
+    "topic": "technology",
+    "prompt_text": "Describe a piece of technology that you find very useful.",
+    "cue_points": [
+      "what it is",
+      "when you started using it",
+      "how you use it",
+      "and explain why it is so useful"
+    ],
+    "prep_seconds": 60,
+    "max_speak_seconds": 120,
+    "source": "Original prompt written for the IELTS Coach AI project (2026).",
+    "license": "original"
+  },
+  {
+    "prompt_id": "s_025",
+    "part": 2,
+    "topic": "environment",
+    "prompt_text": "Describe something you do to help protect the environment.",
+    "cue_points": [
+      "what you do",
+      "when you started doing it",
+      "how difficult it is",
+      "and explain why you think it helps"
+    ],
+    "prep_seconds": 60,
+    "max_speak_seconds": 120,
+    "source": "Original prompt written for the IELTS Coach AI project (2026).",
+    "license": "original"
+  },
+  {
+    "prompt_id": "s_026",
+    "part": 2,
+    "topic": "books",
+    "prompt_text": "Describe a book or film that made you think.",
+    "cue_points": [
+      "what it was",
+      "when you read or watched it",
+      "what it was about",
+      "and explain why it made you think"
+    ],
+    "prep_seconds": 60,
+    "max_speak_seconds": 120,
+    "source": "Original prompt written for the IELTS Coach AI project (2026).",
+    "license": "original"
+  },
+  {
+    "prompt_id": "s_027",
+    "part": 2,
+    "topic": "goals",
+    "prompt_text": "Describe a goal you hope to achieve in the future.",
+    "cue_points": [
+      "what the goal is",
+      "when you set it",
+      "what you are doing to achieve it",
+      "and explain why it matters to you"
+    ],
+    "prep_seconds": 60,
+    "max_speak_seconds": 120,
+    "source": "Original prompt written for the IELTS Coach AI project (2026).",
+    "license": "original"
+  },
+  {
+    "prompt_id": "s_028",
+    "part": 2,
+    "topic": "travel",
+    "prompt_text": "Describe a journey that did not go as planned.",
+    "cue_points": [
+      "where you were going",
+      "what went wrong",
+      "what you did about it",
+      "and explain how you felt afterwards"
+    ],
+    "prep_seconds": 60,
+    "max_speak_seconds": 120,
+    "source": "Original prompt written for the IELTS Coach AI project (2026).",
+    "license": "original"
+  },
+  {
+    "prompt_id": "s_029",
+    "part": 2,
+    "topic": "help",
+    "prompt_text": "Describe a time when you helped someone.",
+    "cue_points": [
+      "who you helped",
+      "what the situation was",
+      "how you helped",
+      "and explain how you felt about it"
+    ],
+    "prep_seconds": 60,
+    "max_speak_seconds": 120,
+    "source": "Original prompt written for the IELTS Coach AI project (2026).",
+    "license": "original"
+  },
+  {
+    "prompt_id": "s_030",
+    "part": 2,
+    "topic": "food",
+    "prompt_text": "Describe a meal you remember well.",
+    "cue_points": [
+      "where you had it",
+      "who you were with",
+      "what you ate",
+      "and explain why you remember it"
+    ],
+    "prep_seconds": 60,
+    "max_speak_seconds": 120,
+    "source": "Original prompt written for the IELTS Coach AI project (2026).",
+    "license": "original"
+  }
+]

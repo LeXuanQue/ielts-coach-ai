@@ -1,0 +1,77 @@
+{
+  "listening_id": "l_003",
+  "title": "Planning a Student Research Project",
+  "topic": "education",
+  "difficulty": "band_6_7",
+  "source": "Original script written for the IELTS Coach AI project (2026); audio synthesised locally with the Windows speech synthesizer (Microsoft David Desktop).",
+  "license": "original",
+  "source_url": null,
+  "audio_file": "l_003.wav",
+  "audio_sha256": "e527be82cbec0def347cc68dc81623776f998da3578f60b211b045a23e653ac7",
+  "duration_seconds": 68.0,
+  "transcript": "Before you start your research project, there are three stages you need to plan carefully. The first stage is choosing a question. Your question should be narrow enough to answer in about eight weeks, so avoid topics that are too general. The second stage is collecting data. Most students in this course use questionnaires, but interviews often give richer information, even though they take longer to analyse. Whatever method you choose, you must get permission from the ethics committee before you contact any participants. The final stage is writing up. Many students leave this until the last week, which is a mistake. I strongly recommend writing the methods section while you are still collecting data, because the details are fresh in your mind. Your final report should be no longer than five thousand words, and it must be submitted online by the twelfth of March. If you have any problems, you can see me during my office hours on Wednesday afternoons.",
+  "questions": [
+    {
+      "question_id": "l_003_q01",
+      "type": "fill_blank",
+      "question_text": "The research question should be answerable in about ____ weeks.",
+      "correct_answer": "eight",
+      "accepted_variants": [
+        "8"
+      ],
+      "explanation": "The question should be narrow enough to answer in about eight weeks.",
+      "skill_tag": "detail",
+      "evidence": "Your question should be narrow enough to answer in about eight weeks"
+    },
+    {
+      "question_id": "l_003_q02",
+      "type": "multiple_choice",
+      "question_text": "What does the lecturer say about interviews?",
+      "options": [
+        "A. They are faster to analyse than questionnaires",
+        "B. They often give richer information",
+        "C. Most students on the course use them"
+      ],
+      "correct_answer": "B",
+      "explanation": "Interviews often give richer information, although they take longer to analyse.",
+      "skill_tag": "detail",
+      "evidence": "interviews often give richer information, even though they take longer to analyse"
+    },
+    {
+      "question_id": "l_003_q03",
+      "type": "fill_blank",
+      "question_text": "Students need permission from the ____ committee before contacting participants.",
+      "correct_answer": "ethics",
+      "explanation": "Permission must come from the ethics committee.",
+      "skill_tag": "detail",
+      "evidence": "you must get permission from the ethics committee before you contact any participants"
+    },
+    {
+      "question_id": "l_003_q04",
+      "type": "multiple_choice",
+      "question_text": "When does the lecturer recommend writing the methods section?",
+      "options": [
+        "A. In the last week",
+        "B. Before choosing a question",
+        "C. While still collecting data"
+      ],
+      "correct_answer": "C",
+      "explanation": "The lecturer recommends writing it while still collecting data.",
+      "skill_tag": "inference",
+      "evidence": "I strongly recommend writing the methods section while you are still collecting data"
+    },
+    {
+      "question_id": "l_003_q05",
+      "type": "fill_blank",
+      "question_text": "The report must be submitted online by the ____ of March.",
+      "correct_answer": "twelfth",
+      "accepted_variants": [
+        "12th",
+        "12"
+      ],
+      "explanation": "The deadline is the twelfth of March.",
+      "skill_tag": "detail",
+      "evidence": "it must be submitted online by the twelfth of March"
+    }
+  ]
+}

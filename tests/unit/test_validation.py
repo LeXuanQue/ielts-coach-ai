@@ -87,7 +87,7 @@ def test_accepts_utf8_file_with_bom(tmp_path: Path) -> None:
 
 def test_invalid_field_reports_file_and_dotted_field_path(tmp_path: Path) -> None:
     data = fixture_passage()
-    data["questions"][0]["type"] = "multiple_choice"
+    data["questions"][0]["type"] = "essay"
     write_json(tmp_path / "bad.json", data)
 
     report = load_passages(tmp_path)

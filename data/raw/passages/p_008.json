@@ -1,0 +1,79 @@
+{
+  "passage_id": "p_008",
+  "title": "The Problem of Electronic Waste",
+  "topic": "technology",
+  "difficulty": "band_7_8",
+  "source": "Original text written for the IELTS Coach AI project (2026). Free to reuse under CC BY 4.0.",
+  "license": "original",
+  "source_url": null,
+  "text": "Every year, the world produces tens of millions of tonnes of electronic waste, from old phones and laptops to broken televisions and washing machines. It is one of the fastest-growing waste streams, and only a small proportion of it is collected and recycled through official channels.\n\nElectronic waste presents a paradox. On the one hand, it contains hazardous substances such as lead and mercury, which can contaminate soil and water if devices are dumped or burned. On the other hand, it is a valuable resource. A tonne of discarded phones contains considerably more gold than a tonne of ore from a typical gold mine, as well as copper, silver and rare metals that are essential for new electronics.\n\nRecovering these materials, however, is technically difficult. Modern devices are made from hundreds of components that are glued or soldered together, which makes them slow to take apart. Much of the informal recycling that takes place in some countries relies on burning cables to reach the copper inside or on using acids to extract gold, methods that seriously endanger workers' health.\n\nOne proposed solution is to make manufacturers responsible for what happens to their products at the end of their lives. In several regions, laws now require producers to fund the collection and recycling of the devices they sell. Supporters argue that this gives companies a reason to design products that are easier to repair and dismantle.\n\nA related movement campaigns for a right to repair. Its members want manufacturers to sell spare parts and publish repair manuals, so that devices can be kept in use for longer. Since the most environmentally friendly phone is usually the one a person already owns, extending the life of products may achieve more than even the most efficient recycling plant.",
+  "questions": [
+    {
+      "question_id": "p_008_q01",
+      "type": "true_false_notgiven",
+      "question_text": "Most electronic waste is recycled through official channels.",
+      "correct_answer": "FALSE",
+      "explanation": "Only a small proportion is collected and recycled officially.",
+      "skill_tag": "detail",
+      "evidence": "only a small proportion of it is collected and recycled through official channels"
+    },
+    {
+      "question_id": "p_008_q02",
+      "type": "true_false_notgiven",
+      "question_text": "Discarded phones can contain more gold per tonne than typical gold ore.",
+      "correct_answer": "TRUE",
+      "explanation": "A tonne of discarded phones contains considerably more gold than a tonne of ore.",
+      "skill_tag": "detail",
+      "evidence": "A tonne of discarded phones contains considerably more gold than a tonne of ore from a typical gold mine"
+    },
+    {
+      "question_id": "p_008_q03",
+      "type": "multiple_choice",
+      "question_text": "Why are modern devices difficult to recycle?",
+      "options": [
+        "A. They contain no valuable metals",
+        "B. Their components are glued or soldered together",
+        "C. Recycling plants refuse to accept them",
+        "D. They are too small to collect"
+      ],
+      "correct_answer": "B",
+      "explanation": "Components glued or soldered together make devices slow to take apart.",
+      "skill_tag": "detail",
+      "evidence": "Modern devices are made from hundreds of components that are glued or soldered together, which makes them slow to take apart."
+    },
+    {
+      "question_id": "p_008_q04",
+      "type": "true_false_notgiven",
+      "question_text": "Laws requiring producers to fund recycling exist in every country.",
+      "correct_answer": "NOT GIVEN",
+      "explanation": "The passage only says such laws exist in several regions; it gives no information about every country.",
+      "skill_tag": "detail",
+      "evidence": null
+    },
+    {
+      "question_id": "p_008_q05",
+      "type": "fill_blank",
+      "question_text": "The right to repair movement wants manufacturers to publish repair ____. Write NO MORE THAN TWO WORDS.",
+      "correct_answer": "manuals",
+      "accepted_variants": [],
+      "explanation": "Members want manufacturers to publish repair manuals.",
+      "skill_tag": "detail",
+      "evidence": "publish repair manuals"
+    },
+    {
+      "question_id": "p_008_q06",
+      "type": "multiple_choice",
+      "question_text": "What does the writer suggest in the final sentence?",
+      "options": [
+        "A. Recycling plants should be more efficient",
+        "B. Keeping devices in use longer may help most",
+        "C. People should buy new phones more often",
+        "D. Manufacturers should stop making phones"
+      ],
+      "correct_answer": "B",
+      "explanation": "Extending product life may achieve more than efficient recycling.",
+      "skill_tag": "main_idea",
+      "evidence": "extending the life of products may achieve more than even the most efficient recycling plant"
+    }
+  ]
+}

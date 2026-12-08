@@ -22,6 +22,7 @@ class Settings(BaseSettings):
     chroma_dir: Path = Path("data/chroma")
     sqlite_url: str = "sqlite:///data/ielts_coach.db"
     passages_dir: Path = Path("data/raw/passages")  # seeded into SQLite on first request
+    asr_model: str = "base.en"  # faster-whisper model size for Speaking
 
 
 @lru_cache

@@ -36,4 +36,4 @@ jobs:
 
       # RAG-core tests stay out of CI until chunking.py and retriever.py are implemented.
       - name: Tests
-        run: uv run pytest -m "not needs_rag_core"
+        run: uv run pytest

@@ -1,0 +1,12 @@
+[
+  {
+    "prompt_id": "w_901",
+    "task": "task_2",
+    "topic": "technology",
+    "prompt_text": "Some people think technology makes life more complicated. To what extent do you agree?",
+    "min_words": 250,
+    "time_limit_minutes": 40,
+    "source": "Written by the team for tests",
+    "license": "original"
+  }
+]
