@@ -1,0 +1,40 @@
+{
+  "note": "DRAFT, not yet reviewed by a human. Written by an AI assistant after reading the 8 passages in data/raw/passages, so the wording may be closer to the passages than a learner's would be and the scores optimistic. Before the numbers go in the report, have a teammate who has not read the passages rewrite or replace at least the paraphrase and detail queries. Relevance is judged per passage: the expected passage is the one that answers the query.",
+  "queries": [
+    {"query_id": "q01", "query": "how green roofs cool cities", "expected_passage_id": "p_001", "kind": "direct"},
+    {"query_id": "q02", "query": "electric bicycle battery charging safety", "expected_passage_id": "p_002", "kind": "direct"},
+    {"query_id": "q03", "query": "role of the hippocampus in memory consolidation during sleep", "expected_passage_id": "p_003", "kind": "direct"},
+    {"query_id": "q04", "query": "flipped classroom video lessons at home", "expected_passage_id": "p_004", "kind": "direct"},
+    {"query_id": "q05", "query": "social prescribing doctors refer lonely patients to clubs", "expected_passage_id": "p_005", "kind": "direct"},
+    {"query_id": "q06", "query": "hydrothermal vents chemosynthesis bacteria", "expected_passage_id": "p_006", "kind": "direct"},
+    {"query_id": "q07", "query": "why historians say the Silk Road was not really one road", "expected_passage_id": "p_007", "kind": "direct"},
+    {"query_id": "q08", "query": "right to repair spare parts manuals", "expected_passage_id": "p_008", "kind": "direct"},
+
+    {"query_id": "q09", "query": "plants on top of buildings reduce flooding during heavy rain", "expected_passage_id": "p_001", "kind": "paraphrase"},
+    {"query_id": "q10", "query": "motorised pedal bikes make commuting easier for older people", "expected_passage_id": "p_002", "kind": "paraphrase"},
+    {"query_id": "q11", "query": "why pulling an all-nighter before an exam is a bad idea for learning", "expected_passage_id": "p_003", "kind": "paraphrase"},
+    {"query_id": "q12", "query": "teachers using recorded lectures so class time is for practice", "expected_passage_id": "p_004", "kind": "paraphrase"},
+    {"query_id": "q13", "query": "being lonely despite having company around you", "expected_passage_id": "p_005", "kind": "paraphrase"},
+    {"query_id": "q14", "query": "ecosystems at the bottom of the sea that do not depend on the sun", "expected_passage_id": "p_006", "kind": "paraphrase"},
+    {"query_id": "q15", "query": "how goods and ideas travelled between China and Europe in ancient times", "expected_passage_id": "p_007", "kind": "paraphrase"},
+    {"query_id": "q16", "query": "discarded gadgets are a valuable source of precious metals but also toxic", "expected_passage_id": "p_008", "kind": "paraphrase"},
+
+    {"query_id": "q17", "query": "what danger do older buildings face from the weight of wet soil", "expected_passage_id": "p_001", "kind": "detail"},
+    {"query_id": "q18", "query": "which stage of sleep is linked to emotional processing", "expected_passage_id": "p_003", "kind": "detail"},
+    {"query_id": "q19", "query": "why sea routes became more attractive than overland caravans", "expected_passage_id": "p_007", "kind": "detail"},
+    {"query_id": "q20", "query": "environmental risks of mining minerals from the seabed", "expected_passage_id": "p_006", "kind": "detail"},
+
+    {"query_id": "q21", "query": "advice on which charger to use and where not to keep the battery", "expected_passage_id": "p_002", "kind": "confusable"},
+    {"query_id": "q22", "query": "dangerous ways of getting copper out of old cables", "expected_passage_id": "p_008", "kind": "confusable"},
+    {"query_id": "q23", "query": "companies planning to extract zinc and copper where animals live nowhere else", "expected_passage_id": "p_006", "kind": "confusable"},
+    {"query_id": "q24", "query": "does a pile of old phones hold more gold than the rock dug out of a mine", "expected_passage_id": "p_008", "kind": "confusable"},
+    {"query_id": "q25", "query": "a brief test when class begins to see who has watched the lesson", "expected_passage_id": "p_004", "kind": "confusable"},
+    {"query_id": "q26", "query": "do better in a later test after a night of rest", "expected_passage_id": "p_003", "kind": "confusable"},
+    {"query_id": "q27", "query": "the connection between feeling isolated and sleeping badly", "expected_passage_id": "p_005", "kind": "confusable"},
+    {"query_id": "q28", "query": "benches and small parks that get strangers chatting", "expected_passage_id": "p_005", "kind": "confusable"},
+    {"query_id": "q29", "query": "schools and community groups using rooftops to grow vegetables", "expected_passage_id": "p_001", "kind": "confusable"},
+    {"query_id": "q30", "query": "how disease travelled along trade networks", "expected_passage_id": "p_007", "kind": "confusable"},
+    {"query_id": "q31", "query": "is cycling with a motor still proper exercise for people who are not fit", "expected_passage_id": "p_002", "kind": "confusable"},
+    {"query_id": "q32", "query": "laws making producers pay for the collection of the gadgets they sell", "expected_passage_id": "p_008", "kind": "confusable"}
+  ]
+}
