@@ -18,7 +18,7 @@ Single source of truth for scope, contracts, and phases. Any change to §5–§9
 
 **Product**: IELTS Coach AI — an AI coaching system for IELTS learners.
 **Long-term vision**: 4 skill modules (Reading, Listening, Writing, Speaking) sharing one knowledge layer and one Learner Profile, with a coach layer that tracks recurring errors and adapts practice.
-**This build (v2)**: **Reading, Listening, Writing, Speaking + Vocabulary**, each as the thinnest working vertical slice (see §2), delivered in 4 weeks (§11).
+**This build (v2)**: **Reading, Listening, Writing, Speaking + Vocabulary**, each as the thinnest working vertical slice (see §2), delivered per the weekly milestones in §11.
 
 **Team**: 3 students. Roles are labels, not names; directory ownership avoids merge conflicts. Each owner also builds the Streamlit pages and the tests for their own skills; there is no separate UI role.
 
@@ -49,7 +49,7 @@ Changes to `schemas.py` and `db/` need A's review because every role depends on 
 7. Log attempts and errors per learner in SQLite; progress across modules.
 8. Streamlit demo UI with one page per skill + progress.
 
-### Minimum viable slice per skill ("done" for the 4-week build)
+### Minimum viable slice per skill ("done" for this build)
 
 | Skill | Done when |
 |---|---|
@@ -419,39 +419,44 @@ Each phase or week ends with a short report in its milestone: what was built, ho
 | 4 — Question generation | ✅ done (a hallucinated mock response is rejected by the evidence check; tests present and passing) |
 | 5 — Vocab | ✅ done (ingest into its own collection, `/vocab/quiz`; tests passing) |
 
-### v2 weekly milestones (dates assume submission on Mon 14 Dec 2026)
+### v2 weekly milestones (updated 7 Dec 2026: submission before 23:00 on Fri 18 Dec, presentation Mon 21 Dec)
 
 **Week 1 (16–22 Nov) — Foundations and contracts**
 - A: merge pending PRs; finish `chunk_passage`, then `retrieve`; this SPEC merged **by Wed 18 Nov**; milestones + issues created.
 - B: crawler skeleton (robots, rate limit, cache, licence field), `docs/DATA_SOURCES.md` sign-offs, first sources (Wikipedia API + VOA Learning English, see `docs/DATA_SOURCES.md`); Streamlit skeleton with 5 pages; Reading flow calling the API.
 - C: schemas + tables for Writing/Listening/Speaking (A reviews); `WRITING_RUBRIC_V1`; `POST /writing/submit` with a mocked LLM.
-- ✅ **Gate (Sun 22 Nov):** CI green; SPEC v2 merged; RAG core tests green; ≥ 30 cleaned documents each with `source` + `license`; UI shows the Reading flow.
+- ✅ **Gate (re-dated on 25 Nov to the catch-up gate, Sun 29 Nov; the team Google Doc is the source of truth for deadlines):** CI green; SPEC v2 merged; RAG core tests green; ≥ 30 cleaned documents each with `source` + `license`; UI shows the Reading flow.
 
 **Week 2 (23–29 Nov) — Data at scale, Writing, Listening core**
-- A: ingest real data; `/passages/search` real; start the 20-query retrieval eval set; Listening backend (ingest, `/listening/...`, scoring) on top of C's tables.
-- B: ≥ 150 Reading candidates + Listening audio/transcripts; generate questions with the evidence check; team reviews by hand; Reading + Vocab pages complete.
+- A: ingest real data; `/passages/search` real; Listening backend (ingest, `/listening/...`, scoring) on top of C's tables.
+- B: Reading candidates + Listening audio/transcripts; generate questions with the evidence check; team reviews by hand; Reading + Vocab pages complete.
 - C: Writing end-to-end with history; Writing page (textarea, word count, timer, feedback view).
-- ✅ **Gate (Sun 29 Nov):** Reading + Vocab + Writing demo from the UI; ≥ 100 passages ingested, ≥ 30 reviewed by hand; Listening backend returns audio + public questions.
+- ✅ **Gate (merged into the feature freeze, Sun 6 Dec):** Reading + Vocab + Writing demo from the UI; ≥ 40 passages ingested, ≥ 20 reviewed by hand; Listening backend returns audio + public questions.
 
 **Week 3 (30 Nov–6 Dec) — Speaking, Listening UI, progress**
-- A: Listening page (audio player); `/learners/{id}/progress` across modules + Progress page; tune chunk size/overlap from eval numbers; review.
-- B: gap-filling crawl for under-represented topics; ≥ 30 Speaking prompts (self-written, Parts 1–2); Vocab growth.
+- A: Listening page (audio player); `/learners/{id}/progress` across modules + Progress page; review.
+- B: gap-filling crawl for under-represented topics; ≥ 15 Speaking prompts (self-written, Parts 1–2) and ≥ 10 Writing prompts; Vocab growth to ≥ 50.
 - C: Speaking (`/speaking/submit`: ASR, metrics, rubric) and Speaking page (recorder, Part 2 timers).
 - ✅ **Gate (Sun 6 Dec) = FEATURE FREEZE:** every skill has a working UI flow; from here only fixes. If a skill is behind, cut in this order (Writing Task 1, coaching, Speaking Part 3, extra Listening types, UI polish) instead of slipping the freeze.
 
-**Week 4 (7–13 Dec) — Evaluation, hardening, submission**
-- A: final retrieval numbers; report draft by Wed 9 Dec (architecture diagram in Mermaid, limits, evaluation); slides; demo script.
+**Week 4 (7–13 Dec) — Integration, evaluation, hardening**
+- A: merge PR #21 by Wed 9 Dec; 20-query retrieval eval set with real numbers (optional: tune chunk size/overlap).
 - B: data cleanup, final licence check, source table for the report; README that runs from zero in < 15 minutes.
 - C: Writing and ASR sanity checks (§14); structured logging, friendly errors.
-- All: bug bash on Thu 10 Dec; backup demo video.
-- ✅ **Gate:** code freeze Fri 11 Dec; two demo rehearsals 12–13 Dec; buffer and submission Mon 14 Dec.
+- All: run all five skills for real and fix bugs, 10–13 Dec (bug bash on Thu 10 Dec).
+- ✅ **Gate (Sun 13 Dec) = CODE FREEZE.**
+
+**Week 5 (14–21 Dec) — Report, submission, presentation**
+- A: report draft of every section (P1–P5) by Mon 14 Dec (architecture diagram in Mermaid, limits, evaluation); final results and slides by Wed 16 Dec; demo script; backup demo video.
+- All: submit on Thu 17 Dec (hard deadline before 23:00 on Fri 18 Dec, no late window); two demo rehearsals 19–20 Dec.
+- ✅ **Gate:** presentation and demo on Mon 21 Dec.
 
 ---
 
 ## 12. Definition of Done (v2)
 
 - A learner can: create a profile → complete at least one flow in **each** of Reading, Vocab, Listening, Writing and Speaking → see progress (accuracy for rule-scored modules, band trend for Writing/Speaking).
-- Data targets (adjust by leader decision): Reading ≥ 100 passages ingested, ≥ 30 reviewed by hand; Listening ≥ 8 reviewed items; Writing ≥ 15 prompts; Speaking ≥ 30 prompts (Parts 1–2); Vocab ≥ 100 entries.
+- Data targets (adjust by leader decision): Reading ≥ 40 passages ingested, ≥ 20 reviewed by hand; Listening ≥ 4 reviewed items; Writing ≥ 10 prompts; Speaking ≥ 15 prompts (Parts 1–2); Vocab ≥ 50 entries (lowered on 25 Nov 2026).
 - Every content item has `source` and an allow-listed `license`; `docs/DATA_SOURCES.md` is complete.
 - All non-`needs_rag_core` tests green; lint + type checks clean; LLM and ASR mocked in CI.
 - Retrieval eval reported with real numbers (hit@3, MRR on 20 hand-written queries). Writing/Speaking checks reported honestly, including when no human-rated reference data was available (§14).
@@ -466,7 +471,7 @@ Each phase or week ends with a short report in its milestone: what was built, ho
 ### 13.1 Source allow-list
 `docs/DATA_SOURCES.md` lists every permitted source with: name, base URL, licence and licence URL, required attribution text, how it is fetched (API / HTML / RSS), who verified the terms and on what date. **A source not in that file must not be crawled.** Adding a source is a PR reviewed by the leader after someone has read the site's terms and `robots.txt`.
 
-Sources approved so far, with the terms read on 2026-11-16 (summaries; each source still needs a human sign-off in `docs/DATA_SOURCES.md` before its adapter is written): Wikipedia (CC BY-SA 4.0), Wikinews (CC BY 4.0 / CC BY 2.5), VOA Learning English (public domain for VOA-produced items, agency and third-party material excluded), and team-written or team-recorded material. Candidates still to verify: Simple English Wikipedia, PLOS journals, NASA text. **Not allowed:** OpenStax (CC BY-NC-SA 4.0, NonCommercial), TED (CC BY-NC-ND 4.0), IELTS or Cambridge/British Council/IDP material, commercial news sites, anything whose terms forbid automated access. Earlier drafts listed OpenStax as CC BY; that was wrong. Whether to allow NonCommercial sources for a coursework demo is an open leader decision (`docs/DATA_SOURCES.md` §8).
+Sources approved so far, with the terms read on 2026-11-16 (summaries; each source still needs a human sign-off in `docs/DATA_SOURCES.md` before its adapter is written): Wikipedia (CC BY-SA 4.0), Wikinews (CC BY 4.0 / CC BY 2.5), VOA Learning English (public domain for VOA-produced items, agency and third-party material excluded), and team-written or team-recorded material. Candidates still to verify: Simple English Wikipedia, PLOS journals, NASA text. **Not allowed:** OpenStax (CC BY-NC-SA 4.0, NonCommercial), TED (CC BY-NC-ND 4.0), IELTS or Cambridge/British Council/IDP material, commercial news sites, anything whose terms forbid automated access. Earlier drafts listed OpenStax as CC BY; that was wrong. The leader decided on 2026-11-25 that NonCommercial sources stay excluded, also for the coursework demo (`docs/DATA_SOURCES.md` §8).
 
 *This is engineering guidance, not legal advice.* If the corpus is ever redistributed beyond the course demo, get the licence terms (especially ShareAlike) checked.
 
@@ -491,6 +496,8 @@ fetch → clean → deduplicate → licence check → label (topic, difficulty)
 
 ### 13.4 Audio rule
 Audio files are **not committed** to git. `data/raw/audio/` is gitignored; each Listening JSON stores `audio_sha256`, and `scripts/ingest_listening.py` verifies the hash. A source URL (or an instruction for team-recorded files) lets any teammate fetch the same audio. Preferred audio: allow-listed source audio, otherwise team recordings. Local TTS is a fallback only after its model licence is verified; do not use unofficial online TTS endpoints.
+
+**Exception (leader decision, 2026-12-06):** the three Listening demo recordings `data/raw/audio/l_001.wav`, `l_002.wav` and `l_003.wav` (about 9 MB in total) may be committed. They are synthesised from team-written scripts with the Windows speech synthesizer, which only runs on Windows, so other machines cannot regenerate them. Conditions: each Listening JSON keeps `audio_sha256`; the script and steps that regenerate the audio are in the repo; the licence of the voice is recorded in `docs/DATA_SOURCES.md` (not verified yet); no other audio, such as learner recordings or crawled MP3s, is ever committed. `.gitignore` enforces this by ignoring everything in `data/raw/audio/` except these three files.
 
 ---
 
