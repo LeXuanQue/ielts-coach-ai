@@ -15,6 +15,7 @@ from ielts_coach.api.routes.passages import get_chunk_store
 from ielts_coach.api.routes.speaking import get_asr, get_speaking_llm
 from ielts_coach.api.routes.writing import get_rubric_llm
 from ielts_coach.config import Settings, get_settings
+from ielts_coach.generation.question_gen import LLMUpstreamError
 from ielts_coach.rag.store import ChunkStore, make_client
 from ielts_coach.schemas import Passage
 from ielts_coach.speaking.asr import ASRError, Transcription
@@ -269,3 +270,80 @@ def test_progress_groups_attempts_by_module(api: TestClient) -> None:
     progress = api.get(f"/learners/{learner}/progress").json()
 
     assert progress["by_module"]["listening"] == {"attempts": 2, "correct": 1, "accuracy": 0.5}
+
+
+def test_score_rejects_cross_module_question_ids(api: TestClient) -> None:
+    learner = new_learner(api)
+
+    wrong_reading = api.post(
+        "/score",
+        json={
+            "learner_id": learner,
+            "question_id": "l_901_q01",
+            "user_answer": "6",
+            "module": "reading",
+        },
+    )
+    wrong_listening = api.post(
+        "/score",
+        json={
+            "learner_id": learner,
+            "question_id": "p_001_q01",
+            "user_answer": "TRUE",
+            "module": "listening",
+        },
+    )
+
+    assert wrong_reading.status_code == 404
+    assert wrong_listening.status_code == 404
+
+
+def test_speaking_validates_inputs_before_loading_asr_or_requiring_key(
+    test_settings: Settings, passages: dict[str, Passage]
+) -> None:
+    called = False
+
+    class GuardASR:
+        model_name = "guard-asr"
+
+        def transcribe(self, path: Path) -> Transcription:
+            nonlocal called
+            called = True
+            raise AssertionError("ASR should not be called on invalid requests or missing key")
+
+    app = create_app()
+    app.dependency_overrides[get_settings] = lambda: test_settings  # no API key
+    app.dependency_overrides[get_asr] = lambda: GuardASR()
+    with TestClient(app) as client:
+        learner = new_learner(client)
+        bad_prompt = speak(client, learner, prompt="s_999")
+        bad_type = speak(client, learner, filename="answer.txt")
+        no_key = speak(client, learner)
+
+    assert bad_prompt.status_code == 404
+    assert bad_type.status_code == 415
+    assert no_key.status_code == 503
+    assert called is False
+
+
+def test_speaking_upstream_error_returns_502(
+    test_settings: Settings,
+    asr: FakeASR,
+    passages: dict[str, Passage],
+    caplog: pytest.LogCaptureFixture,
+) -> None:
+    class FailingLLM:
+        def complete(self, prompt: str, *, system: str | None = None) -> str:
+            raise LLMUpstreamError("secret provider detail")
+
+    app = create_app()
+    app.dependency_overrides[get_settings] = lambda: test_settings
+    app.dependency_overrides[get_speaking_llm] = lambda: FailingLLM()
+    app.dependency_overrides[get_asr] = lambda: asr
+    with TestClient(app) as client:
+        response = speak(client, new_learner(client))
+
+    assert response.status_code == 502
+    assert response.json()["code"] == "llm_upstream_error"
+    assert "secret provider detail" not in response.json()["detail"]
+    assert "secret provider detail" in caplog.text

@@ -12,15 +12,16 @@ from fastapi import APIRouter, Depends, File, Form, HTTPException, UploadFile, s
 from fastapi.responses import JSONResponse
 from pydantic import BaseModel
 
-from ielts_coach.api.routes.writing import error_response
+from ielts_coach.api.routes.writing import error_response, llm_upstream_response
 from ielts_coach.config import Settings, get_settings
 from ielts_coach.db.models import SpeakingAttemptRow
 from ielts_coach.db.repository import Repository
 from ielts_coach.db.session import get_repository
 from ielts_coach.generation.prompts import SPEAKING_RUBRIC_VERSION
+from ielts_coach.generation.question_gen import LLMUpstreamError
 from ielts_coach.generation.rubric import AnthropicRubricLLM, RubricError, RubricLLM
 from ielts_coach.schemas import SpeakingFeedback
-from ielts_coach.speaking.asr import ASR, ASRError, get_whisper
+from ielts_coach.speaking.asr import ASR, ASRError, ASRUnavailableError, get_whisper
 from ielts_coach.speaking.grader import grade_transcript
 from ielts_coach.speaking.metrics import compute_metrics
 
@@ -51,21 +52,16 @@ class SpeakingAttemptOut(BaseModel):
     created_at: datetime
 
 
-def get_speaking_llm(settings: Annotated[Settings, Depends(get_settings)]) -> RubricLLM:
-    """The real Anthropic client. Tests override this dependency with a fake."""
+def get_speaking_llm(settings: Annotated[Settings, Depends(get_settings)]) -> RubricLLM | None:
+    """The real Anthropic client, or ``None`` if no key is set. Tests override with a fake."""
     if settings.anthropic_api_key is None:
-        raise HTTPException(
-            status.HTTP_503_SERVICE_UNAVAILABLE, "ANTHROPIC_API_KEY is not configured"
-        )
+        return None
     return AnthropicRubricLLM(settings.anthropic_api_key, settings.llm_model)
 
 
 def get_asr(settings: Annotated[Settings, Depends(get_settings)]) -> ASR:
-    """faster-whisper, loaded once. Tests override this dependency with a fake."""
-    try:
-        return get_whisper(settings.asr_model)
-    except ASRError as exc:
-        raise HTTPException(status.HTTP_503_SERVICE_UNAVAILABLE, str(exc)) from exc
+    """faster-whisper wrapper (model loads lazily on first transcription). Tests override."""
+    return get_whisper(settings.asr_model)
 
 
 @router.get("/speaking/prompts", response_model=list[SpeakingPromptOut])
@@ -93,7 +89,7 @@ def list_prompts(
 )
 def submit(
     repo: RepoDep,
-    llm: Annotated[RubricLLM, Depends(get_speaking_llm)],
+    llm: Annotated[RubricLLM | None, Depends(get_speaking_llm)],
     asr: Annotated[ASR, Depends(get_asr)],
     learner_id: Annotated[int, Form()],
     prompt_id: Annotated[str, Form()],
@@ -116,12 +112,18 @@ def submit(
         return error_response(413, "audio_too_large", "The recording is larger than 10 MB.")
     if not data:
         return error_response(502, "asr_failed", "The recording is empty.")
+    if llm is None:
+        raise HTTPException(
+            status.HTTP_503_SERVICE_UNAVAILABLE, "ANTHROPIC_API_KEY is not configured"
+        )
 
     with tempfile.TemporaryDirectory() as tmp:
         path = Path(tmp) / f"recording{suffix}"
         path.write_bytes(data)
         try:
             result = asr.transcribe(path)
+        except ASRUnavailableError as exc:
+            raise HTTPException(status.HTTP_503_SERVICE_UNAVAILABLE, str(exc)) from exc
         except ASRError as exc:
             return error_response(502, "asr_failed", str(exc))
 
@@ -138,6 +140,8 @@ def submit(
         return error_response(
             502, "llm_invalid_output", f"The model returned invalid feedback twice: {exc}"
         )
+    except LLMUpstreamError as exc:
+        return llm_upstream_response(exc)
 
     row = repo.save_speaking_attempt(
         SpeakingAttemptRow(

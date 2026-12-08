@@ -14,7 +14,7 @@ from typing import Any, Protocol, TypeVar
 from pydantic import SecretStr
 
 from ielts_coach.generation.prompts import RUBRIC_RETRY_SUFFIX
-from ielts_coach.generation.question_gen import strip_code_fences
+from ielts_coach.generation.question_gen import LLMUpstreamError, strip_code_fences
 
 T = TypeVar("T")
 
@@ -33,20 +33,33 @@ class AnthropicRubricLLM:
     sent. Stability comes from validation, the retry and optional median sampling instead.
     """
 
-    def __init__(self, api_key: SecretStr, model: str, max_tokens: int = 4096) -> None:
+    def __init__(
+        self, api_key: SecretStr, model: str, max_tokens: int = 4096, timeout: float = 60.0
+    ) -> None:
         import anthropic  # imported here so tests and non-LLM routes need no SDK
 
-        self._client = anthropic.Anthropic(api_key=api_key.get_secret_value())
+        self._client = anthropic.Anthropic(api_key=api_key.get_secret_value(), timeout=timeout)
+        self._api_error: type[Exception] = anthropic.AnthropicError
         self._model = model
         self._max_tokens = max_tokens
 
     def complete(self, prompt: str, *, system: str | None = None) -> str:
-        message = self._client.messages.create(
-            model=self._model,
-            max_tokens=self._max_tokens,
-            system=system or "",
-            messages=[{"role": "user", "content": prompt}],
-        )
+        try:
+            if system is not None:
+                message = self._client.messages.create(
+                    model=self._model,
+                    max_tokens=self._max_tokens,
+                    system=system,
+                    messages=[{"role": "user", "content": prompt}],
+                )
+            else:
+                message = self._client.messages.create(
+                    model=self._model,
+                    max_tokens=self._max_tokens,
+                    messages=[{"role": "user", "content": prompt}],
+                )
+        except self._api_error as exc:
+            raise LLMUpstreamError(f"Anthropic API request failed: {exc}") from exc
         return "".join(block.text for block in message.content if block.type == "text")
 
 

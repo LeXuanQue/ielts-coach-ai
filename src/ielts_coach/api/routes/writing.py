@@ -3,6 +3,7 @@
 The result is always an estimate, never an official IELTS score.
 """
 
+import logging
 from datetime import datetime
 from typing import Annotated, Literal
 
@@ -15,12 +16,15 @@ from ielts_coach.db.models import WritingSubmissionRow
 from ielts_coach.db.repository import Repository
 from ielts_coach.db.session import get_repository
 from ielts_coach.generation.prompts import WRITING_RUBRIC_VERSION
+from ielts_coach.generation.question_gen import LLMUpstreamError
 from ielts_coach.generation.rubric import AnthropicRubricLLM, RubricError, RubricLLM
 from ielts_coach.schemas import NonEmptyStr, Topic, WritingFeedback
 from ielts_coach.writing.grader import count_words, grade_essay
 
 router = APIRouter(tags=["writing"])
+logger = logging.getLogger(__name__)
 
+LLM_UPSTREAM_DETAIL = "The AI service request failed. Try again later; the server log has details."
 MIN_ESSAY_WORDS = 30
 MAX_ESSAY_WORDS = 1000
 
@@ -57,12 +61,16 @@ def error_response(status_code: int, code: str, detail: str) -> JSONResponse:
     return JSONResponse(status_code=status_code, content={"detail": detail, "code": code})
 
 
-def get_rubric_llm(settings: Annotated[Settings, Depends(get_settings)]) -> RubricLLM:
-    """The real Anthropic client. Tests override this dependency with a fake."""
+def llm_upstream_response(exc: LLMUpstreamError) -> JSONResponse:
+    """Log the provider's message here; the client only gets a generic one."""
+    logger.error("LLM request failed: %s", exc, exc_info=exc)
+    return error_response(502, "llm_upstream_error", LLM_UPSTREAM_DETAIL)
+
+
+def get_rubric_llm(settings: Annotated[Settings, Depends(get_settings)]) -> RubricLLM | None:
+    """The real Anthropic client, or ``None`` if no key is set. Tests override with a fake."""
     if settings.anthropic_api_key is None:
-        raise HTTPException(
-            status.HTTP_503_SERVICE_UNAVAILABLE, "ANTHROPIC_API_KEY is not configured"
-        )
+        return None
     return AnthropicRubricLLM(settings.anthropic_api_key, settings.llm_model)
 
 
@@ -75,7 +83,7 @@ def submit(
     body: WritingSubmitRequest,
     repo: Annotated[Repository, Depends(get_repository)],
     settings: Annotated[Settings, Depends(get_settings)],
-    llm: Annotated[RubricLLM, Depends(get_rubric_llm)],
+    llm: Annotated[RubricLLM | None, Depends(get_rubric_llm)],
 ) -> WritingFeedback | JSONResponse:
     """Grade the essay with WRITING_RUBRIC_V1, store it and return the feedback."""
     if repo.get_learner(body.learner_id) is None:
@@ -100,12 +108,19 @@ def submit(
             f"The essay has {words} words; at most {MAX_ESSAY_WORDS} allowed.",
         )
 
+    if llm is None:
+        raise HTTPException(
+            status.HTTP_503_SERVICE_UNAVAILABLE, "ANTHROPIC_API_KEY is not configured"
+        )
+
     try:
         grade = grade_essay(prompt.prompt_text, prompt.min_words, body.essay_text, llm)
     except RubricError as exc:
         return error_response(
             502, "llm_invalid_output", f"The model returned invalid feedback twice: {exc}"
         )
+    except LLMUpstreamError as exc:
+        return llm_upstream_response(exc)
 
     assessment = grade.assessment
     row = repo.save_writing_submission(

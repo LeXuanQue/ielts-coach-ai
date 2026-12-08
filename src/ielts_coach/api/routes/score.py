@@ -9,7 +9,7 @@ from ielts_coach.api.routes.vocab import VocabStoreFactory, get_vocab_store_fact
 from ielts_coach.db.repository import Repository, passage_id_of
 from ielts_coach.db.session import get_repository
 from ielts_coach.scoring.rules import ErrorType, score_answer
-from ielts_coach.vocab_quiz import vocab_question
+from ielts_coach.vocab_quiz import vocab_question, vocab_question_id
 
 router = APIRouter(tags=["score"])
 
@@ -38,10 +38,14 @@ def score(
     if repo.get_learner(body.learner_id) is None:
         raise HTTPException(status.HTTP_404_NOT_FOUND, f"Learner {body.learner_id} not found")
     if body.module == "vocab":
-        entry = open_vocab_store().get_entry(passage_id_of(body.question_id))
-        question = None if entry is None else vocab_question(entry)
+        vocab_id = passage_id_of(body.question_id)
+        if body.question_id != vocab_question_id(vocab_id):
+            question = None
+        else:
+            entry = open_vocab_store().get_entry(vocab_id)
+            question = None if entry is None else vocab_question(entry)
     else:
-        question = repo.find_question(body.question_id)
+        question = repo.find_question(body.question_id, module=body.module)
     if question is None:
         raise HTTPException(status.HTTP_404_NOT_FOUND, f"Question {body.question_id!r} not found")
 
