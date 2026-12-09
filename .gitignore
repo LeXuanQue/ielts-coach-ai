@@ -24,5 +24,9 @@ data/raw/audio/*
 !data/raw/audio/l_002.wav
 !data/raw/audio/l_003.wav
 
+# Evaluation datasets supplied locally by the team (keep retrieval_queries.json tracked)
+data/eval/writing_essays.json
+data/eval/audio/
+
 # Local tool state
 .omc/
