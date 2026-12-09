@@ -9,10 +9,12 @@ from ielts_coach.config import Settings
 from ielts_coach.scripts import preflight
 from ielts_coach.scripts.preflight import (
     CheckResult,
+    DataValidation,
     Probes,
     exit_code,
     format_report,
     run_preflight,
+    whisper_repo_id,
 )
 
 SECRET_KEY = "sk-ant-super-secret-value-12345"
@@ -34,31 +36,52 @@ def _settings(tmp_path: Path, **overrides: object) -> Settings:
 def _ok_probes(
     *,
     passage_ids: tuple[str, ...] = ("p_001", "p_002"),
+    vocab_ids: tuple[str, ...] = ("v_001", "v_002"),
+    audio_files: tuple[str, ...] = ("l_001.wav",),
     data_ok: bool = True,
     data_summary: str = "all valid",
     chroma_ids: set[str] | None = None,
     missing_chroma: bool = False,
+    vocab_chroma_ids: set[str] | None = None,
+    missing_vocab_chroma: bool = False,
+    missing_audio: list[str] | None = None,
     embedding_cached: bool = True,
     whisper_installed: bool = True,
     whisper_cached: bool = True,
     api_status: tuple[bool, str] = (True, "200 ok"),
 ) -> Probes:
-    def fake_validate(_passages_dir: Path, _vocab_dir: Path) -> tuple[bool, tuple[str, ...], str]:
-        return data_ok, passage_ids, data_summary
+    def fake_validate(_passages_dir: Path, _vocab_dir: Path) -> DataValidation:
+        return DataValidation(
+            ok=data_ok,
+            passage_ids=passage_ids,
+            vocab_ids=vocab_ids,
+            listening_audio_files=audio_files,
+            summary=data_summary,
+        )
 
     def fake_chroma(_chroma_dir: Path) -> set[str] | None:
         if missing_chroma:
             return None
         return set(passage_ids) if chroma_ids is None else chroma_ids
 
+    def fake_vocab_chroma(_chroma_dir: Path) -> set[str] | None:
+        if missing_vocab_chroma:
+            return None
+        return set(vocab_ids) if vocab_chroma_ids is None else vocab_chroma_ids
+
+    def fake_missing_audio(_audio_dir: Path, _files: object) -> list[str]:
+        return [] if missing_audio is None else missing_audio
+
     def fake_hf_cached(repo_id: str, _filename: str) -> bool:
-        if "faster-whisper" in repo_id:
+        if "faster-whisper" in repo_id or "faster-distil-whisper" in repo_id:
             return whisper_cached
         return embedding_cached
 
     return Probes(
         validate_data=fake_validate,
         chroma_passage_ids=fake_chroma,
+        chroma_vocab_ids=fake_vocab_chroma,
+        missing_audio_files=fake_missing_audio,
         is_hf_model_cached=fake_hf_cached,
         is_faster_whisper_installed=lambda: whisper_installed,
         check_api=lambda _url: api_status,
@@ -75,8 +98,8 @@ def test_all_checks_pass_and_never_leak_api_key(tmp_path: Path) -> None:
 
     assert exit_code(results) == 0
     assert all(r.status == "PASS" for r in results)
-    assert len(results) == 6
-    assert "ANTHROPIC_API_KEY is set" in report
+    assert len(results) == 8
+    assert "key set, not tested" in report
     assert SECRET_KEY not in report
     assert "sk-ant" not in report
 
@@ -175,7 +198,7 @@ def test_main_prints_one_line_per_check_and_exits(
     ok_code = preflight.main([], probes=_ok_probes())
     ok_out = capsys.readouterr().out
     assert ok_code == 0
-    assert len(ok_out.strip().splitlines()) == 6
+    assert len(ok_out.strip().splitlines()) == 8
     assert SECRET_KEY not in ok_out
 
     fail_code = preflight.main([], probes=_ok_probes(whisper_cached=False))
@@ -187,3 +210,45 @@ def test_main_prints_one_line_per_check_and_exits(
         preflight.main(["--help"])
     assert exc.value.code == 0
     assert "preflight" in capsys.readouterr().out.lower()
+
+
+def test_vocab_collection_missing_and_partial(tmp_path: Path) -> None:
+    missing = _by_name(
+        run_preflight(_settings(tmp_path), probes=_ok_probes(missing_vocab_chroma=True))
+    )
+    assert missing["vocab"].status == "FAIL"
+    assert missing["vocab"].fix is not None
+    assert "ingest_vocab" in missing["vocab"].fix
+
+    partial = _by_name(
+        run_preflight(
+            _settings(tmp_path),
+            probes=_ok_probes(vocab_ids=("v_001", "v_002"), vocab_chroma_ids={"v_001"}),
+        )
+    )
+    assert partial["vocab"].status == "FAIL"
+    assert "v_002" in partial["vocab"].detail
+    assert partial["vocab"].fix is not None
+    assert "ingest_vocab" in partial["vocab"].fix
+
+
+def test_listening_audio_missing_fails_with_filename_and_fix(tmp_path: Path) -> None:
+    missing = _by_name(
+        run_preflight(_settings(tmp_path), probes=_ok_probes(missing_audio=["l_002.wav"]))
+    )
+    assert missing["listening_audio"].status == "FAIL"
+    assert "l_002.wav" in missing["listening_audio"].detail
+    assert missing["listening_audio"].fix is not None
+    assert "make_listening_audio.ps1" in missing["listening_audio"].fix
+
+
+@pytest.mark.parametrize(
+    ("model_size", "expected_repo"),
+    [
+        ("base.en", "Systran/faster-whisper-base.en"),
+        ("distil-large-v3", "Systran/faster-distil-whisper-large-v3"),
+        ("org/custom-whisper", "org/custom-whisper"),
+    ],
+)
+def test_whisper_repo_id_handles_distil_models(model_size: str, expected_repo: str) -> None:
+    assert whisper_repo_id(model_size) == expected_repo
