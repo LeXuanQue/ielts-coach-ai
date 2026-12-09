@@ -23,8 +23,7 @@ from ielts_coach.rag.vocab_store import VocabStore
 from ielts_coach.schemas import Passage
 from ielts_coach.validation import load_vocab
 from tests.conftest import FIXTURES_DIR
-from tests.fakes import FakeEmbedder, paragraph_chunker
-from tests.integration.test_skills_api import SPOKEN, FakeASR, speaking_reply
+from tests.fakes import SPOKEN, FakeASR, FakeEmbedder, paragraph_chunker, speaking_reply
 from tests.unit.test_writing_grader import ESSAY, FakeRubricLLM
 from tests.unit.test_writing_grader import reply as writing_reply
 

@@ -1,11 +1,15 @@
 """Test doubles shared across the test suite."""
 
 import hashlib
+import json
 import math
 import re
 from collections.abc import Sequence
+from pathlib import Path
 
 from ielts_coach.schemas import Chunk
+from ielts_coach.speaking.asr import ASRError, Transcription
+from ielts_coach.speaking.metrics import TimedWord
 
 FAKE_DIM = 256
 
@@ -55,3 +59,37 @@ class FakeEmbedder:
             vector[bucket] += 1.0
         norm = math.sqrt(sum(value * value for value in vector))
         return [value / norm for value in vector]
+
+
+SPOKEN = "I live in Hanoi and I really love the food there"
+
+
+class FakeASR:
+    model_name = "fake-asr"
+
+    def __init__(self, duration: float = 5.0, fail: bool = False) -> None:
+        self.duration = duration
+        self.fail = fail
+
+    def transcribe(self, path: Path) -> Transcription:
+        assert path.read_bytes()
+        if self.fail:
+            raise ASRError("no speech")
+        timed = [TimedWord(w, i * 0.4, i * 0.4 + 0.3) for i, w in enumerate(SPOKEN.split())]
+        return Transcription(text=SPOKEN, words=timed, duration_seconds=self.duration)
+
+
+def speaking_reply(**extra: object) -> str:
+    feedback = {"band": 6.0, "comment": "Good.", "quotes": ["love the food"]}
+    return json.dumps(
+        {
+            "criteria": {
+                "fluency_coherence": feedback,
+                "lexical_resource": {**feedback, "band": 6.5, "quotes": []},
+                "grammatical_range_accuracy": {**feedback, "band": 5.5, "quotes": []},
+            },
+            "strengths": ["Clear answer"],
+            "improvements": ["Extend your answer"],
+            **extra,
+        }
+    )
