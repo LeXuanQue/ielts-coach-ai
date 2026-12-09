@@ -9,6 +9,8 @@ import streamlit as st
 from views.feedback import show_rubric
 
 _WORD = re.compile(r"[A-Za-z0-9]+(?:['’-][A-Za-z0-9]+)*")
+MIN_ESSAY_WORDS = 30
+MAX_ESSAY_WORDS = 1000
 
 
 def render() -> None:
@@ -50,15 +52,25 @@ def render() -> None:
     colour = "green" if words >= prompt["min_words"] else "orange"
     st.markdown(f"Words: :{colour}[**{words}**] / {prompt['min_words']}")
 
-    if st.button("Submit for feedback", type="primary", disabled=words < 30):
-        with st.spinner("The examiner model is reading your essay…"):
-            try:
-                st.session_state[f"w_fb_{prompt_id}"] = api.post(
-                    "/writing/submit",
-                    {"learner_id": learner, "prompt_id": prompt_id, "essay_text": essay},
-                )
-            except api.ApiError as exc:
-                api.show_error(exc)
+    if st.button("Submit for feedback", type="primary"):
+        if words < MIN_ESSAY_WORDS:
+            st.warning(
+                f"Your essay has {words} words; write at least {MIN_ESSAY_WORDS} words "
+                "before submitting."
+            )
+        elif words > MAX_ESSAY_WORDS:
+            st.warning(
+                f"Your essay has {words} words; at most {MAX_ESSAY_WORDS} words are allowed."
+            )
+        else:
+            with st.spinner("The examiner model is reading your essay…"):
+                try:
+                    st.session_state[f"w_fb_{prompt_id}"] = api.post(
+                        "/writing/submit",
+                        {"learner_id": learner, "prompt_id": prompt_id, "essay_text": essay},
+                    )
+                except api.ApiError as exc:
+                    api.show_error(exc)
     feedback = st.session_state.get(f"w_fb_{prompt_id}")
     if feedback:
         if feedback["under_length"]:
