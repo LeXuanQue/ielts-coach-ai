@@ -206,3 +206,20 @@ def test_vocab_attempts_appear_in_progress(vocab_client: TestClient) -> None:
     assert body["total_attempts"] == 2
     assert body["by_skill_tag"]["vocabulary"] == {"attempts": 2, "correct": 1, "accuracy": 0.5}
     assert body["by_question_type"]["vocab_quiz"]["attempts"] == 2
+
+
+@pytest.mark.parametrize("bad_id", ["v_001", "v_001_qwrong"])
+def test_score_rejects_malformed_vocab_question_id(vocab_client: TestClient, bad_id: str) -> None:
+    learner = _learner(vocab_client)
+
+    response = vocab_client.post(
+        "/score",
+        json={
+            "learner_id": learner,
+            "question_id": bad_id,
+            "user_answer": "neglected",
+            "module": "vocab",
+        },
+    )
+
+    assert response.status_code == 404

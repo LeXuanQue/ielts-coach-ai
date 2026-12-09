@@ -4,6 +4,7 @@ from collections import defaultdict
 from collections.abc import Iterable, Sequence
 from datetime import datetime
 from pathlib import Path
+from threading import Lock
 
 from pydantic import BaseModel
 from sqlalchemy import select
@@ -21,6 +22,7 @@ from ielts_coach.db.models import (
     WritingPromptRow,
     WritingSubmissionRow,
 )
+from ielts_coach.generation.question_gen import FIRST_GENERATED_NUMBER
 from ielts_coach.schemas import ListeningItem, Passage, Question, SpeakingPrompt, WritingPrompt
 from ielts_coach.scoring.rules import ScoreResult
 from ielts_coach.validation import (
@@ -66,6 +68,10 @@ def _bucketise(counts: dict[str, list[int]]) -> dict[str, AccuracyBucket]:
 
 
 VOCAB_QUIZ_TYPE = "vocab_quiz"  # progress bucket for module="vocab" attempts
+
+# Makes "pick unused ids, then store them" one step. It covers one API process, which is how the
+# app runs; several worker processes would need a database-level lock instead.
+_GENERATED_LOCK = Lock()
 
 
 def passage_id_of(question_id: str) -> str:
@@ -144,47 +150,86 @@ class Repository:
         ).first()
         return [] if row is None else [Question.model_validate(raw) for raw in row.questions]
 
+    def _next_generated_number(self, passage_id: str) -> int:
+        """Return the next unused generated question suffix number for ``passage_id``."""
+        prefix = f"{passage_id}_q"
+        highest = FIRST_GENERATED_NUMBER - 1
+        rows = self.session.scalars(
+            select(GeneratedQuestionRow).where(GeneratedQuestionRow.passage_id == passage_id)
+        )
+        for row in rows:
+            for raw in row.questions:
+                qid = raw["question_id"]
+                if qid.startswith(prefix):
+                    suffix = qid[len(prefix) :]
+                    if suffix.isdigit():
+                        highest = max(highest, int(suffix))
+        return highest + 1
+
     def save_generated_questions(
         self, passage_id: str, prompt_version: str, questions: Sequence[Question]
-    ) -> None:
-        """Store (or replace) the cached questions for ``(passage_id, prompt_version)``."""
-        payload = [q.model_dump(mode="json") for q in questions]
-        row = self.session.scalars(
-            select(GeneratedQuestionRow).where(
-                GeneratedQuestionRow.passage_id == passage_id,
-                GeneratedQuestionRow.prompt_version == prompt_version,
-            )
-        ).first()
-        if row is None:
-            self.session.add(
-                GeneratedQuestionRow(
-                    passage_id=passage_id, prompt_version=prompt_version, questions=payload
+    ) -> list[Question]:
+        """Append questions to the ``(passage_id, prompt_version)`` cache and return them.
+
+        Ids are assigned here, not by the caller: another request may have saved questions for
+        this passage while the model was still writing these. The returned list is what was
+        stored, so it is what the learner must be shown.
+        """
+        with _GENERATED_LOCK:
+            self.session.expire_all()  # read what other requests have committed since
+            start = self._next_generated_number(passage_id)
+            saved = [
+                question.model_copy(update={"question_id": f"{passage_id}_q{start + index:02d}"})
+                for index, question in enumerate(questions)
+            ]
+            payload = [q.model_dump(mode="json") for q in saved]
+            row = self.session.scalars(
+                select(GeneratedQuestionRow).where(
+                    GeneratedQuestionRow.passage_id == passage_id,
+                    GeneratedQuestionRow.prompt_version == prompt_version,
                 )
+            ).first()
+            if row is None:
+                self.session.add(
+                    GeneratedQuestionRow(
+                        passage_id=passage_id, prompt_version=prompt_version, questions=payload
+                    )
+                )
+            else:
+                row.questions = [*row.questions, *payload]
+            self.session.commit()
+        return saved
+
+    def find_question(self, question_id: str, module: str | None = None) -> Question | None:
+        """Look up a question, scoped by ``module`` when given."""
+        owner_id = passage_id_of(question_id)  # also works for listening ids (l_001_q03)
+
+        if module == "listening":
+            owners: tuple[PassageRow | ListeningItemRow | None, ...] = (
+                self.session.get(ListeningItemRow, owner_id),
             )
+        elif module == "reading":
+            owners = (self.session.get(PassageRow, owner_id),)
         else:
-            row.questions = payload
-        self.session.commit()
+            owners = (
+                self.session.get(PassageRow, owner_id),
+                self.session.get(ListeningItemRow, owner_id),
+            )
 
-    def find_question(self, question_id: str) -> Question | None:
-        """Look in passages, then listening items, then cached LLM-generated questions."""
-        passage_id = passage_id_of(question_id)  # also works for listening ids (l_001_q03)
-
-        for owner in (
-            self.session.get(PassageRow, passage_id),
-            self.session.get(ListeningItemRow, passage_id),
-        ):
+        for owner in owners:
             if owner is not None:
                 for raw in owner.questions:
                     if raw["question_id"] == question_id:
                         return Question.model_validate(raw)
 
-        cached = self.session.scalars(
-            select(GeneratedQuestionRow).where(GeneratedQuestionRow.passage_id == passage_id)
-        )
-        for row in cached:
-            for raw in row.questions:
-                if raw["question_id"] == question_id:
-                    return Question.model_validate(raw)
+        if module != "listening":
+            cached = self.session.scalars(
+                select(GeneratedQuestionRow).where(GeneratedQuestionRow.passage_id == owner_id)
+            )
+            for row in cached:
+                for raw in row.questions:
+                    if raw["question_id"] == question_id:
+                        return Question.model_validate(raw)
         return None
 
     # --- attempts ---------------------------------------------------------
@@ -226,7 +271,7 @@ class Repository:
         by_skill: dict[str, list[int]] = defaultdict(lambda: [0, 0])
         by_type: dict[str, list[int]] = defaultdict(lambda: [0, 0])
         by_module: dict[str, list[int]] = defaultdict(lambda: [0, 0])
-        questions: dict[str, Question | None] = {}
+        questions: dict[tuple[str, str], Question | None] = {}
 
         for attempt in attempts:
             by_module[attempt.module][0] += 1
@@ -235,9 +280,12 @@ class Repository:
                 # Vocab keys live in Chroma, not SQLite; the module alone tells us the buckets.
                 buckets = (("vocabulary", by_skill), (VOCAB_QUIZ_TYPE, by_type))
             else:
-                if attempt.question_id not in questions:
-                    questions[attempt.question_id] = self.find_question(attempt.question_id)
-                question = questions[attempt.question_id]
+                cache_key = (attempt.module, attempt.question_id)
+                if cache_key not in questions:
+                    questions[cache_key] = self.find_question(
+                        attempt.question_id, module=attempt.module
+                    )
+                question = questions[cache_key]
                 if question is None:
                     continue
                 buckets = ((question.skill_tag, by_skill), (question.type, by_type))

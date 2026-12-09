@@ -11,7 +11,7 @@ from typing import Any, Protocol
 
 from pydantic import SecretStr, ValidationError
 
-from ielts_coach.generation.prompts import QUESTION_GEN_V1, RETRY_SUFFIX
+from ielts_coach.generation.prompts import QUESTION_GEN_V2, RETRY_SUFFIX
 from ielts_coach.schemas import Question, QuestionType, normalize_whitespace
 
 # Generated ids start here so they can never collide with hand-written ones (q01..q49).
@@ -30,22 +30,32 @@ class GenerationError(Exception):
     """The model failed to produce valid questions after the retry (maps to HTTP 502)."""
 
 
+class LLMUpstreamError(Exception):
+    """An upstream LLM API request failed (network, auth, rate limit, timeout)."""
+
+
 class AnthropicLLM:
     """``LLMClient`` backed by the Anthropic Messages API."""
 
-    def __init__(self, api_key: SecretStr, model: str, max_tokens: int = 4096) -> None:
+    def __init__(
+        self, api_key: SecretStr, model: str, max_tokens: int = 4096, timeout: float = 60.0
+    ) -> None:
         import anthropic  # imported here so tests and non-LLM routes need no SDK
 
-        self._client = anthropic.Anthropic(api_key=api_key.get_secret_value())
+        self._client = anthropic.Anthropic(api_key=api_key.get_secret_value(), timeout=timeout)
+        self._api_error: type[Exception] = anthropic.AnthropicError
         self._model = model
         self._max_tokens = max_tokens
 
     def complete(self, prompt: str) -> str:
-        message = self._client.messages.create(
-            model=self._model,
-            max_tokens=self._max_tokens,
-            messages=[{"role": "user", "content": prompt}],
-        )
+        try:
+            message = self._client.messages.create(
+                model=self._model,
+                max_tokens=self._max_tokens,
+                messages=[{"role": "user", "content": prompt}],
+            )
+        except self._api_error as exc:
+            raise LLMUpstreamError(f"Anthropic API request failed: {exc}") from exc
         return "".join(block.text for block in message.content if block.type == "text")
 
 
@@ -114,7 +124,7 @@ def generate_questions(
     llm: LLMClient,
 ) -> list[Question]:
     """Ask the model for ``n`` questions; retry once with the error appended, then give up."""
-    prompt = QUESTION_GEN_V1.format(
+    prompt = QUESTION_GEN_V2.format(
         passage_id=passage_id, passage_text=passage_text, n=n, types=", ".join(types)
     )
     last_error = ""

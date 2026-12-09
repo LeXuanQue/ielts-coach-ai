@@ -15,6 +15,7 @@ from ielts_coach.config import Settings, get_settings
 from ielts_coach.db.models import WritingSubmissionRow
 from ielts_coach.db.repository import Repository
 from ielts_coach.db.session import get_engine
+from ielts_coach.generation.question_gen import LLMUpstreamError
 from ielts_coach.schemas import WritingPrompt
 from ielts_coach.writing.grader import count_words
 from tests.unit.test_writing_grader import ESSAY, FakeRubricLLM, reply
@@ -150,3 +151,35 @@ def test_missing_api_key_is_503(test_settings: Settings, engine_session: Session
 
     assert response.status_code == 503
     assert "ANTHROPIC_API_KEY" in response.json()["detail"]
+
+
+def test_missing_api_key_still_validates_inputs_first(
+    test_settings: Settings, engine_session: Session
+) -> None:
+    app = make_app()
+    app.dependency_overrides[get_settings] = lambda: test_settings
+    with TestClient(app) as client:
+        assert submit(client, prompt_id="w_999").status_code == 404
+        short = submit(client, essay="Too short.")
+
+    assert short.status_code == 422
+    assert short.json()["code"] == "essay_too_short"
+
+
+def test_writing_upstream_error_returns_502(
+    test_settings: Settings, engine_session: Session, caplog: pytest.LogCaptureFixture
+) -> None:
+    class FailingLLM:
+        def complete(self, prompt: str, *, system: str | None = None) -> str:
+            raise LLMUpstreamError("secret provider detail")
+
+    app = make_app()
+    app.dependency_overrides[get_settings] = lambda: test_settings
+    app.dependency_overrides[get_rubric_llm] = lambda: FailingLLM()
+    with TestClient(app) as client:
+        response = submit(client)
+
+    assert response.status_code == 502
+    assert response.json()["code"] == "llm_upstream_error"
+    assert "secret provider detail" not in response.json()["detail"]
+    assert "secret provider detail" in caplog.text

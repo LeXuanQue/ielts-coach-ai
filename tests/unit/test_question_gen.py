@@ -6,6 +6,7 @@ import pytest
 
 from ielts_coach.generation.question_gen import (
     GenerationError,
+    LLMUpstreamError,
     generate_questions,
     parse_questions,
     strip_code_fences,
@@ -129,3 +130,35 @@ def test_two_failures_raise_generation_error(text: str) -> None:
     with pytest.raises(GenerationError, match="not valid JSON"):
         generate_questions("p_001", text, 1, TFNG, llm)
     assert len(llm.prompts) == 2
+
+
+def test_v2_prompt_supports_multiple_choice(text: str) -> None:
+    mc = item(
+        type="multiple_choice",
+        question_text="What does a green roof behave like?",
+        options=["A. A mirror", "B. A sponge", "C. A drain"],
+        correct_answer="B",
+    )
+    llm = FakeLLM(reply(mc, mc))
+
+    questions = generate_questions("p_001", text, 2, ["multiple_choice"], llm)
+
+    assert "multiple_choice" in llm.prompts[0]
+    assert "A. Option A" in llm.prompts[0]
+    assert [q.question_id for q in questions] == ["p_001_q50", "p_001_q51"]
+    assert questions[0].type == "multiple_choice"
+
+
+def test_upstream_error_propagates_without_retry(text: str) -> None:
+    class FailingLLM:
+        def __init__(self) -> None:
+            self.prompts: list[str] = []
+
+        def complete(self, prompt: str) -> str:
+            self.prompts.append(prompt)
+            raise LLMUpstreamError("rate limited")
+
+    llm = FailingLLM()
+    with pytest.raises(LLMUpstreamError, match="rate limited"):
+        generate_questions("p_001", text, 1, TFNG, llm)
+    assert len(llm.prompts) == 1
