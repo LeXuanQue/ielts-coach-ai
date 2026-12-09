@@ -18,44 +18,11 @@ from ielts_coach.config import Settings, get_settings
 from ielts_coach.generation.question_gen import LLMUpstreamError
 from ielts_coach.rag.store import ChunkStore, make_client
 from ielts_coach.schemas import Passage
-from ielts_coach.speaking.asr import ASRError, Transcription
-from ielts_coach.speaking.metrics import TimedWord
-from tests.fakes import FakeEmbedder, paragraph_chunker
+from ielts_coach.speaking.asr import Transcription
+from tests.fakes import SPOKEN, FakeASR, FakeEmbedder, paragraph_chunker, speaking_reply
 from tests.unit.test_writing_grader import ESSAY, FakeRubricLLM, reply
 
 ANSWER_KEYS = {"correct_answer", "accepted_variants", "explanation", "evidence"}
-SPOKEN = "I live in Hanoi and I really love the food there"
-
-
-class FakeASR:
-    model_name = "fake-asr"
-
-    def __init__(self, duration: float = 5.0, fail: bool = False) -> None:
-        self.duration = duration
-        self.fail = fail
-
-    def transcribe(self, path: Path) -> Transcription:
-        assert path.read_bytes()
-        if self.fail:
-            raise ASRError("no speech")
-        timed = [TimedWord(w, i * 0.4, i * 0.4 + 0.3) for i, w in enumerate(SPOKEN.split())]
-        return Transcription(text=SPOKEN, words=timed, duration_seconds=self.duration)
-
-
-def speaking_reply(**extra: object) -> str:
-    feedback = {"band": 6.0, "comment": "Good.", "quotes": ["love the food"]}
-    return json.dumps(
-        {
-            "criteria": {
-                "fluency_coherence": feedback,
-                "lexical_resource": {**feedback, "band": 6.5, "quotes": []},
-                "grammatical_range_accuracy": {**feedback, "band": 5.5, "quotes": []},
-            },
-            "strengths": ["Clear answer"],
-            "improvements": ["Extend your answer"],
-            **extra,
-        }
-    )
 
 
 @pytest.fixture
