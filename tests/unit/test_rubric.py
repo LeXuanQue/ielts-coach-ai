@@ -2,6 +2,7 @@
 
 import pytest
 
+from ielts_coach.generation.question_gen import LLMUpstreamError
 from ielts_coach.generation.rubric import (
     RubricError,
     median_band,
@@ -90,3 +91,18 @@ def test_run_with_retry_gives_up_after_the_second_invalid_reply() -> None:
     with pytest.raises(RubricError, match="'eight' is not a number"):
         run_with_retry(llm, "prompt", "system", parse_int)
     assert len(llm.calls) == 2
+
+
+def test_run_with_retry_propagates_upstream_error_without_retrying() -> None:
+    class FailingLLM:
+        def __init__(self) -> None:
+            self.calls: list[tuple[str, str | None]] = []
+
+        def complete(self, prompt: str, *, system: str | None = None) -> str:
+            self.calls.append((prompt, system))
+            raise LLMUpstreamError("timeout")
+
+    llm = FailingLLM()
+    with pytest.raises(LLMUpstreamError, match="timeout"):
+        run_with_retry(llm, "prompt", "system", parse_int)
+    assert len(llm.calls) == 1

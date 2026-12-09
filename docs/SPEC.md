@@ -357,6 +357,7 @@ All request/response bodies are Pydantic models. Errors return `{detail, code}` 
 | Code | HTTP | When |
 |---|---|---|
 | `llm_invalid_output` | 502 | rubric JSON still invalid after one retry (same rule as §9) |
+| `llm_upstream_error` | 502 | the LLM API request itself failed (network, authentication, rate limit, timeout); `detail` is generic and the provider's message goes to the server log |
 | `essay_too_short` / `essay_too_long` | 422 | fewer than 30 words / more than 1000 words |
 | `unsupported_audio_type` | 415 | not `wav`, `mp3`, `m4a`, `webm` or `ogg` |
 | `audio_too_large` | 413 | file larger than 10 MB, or longer than `max_speak_seconds` + 15 s |
@@ -380,10 +381,10 @@ Applies to Reading, Listening and Vocab. Unchanged from v1 except `multiple_choi
 
 ## 9. LLM Question Generation
 
-- Prompt templates live in `generation/prompts.py`, versioned (`QUESTION_GEN_V1`).
+- Prompt templates live in `generation/prompts.py`, versioned (current: `QUESTION_GEN_V2`, which adds `multiple_choice`).
 - Ask the model for **JSON only**; strip code fences; validate with Pydantic; on failure retry once with the validation error appended; on second failure return HTTP 502 with details.
 - Every generated question includes `correct_answer`, `explanation`, and the **evidence sentence** quoted from the source text. Reject any question whose evidence sentence is not found verbatim in the source text (anti-hallucination check). For Not Given answers, evidence must be `null`.
-- Cache generated questions in SQLite keyed by `(passage_id, prompt_version)` to avoid repeat API cost.
+- Cache generated questions in SQLite keyed by `(passage_id, prompt_version)` to avoid repeat API cost. New questions are appended, never replaced, and get their `question_id` when stored (`_q50` upwards, unique per passage), so an id already shown to a learner keeps its answer key.
 - Mock the LLM in all tests (no network in CI).
 - **Listening (v2):** the same generator runs **offline** in the crawl pipeline with the transcript as the source text and types limited to `fill_blank` / `multiple_choice`. A human reviews every Listening question set against the audio before it is moved to `data/raw/listening/` (the transcript can differ from what is actually spoken, and the generator never hears the audio).
 

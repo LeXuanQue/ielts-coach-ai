@@ -3,8 +3,10 @@
 from typing import Annotated, get_args
 
 from fastapi import APIRouter, Depends, HTTPException, status
+from fastapi.responses import JSONResponse
 from pydantic import BaseModel, Field
 
+from ielts_coach.api.routes.writing import llm_upstream_response
 from ielts_coach.config import Settings, get_settings
 from ielts_coach.db.repository import Repository
 from ielts_coach.db.session import get_repository
@@ -13,6 +15,7 @@ from ielts_coach.generation.question_gen import (
     AnthropicLLM,
     GenerationError,
     LLMClient,
+    LLMUpstreamError,
     generate_questions,
 )
 from ielts_coach.schemas import NonEmptyStr, Question, QuestionType
@@ -35,12 +38,10 @@ class GenerateResponse(BaseModel):
     questions: list[Question]
 
 
-def get_llm(settings: Annotated[Settings, Depends(get_settings)]) -> LLMClient:
-    """The real Anthropic client. Tests override this dependency with a fake."""
+def get_llm(settings: Annotated[Settings, Depends(get_settings)]) -> LLMClient | None:
+    """The real Anthropic client, or ``None`` if no key is set. Tests override with a fake."""
     if settings.anthropic_api_key is None:
-        raise HTTPException(
-            status.HTTP_503_SERVICE_UNAVAILABLE, "ANTHROPIC_API_KEY is not configured"
-        )
+        return None
     return AnthropicLLM(settings.anthropic_api_key, settings.llm_model)
 
 
@@ -48,8 +49,8 @@ def get_llm(settings: Annotated[Settings, Depends(get_settings)]) -> LLMClient:
 def generate(
     body: GenerateRequest,
     repo: Annotated[Repository, Depends(get_repository)],
-    llm: Annotated[LLMClient, Depends(get_llm)],
-) -> GenerateResponse:
+    llm: Annotated[LLMClient | None, Depends(get_llm)],
+) -> GenerateResponse | JSONResponse:
     """Return ``n`` questions for a passage, from the cache when possible (saves API cost)."""
     passage = repo.get_passage(body.passage_id)
     if passage is None:
@@ -68,14 +69,21 @@ def generate(
             questions=cached[: body.n],
         )
 
+    if llm is None:
+        raise HTTPException(
+            status.HTTP_503_SERVICE_UNAVAILABLE, "ANTHROPIC_API_KEY is not configured"
+        )
+
     try:
-        questions = generate_questions(body.passage_id, passage.text, body.n, body.types, llm)
+        drafts = generate_questions(body.passage_id, passage.text, body.n, body.types, llm)
     except GenerationError as exc:
         raise HTTPException(
             status.HTTP_502_BAD_GATEWAY, f"The model returned invalid questions: {exc}"
         ) from exc
+    except LLMUpstreamError as exc:
+        return llm_upstream_response(exc)
 
-    repo.save_generated_questions(body.passage_id, CURRENT_PROMPT_VERSION, questions)
+    questions = repo.save_generated_questions(body.passage_id, CURRENT_PROMPT_VERSION, drafts)
     return GenerateResponse(
         passage_id=body.passage_id,
         prompt_version=CURRENT_PROMPT_VERSION,
