@@ -4,6 +4,7 @@ The search function is scripted, so these tests need no embedding model and no C
 """
 
 import json
+import re
 from collections.abc import Sequence
 from pathlib import Path
 
@@ -11,8 +12,10 @@ import pytest
 
 from ielts_coach.evaluation.retrieval import (
     EvalQuery,
+    EvalReport,
     evaluate,
     first_relevant_rank,
+    format_comparison,
     load_query_set,
 )
 from ielts_coach.schemas import RetrievedChunk
@@ -288,3 +291,56 @@ def test_load_query_set_rejects_invalid_json(tmp_path: Path) -> None:
 def test_load_query_set_reports_a_missing_file(tmp_path: Path) -> None:
     with pytest.raises(FileNotFoundError):
         load_query_set(tmp_path / "missing.json")
+
+
+# --- format_comparison ---------------------------------------------------------------------
+
+
+def two_reports() -> dict[str, EvalReport]:
+    """Both methods find q1 first; for q2 the keyword method puts the right passage second."""
+    queries = [make_query("q1", "p_001", "direct"), make_query("q2", "p_002", "paraphrase")]
+    dense = ScriptedSearch({"text of q1": ["p_001"], "text of q2": ["p_002"]})
+    keyword = ScriptedSearch({"text of q1": ["p_001"], "text of q2": ["p_009", "p_002"]})
+    return {"embeddings": evaluate(queries, dense), "BM25": evaluate(queries, keyword)}
+
+
+def numbers_in_row(text: str, method: str) -> list[str]:
+    row = next(line for line in text.splitlines() if line.startswith(method))
+    return re.findall(r"\d\.\d\d", row)
+
+
+def test_comparison_puts_both_methods_in_one_table() -> None:
+    text = format_comparison(two_reports())
+
+    assert numbers_in_row(text, "embeddings") == ["1.00", "1.00"]  # hit@3, MRR
+    assert numbers_in_row(text, "BM25") == ["1.00", "0.75"]  # MRR = (1 + 1/2) / 2
+
+
+def test_comparison_breaks_the_scores_down_by_kind() -> None:
+    text = format_comparison(two_reports())
+
+    row = next(line for line in text.splitlines() if "paraphrase" in line)
+    assert "embeddings 1.00 / 1.00" in row
+    assert "BM25 1.00 / 0.50" in row
+
+
+def test_comparison_names_the_queries_only_one_method_ranks_first() -> None:
+    text = format_comparison(two_reports())
+
+    assert "Ranked first by embeddings but not by BM25: q2" in text
+    assert "Ranked first by BM25 but not by embeddings: none" in text
+
+
+def test_comparison_needs_exactly_two_reports() -> None:
+    reports = two_reports()
+
+    with pytest.raises(ValueError, match="exactly two"):
+        format_comparison({"embeddings": reports["embeddings"]})
+
+
+def test_comparison_rejects_reports_on_different_queries() -> None:
+    reports = two_reports()
+    other = evaluate([make_query("q9", "p_001")], ScriptedSearch({"text of q9": ["p_001"]}))
+
+    with pytest.raises(ValueError, match="same queries"):
+        format_comparison({"embeddings": reports["embeddings"], "BM25": other})

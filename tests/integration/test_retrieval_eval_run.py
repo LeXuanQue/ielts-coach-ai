@@ -9,7 +9,7 @@ from ielts_coach.evaluation.retrieval import EvalQuery
 from ielts_coach.rag.chunking import chunk_passage
 from ielts_coach.rag.store import ChunkStore, make_client
 from ielts_coach.schemas import Passage
-from ielts_coach.scripts.eval_retrieval import main, run_evaluation
+from ielts_coach.scripts.eval_retrieval import main, run_bm25_evaluation, run_evaluation
 from ielts_coach.validation import load_passages
 from tests.fakes import FakeEmbedder
 
@@ -72,6 +72,48 @@ def test_queries_about_a_missing_passage_are_rejected(
 
     with pytest.raises(ValueError, match="p_999"):
         run_evaluation(queries, passages, store, chunker=chunk_passage)
+
+
+def test_the_keyword_baseline_finds_obvious_queries_first(passages: list[Passage]) -> None:
+    queries = [
+        make_query("q1", "evapotranspiration heat roof soil", "p_001"),
+        make_query("q2", "battery charger pedals", "p_002"),
+        make_query("q3", "hippocampus memory consolidation", "p_003"),
+    ]
+
+    report = run_bm25_evaluation(queries, passages, chunker=chunk_passage, k=3, depth=10)
+
+    assert report.hit_at_k == 1.0
+    assert report.mrr == 1.0
+
+
+def test_the_keyword_baseline_report_includes_the_chance_baseline(
+    passages: list[Passage],
+) -> None:
+    queries = [make_query("q1", "battery charger pedals", "p_002")]
+
+    report = run_bm25_evaluation(queries, passages, chunker=chunk_passage)
+
+    assert report.random_hit_at_k is not None
+    assert 0.0 < report.random_hit_at_k <= 1.0
+
+
+def test_the_keyword_baseline_rejects_queries_about_a_missing_passage(
+    passages: list[Passage],
+) -> None:
+    queries = [make_query("q1", "anything", "p_999")]
+
+    with pytest.raises(ValueError, match="p_999"):
+        run_bm25_evaluation(queries, passages, chunker=chunk_passage)
+
+
+def test_main_accepts_the_compare_flag_and_still_checks_inputs_first(
+    tmp_path: Path, capsys: pytest.CaptureFixture[str]
+) -> None:
+    code = main(["--compare", "--queries", str(tmp_path / "missing.json")])
+
+    assert code == 2
+    assert "error" in capsys.readouterr().out.lower()
 
 
 def test_main_reports_a_missing_query_file(
