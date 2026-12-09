@@ -95,22 +95,35 @@ The LLM and ASR are always fakes in tests, so the suite needs no network and no 
 The one test that loads the real embedding model is skipped by default; run it with
 `RUN_SLOW=1` (PowerShell: `$env:RUN_SLOW='1'`).
 
+Helper and evaluation scripts:
+
+- `uv run python -m ielts_coach.scripts.preflight`: check data, Chroma collections, Listening audio, LLM settings, cached models, and API health before a demo.
+- `uv run python -m ielts_coach.scripts.eval_retrieval --compare`: compare MiniLM embedding retrieval against the BM25 keyword baseline.
+- `uv run python -m ielts_coach.scripts.eval_writing`: measure Writing grader MAE, signed error, and share within 0.5 band on human-banded essays.
+- `uv run python -m ielts_coach.scripts.eval_stability`: measure Writing grader variance across repeated runs (`--all` or `--index`).
+- `uv run python -m ielts_coach.scripts.eval_asr`: measure speech recognition WER on audio clips with matching `.txt` transcripts.
+- `uv run python -m ielts_coach.scripts.report_wordcount`: count report section word budgets (prose total and table-inclusive total).
+- `src/ielts_coach/scripts/make_listening_audio.ps1`: regenerate Listening demo WAVs on Windows via `System.Speech`.
+
 ## Layout
 
 ```
 src/ielts_coach/
   api/routes/      health, learners, passages, questions, score, vocab, listening, writing, speaking
   rag/             chunking, embedding, store, retriever, vocab_store
-  generation/      prompts (versioned), question generation, rubric helpers
+  generation/      prompts, question_gen, rubric, openai_compat, llm_factory
+  evaluation/      retrieval, bm25, writing, asr
   scoring/         deterministic rules for Reading / Listening / Vocab
   writing/         essay grader (rubric validation, band arithmetic)
   speaking/        ASR (faster-whisper), fluency metrics, transcript grader
   db/              SQLAlchemy models, repository, session + seeding
-  scripts/         validate_data, ingest, ingest_vocab
+  scripts/         validate_data, ingest, ingest_vocab, preflight, eval_retrieval,
+                   eval_writing, eval_stability, eval_asr, report_wordcount,
+                   make_listening_audio.ps1
 ui/                Streamlit app (app.py + views/), talks to the API only (IELTS_API_URL)
 data/raw/          passages/, listening/, audio/, writing/, speaking/, vocab/
 tests/             unit/, integration/, fixtures/, fakes.py
-docs/              SPEC, ROADMAP, DATA_SOURCES, LEARNING
+docs/              SPEC, ROADMAP, DATA_SOURCES, LEARNING, DEMO, MARKING_MAP, TEAM_PLAN, REPORT
 ```
 
 ## Known limits

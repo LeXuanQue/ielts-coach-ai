@@ -6,10 +6,13 @@ to about 7 minutes; agree the split before the first rehearsal (19-20 Dec).
 ## The day before
 
 - [ ] On the demo laptop: `git switch main`, `git pull`, `uv sync --all-extras`.
-- [ ] `ANTHROPIC_API_KEY` is set in `.env` (never show this file on the projector).
+- [ ] Set the LLM backend in `.env` (never show this file on the projector):
+  - Option 1 (default): `LLM_PROVIDER=anthropic`, `ANTHROPIC_API_KEY=<key>`, `LLM_MODEL=claude-sonnet-5`
+  - Option 2 (OpenAI-compatible API, e.g. Gemini, Groq, DeepSeek, or local Ollama): `LLM_PROVIDER=openai`, `LLM_BASE_URL=<url>`, `LLM_API_KEY=<key>` (optional for local servers), `LLM_MODEL=<model-id>`
 - [ ] `uv run python -m ielts_coach.scripts.validate_data`
 - [ ] `uv run python -m ielts_coach.scripts.ingest`
 - [ ] `uv run python -m ielts_coach.scripts.ingest_vocab`
+- [ ] Run `uv run python -m ielts_coach.scripts.preflight` first to verify data, Chroma collections, Listening audio files, LLM settings, and cached models before opening the UI.
 - [ ] Record one Speaking answer, so the Whisper model (about 140 MB) is already downloaded.
 - [ ] Record a backup video of the whole run below.
 - [ ] Check that Reading, Listening, Vocabulary and Progress work with the network off (set
