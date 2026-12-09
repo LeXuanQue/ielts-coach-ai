@@ -15,9 +15,10 @@ from ielts_coach.config import Settings, get_settings
 from ielts_coach.db.models import WritingSubmissionRow
 from ielts_coach.db.repository import Repository
 from ielts_coach.db.session import get_repository
+from ielts_coach.generation.llm_factory import make_rubric_llm, not_configured_message
 from ielts_coach.generation.prompts import WRITING_RUBRIC_VERSION
 from ielts_coach.generation.question_gen import LLMUpstreamError
-from ielts_coach.generation.rubric import AnthropicRubricLLM, RubricError, RubricLLM
+from ielts_coach.generation.rubric import RubricError, RubricLLM
 from ielts_coach.schemas import NonEmptyStr, Topic, WritingFeedback
 from ielts_coach.writing.grader import count_words, grade_essay
 
@@ -68,10 +69,8 @@ def llm_upstream_response(exc: LLMUpstreamError) -> JSONResponse:
 
 
 def get_rubric_llm(settings: Annotated[Settings, Depends(get_settings)]) -> RubricLLM | None:
-    """The real Anthropic client, or ``None`` if no key is set. Tests override with a fake."""
-    if settings.anthropic_api_key is None:
-        return None
-    return AnthropicRubricLLM(settings.anthropic_api_key, settings.llm_model)
+    """The configured LLM client, or ``None`` if unconfigured. Tests override with a fake."""
+    return make_rubric_llm(settings)
 
 
 @router.post(
@@ -109,9 +108,7 @@ def submit(
         )
 
     if llm is None:
-        raise HTTPException(
-            status.HTTP_503_SERVICE_UNAVAILABLE, "ANTHROPIC_API_KEY is not configured"
-        )
+        raise HTTPException(status.HTTP_503_SERVICE_UNAVAILABLE, not_configured_message(settings))
 
     try:
         grade = grade_essay(prompt.prompt_text, prompt.min_words, body.essay_text, llm)

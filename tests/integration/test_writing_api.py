@@ -153,6 +153,20 @@ def test_missing_api_key_is_503(test_settings: Settings, engine_session: Session
     assert "ANTHROPIC_API_KEY" in response.json()["detail"]
 
 
+def test_openai_provider_without_base_url_is_503_naming_the_setting(
+    test_settings: Settings, engine_session: Session
+) -> None:
+    app = make_app()
+    app.dependency_overrides[get_settings] = lambda: test_settings.model_copy(
+        update={"llm_provider": "openai"}
+    )
+    with TestClient(app) as client:
+        response = submit(client)
+
+    assert response.status_code == 503
+    assert "LLM_BASE_URL" in response.json()["detail"]
+
+
 def test_missing_api_key_still_validates_inputs_first(
     test_settings: Settings, engine_session: Session
 ) -> None:
