@@ -11,7 +11,7 @@ AI coaching system for IELTS learners covering the four skills plus vocabulary.
 | Speaking Part 1/2 | record an answer in the browser | faster-whisper ASR + fluency metrics + LLM rubric → **estimated**, partial band (no pronunciation) |
 
 - Passages are retrieved with RAG (ChromaDB + `all-MiniLM-L6-v2`).
-- An LLM (Claude) generates extra Reading questions (evidence-checked) and grades Writing/Speaking against a rubric.
+- An LLM (Claude by default, or any OpenAI-compatible model) generates extra Reading questions (evidence-checked) and grades Writing/Speaking against a rubric.
   Its output is validated against a schema, retried once, and every band is labelled as an estimate.
 - Reading, Listening and Vocab answers are scored by **deterministic rules, never by the LLM**.
 
@@ -30,7 +30,9 @@ git clone <repo-url> ielts-coach-ai
 cd ielts-coach-ai
 uv sync --all-extras                     # deps + faster-whisper for Speaking
 cp .env.example .env                     # PowerShell: Copy-Item .env.example .env
-# put your ANTHROPIC_API_KEY in .env (needed only for Writing, Speaking and question generation)
+# set an LLM in .env (needed only for Writing, Speaking and question generation):
+#   LLM_PROVIDER=anthropic + ANTHROPIC_API_KEY, or
+#   LLM_PROVIDER=openai + LLM_BASE_URL + LLM_API_KEY + LLM_MODEL (Gemini, Groq, DeepSeek, Ollama)
 
 uv run python -m ielts_coach.scripts.validate_data   # check every content file
 uv run python -m ielts_coach.scripts.ingest          # passages -> Chroma (downloads MiniLM, ~90 MB)
@@ -44,8 +46,10 @@ Open <http://localhost:8501>, create a learner profile in the sidebar and pick a
 API docs: <http://127.0.0.1:8000/docs>. Health check: <http://127.0.0.1:8000/health>.
 Both servers listen on this machine only; for the UI this is set in `.streamlit/config.toml`.
 
-Without an API key, Reading, Listening, Vocab and Progress work fully; Writing/Speaking
-submissions return `503 ANTHROPIC_API_KEY is not configured`.
+Without an LLM configured, Reading, Listening, Vocab and Progress work fully; Writing/Speaking
+submissions return `503` naming the missing setting (`ANTHROPIC_API_KEY`, or `LLM_BASE_URL`
+when `LLM_PROVIDER=openai`). The grading prompts were written for Claude: another model may
+grade differently, so measure it (`eval_writing`) before quoting any accuracy.
 
 The first Speaking submission downloads the faster-whisper `base.en` model (~140 MB) and takes
 ~20 s to load; later ones take a few seconds. Change the size with `ASR_MODEL` in `.env`.

@@ -17,9 +17,10 @@ from ielts_coach.config import Settings, get_settings
 from ielts_coach.db.models import SpeakingAttemptRow
 from ielts_coach.db.repository import Repository
 from ielts_coach.db.session import get_repository
+from ielts_coach.generation.llm_factory import make_rubric_llm, not_configured_message
 from ielts_coach.generation.prompts import SPEAKING_RUBRIC_VERSION
 from ielts_coach.generation.question_gen import LLMUpstreamError
-from ielts_coach.generation.rubric import AnthropicRubricLLM, RubricError, RubricLLM
+from ielts_coach.generation.rubric import RubricError, RubricLLM
 from ielts_coach.schemas import SpeakingFeedback
 from ielts_coach.speaking.asr import ASR, ASRError, ASRUnavailableError, get_whisper
 from ielts_coach.speaking.grader import grade_transcript
@@ -53,10 +54,8 @@ class SpeakingAttemptOut(BaseModel):
 
 
 def get_speaking_llm(settings: Annotated[Settings, Depends(get_settings)]) -> RubricLLM | None:
-    """The real Anthropic client, or ``None`` if no key is set. Tests override with a fake."""
-    if settings.anthropic_api_key is None:
-        return None
-    return AnthropicRubricLLM(settings.anthropic_api_key, settings.llm_model)
+    """The configured LLM client, or ``None`` if unconfigured. Tests override with a fake."""
+    return make_rubric_llm(settings)
 
 
 def get_asr(settings: Annotated[Settings, Depends(get_settings)]) -> ASR:
@@ -89,6 +88,7 @@ def list_prompts(
 )
 def submit(
     repo: RepoDep,
+    settings: Annotated[Settings, Depends(get_settings)],
     llm: Annotated[RubricLLM | None, Depends(get_speaking_llm)],
     asr: Annotated[ASR, Depends(get_asr)],
     learner_id: Annotated[int, Form()],
@@ -113,9 +113,7 @@ def submit(
     if not data:
         return error_response(502, "asr_failed", "The recording is empty.")
     if llm is None:
-        raise HTTPException(
-            status.HTTP_503_SERVICE_UNAVAILABLE, "ANTHROPIC_API_KEY is not configured"
-        )
+        raise HTTPException(status.HTTP_503_SERVICE_UNAVAILABLE, not_configured_message(settings))
 
     with tempfile.TemporaryDirectory() as tmp:
         path = Path(tmp) / f"recording{suffix}"
