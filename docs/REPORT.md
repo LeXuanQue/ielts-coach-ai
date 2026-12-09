@@ -175,13 +175,15 @@ Fill a row only after running the flow in the demo setup, with a real LLM where 
 
 ### 4.3 Content in the app
 
+Counted with `validate_data` on 8 Dec 2026; count again after the code freeze.
+
 | Module | Team target | In the app |
 |---|---|---|
-| Reading passages | 40 | `TODO(measure)` |
-| Listening items | 4 | `TODO(measure)` |
-| Writing prompts | 10 | `TODO(measure)` |
-| Speaking prompts | 15 | `TODO(measure)` |
-| Vocabulary entries | 50 | `TODO(measure)` |
+| Reading passages | 40 | 8 |
+| Listening items | 4 | 3 |
+| Writing prompts | 10 | 15 |
+| Speaking prompts | 15 | 30 |
+| Vocabulary entries | 50 | 50 |
 
 ### 4.4 Experimental results
 
