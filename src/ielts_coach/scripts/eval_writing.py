@@ -11,7 +11,8 @@ from pathlib import Path
 
 from ielts_coach.config import get_settings
 from ielts_coach.evaluation.writing import evaluate_writing, load_writing_essays
-from ielts_coach.generation.rubric import AnthropicRubricLLM, RubricError, RubricLLM
+from ielts_coach.generation.llm_factory import make_rubric_llm, not_configured_message
+from ielts_coach.generation.rubric import RubricError, RubricLLM
 
 DEFAULT_ESSAYS = Path("data/eval/writing_essays.json")
 INPUT_ERROR = 2
@@ -29,12 +30,16 @@ DESCRIPTION = (
 
 
 def build_llm(model: str | None = None) -> tuple[RubricLLM, str]:
-    """Construct the Anthropic rubric client from settings."""
+    """Construct the configured rubric client from settings."""
     settings = get_settings()
-    if settings.anthropic_api_key is None:
-        raise RuntimeError("ANTHROPIC_API_KEY is not configured")
     model_name = model or settings.llm_model
-    return AnthropicRubricLLM(settings.anthropic_api_key, model_name), model_name
+    effective = (
+        settings.model_copy(update={"llm_model": model_name}) if model is not None else settings
+    )
+    llm = make_rubric_llm(effective)
+    if llm is None:
+        raise RuntimeError(not_configured_message(settings))
+    return llm, model_name
 
 
 def _build_parser() -> argparse.ArgumentParser:

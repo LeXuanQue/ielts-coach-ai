@@ -10,6 +10,7 @@ from collections.abc import Callable, Sequence
 from dataclasses import dataclass
 from pathlib import Path
 from typing import Literal
+from urllib.parse import urlparse
 
 import chromadb
 import httpx
@@ -230,11 +231,44 @@ def _check_listening_audio(
     return CheckResult("listening_audio", "PASS", f"{len(expected_files)} audio file(s) present")
 
 
+def _openai_host(base_url: str) -> str:
+    candidate = base_url if "://" in base_url else f"http://{base_url}"
+    return urlparse(candidate).hostname or ""
+
+
 def _check_llm(settings: Settings) -> CheckResult:
+    model = settings.llm_model.strip()
+    if settings.llm_provider == "openai":
+        base_url = (settings.llm_base_url or "").strip()
+        if not base_url:
+            return CheckResult(
+                "llm",
+                "FAIL",
+                "LLM_BASE_URL is missing",
+                "Set LLM_BASE_URL (and LLM_API_KEY if required) in .env",
+            )
+        if not model:
+            return CheckResult(
+                "llm",
+                "FAIL",
+                "provider openai, base url set; LLM_MODEL is empty",
+                "Set LLM_MODEL in .env (for example the provider's model id)",
+            )
+        host = _openai_host(base_url)
+        has_key = settings.llm_api_key is not None and bool(
+            settings.llm_api_key.get_secret_value().strip()
+        )
+        key_state = "key set" if has_key else "key not set"
+        host_note = f" ({host})" if host else ""
+        return CheckResult(
+            "llm",
+            "PASS",
+            f"provider openai, model {model}, base url set{host_note}, {key_state}, not tested",
+        )
+
     has_key = settings.anthropic_api_key is not None and bool(
         settings.anthropic_api_key.get_secret_value().strip()
     )
-    model = settings.llm_model.strip()
     if not has_key:
         return CheckResult(
             "llm",

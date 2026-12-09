@@ -4,7 +4,11 @@ import json
 from pathlib import Path
 
 import pytest
+from pydantic import SecretStr
 
+from ielts_coach.config import Settings
+from ielts_coach.generation.openai_compat import OpenAICompatibleLLM
+from ielts_coach.generation.rubric import AnthropicRubricLLM
 from ielts_coach.scripts import eval_asr, eval_stability, eval_writing
 from tests.unit.test_asr_eval import ScriptedASR
 from tests.unit.test_writing_eval import _band_reply, _make_essay_dict
@@ -245,3 +249,62 @@ def test_eval_stability_cli_multi_essay_all_and_indices(
     assert "| `e2` |" not in out_idx
     assert "| `e3` |" in out_idx
     assert "| **Overall** |" in out_idx
+
+
+# --- build_llm factory wiring -------------------------------------------------
+
+
+def test_build_llm_uses_llm_factory_for_openai_and_anthropic(
+    monkeypatch: pytest.MonkeyPatch,
+) -> None:
+    openai_settings = Settings(
+        _env_file=None,
+        llm_provider="openai",
+        llm_base_url="https://llm.example.test/v1",
+        llm_api_key=SecretStr("k-test"),
+        llm_model="gpt-test",
+    )
+    monkeypatch.setattr(eval_writing, "get_settings", lambda: openai_settings)
+
+    llm, model_name = eval_writing.build_llm()
+    assert isinstance(llm, OpenAICompatibleLLM)
+    assert model_name == "gpt-test"
+
+    llm_override, override_name = eval_stability.build_llm("custom-model")
+    assert isinstance(llm_override, OpenAICompatibleLLM)
+    assert override_name == "custom-model"
+
+    anthropic_settings = Settings(
+        _env_file=None,
+        llm_provider="anthropic",
+        anthropic_api_key=SecretStr("sk-ant-test"),
+        llm_model="claude-sonnet-5",
+    )
+    monkeypatch.setattr(eval_writing, "get_settings", lambda: anthropic_settings)
+
+    ant_llm, ant_model = eval_writing.build_llm()
+    assert isinstance(ant_llm, AnthropicRubricLLM)
+    assert ant_model == "claude-sonnet-5"
+
+
+def test_build_llm_raises_provider_specific_message_when_unconfigured(
+    monkeypatch: pytest.MonkeyPatch,
+) -> None:
+    monkeypatch.setattr(
+        eval_writing,
+        "get_settings",
+        lambda: Settings(_env_file=None, llm_provider="openai", llm_base_url=None),
+    )
+    with pytest.raises(RuntimeError, match="LLM_BASE_URL"):
+        eval_writing.build_llm()
+
+    with pytest.raises(RuntimeError, match="LLM_BASE_URL"):
+        eval_stability.build_llm()
+
+    monkeypatch.setattr(
+        eval_writing,
+        "get_settings",
+        lambda: Settings(_env_file=None, llm_provider="anthropic", anthropic_api_key=None),
+    )
+    with pytest.raises(RuntimeError, match="ANTHROPIC_API_KEY"):
+        eval_writing.build_llm()
