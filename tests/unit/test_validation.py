@@ -189,3 +189,16 @@ def test_cli_exit_code_one_when_any_file_invalid(
 
     assert code == 1
     assert "broken.json" in capsys.readouterr().out
+
+
+@pytest.mark.parametrize("folder", [REPO_ROOT / "data" / "raw" / "passages", FIXTURES / "passages"])
+def test_original_passages_make_no_cc_by_claim(folder: Path) -> None:
+    report = load_passages(folder)
+
+    assert report.is_ok
+    for passage in report.valid:
+        if passage.license == "original":
+            assert "cc by" not in passage.source.lower()
+            assert "cc by" not in (passage.attribution or "").lower()
+    reading_ui = (REPO_ROOT / "ui" / "views" / "reading.py").read_text(encoding="utf-8")
+    assert "cc by" not in reading_ui.lower()
