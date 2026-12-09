@@ -53,6 +53,9 @@ def test_script_exists_with_comment_help_and_licence_note() -> None:
     for token in (".SYNOPSIS", ".DESCRIPTION", ".EXAMPLE", "-OutDir", "-Voice", "-Force"):
         assert token in text
     assert "unverified" in text.lower() or "not verified" in text.lower()
+    assert "8%" in text
+    assert "byte-for-byte" in text.lower()
+    assert ".tmp" in text and "Move-Item" in text
 
 
 @pytest.mark.skipif(sys.platform != "win32", reason="Windows System.Speech only")
@@ -139,3 +142,62 @@ def test_generates_wav_and_respects_force(tmp_path: Path) -> None:
     )
     assert third.returncode == 0, third.stdout + third.stderr
     assert wav_path.read_bytes()[:4] == b"RIFF"
+    assert not (out_dir / "l_901.wav.tmp").exists()
+
+
+@pytest.mark.skipif(sys.platform != "win32", reason="Windows PowerShell only")
+def test_failing_synth_leaves_no_wav_or_temp_file_behind(tmp_path: Path) -> None:
+    in_dir = tmp_path / "in"
+    out_dir = tmp_path / "out"
+    in_dir.mkdir()
+    _write_listening_json(
+        in_dir,
+        "l_901.json",
+        {"listening_id": "l_901", "audio_file": "l_901.wav", "transcript": "Library tour."},
+    )
+
+    wrapper = tmp_path / "run_with_failing_synth.ps1"
+    wrapper.write_text(
+        f"""
+function New-Object {{
+    param([string]$TypeName)
+    if ($TypeName -eq 'System.Speech.Synthesis.SpeechSynthesizer') {{
+        $fake = [PSCustomObject]@{{ OutPath = $null }}
+        $fake | Add-Member -MemberType ScriptMethod -Name GetInstalledVoices -Value {{
+            $info = [PSCustomObject]@{{ Name = 'Microsoft David Desktop' }}
+            $v = [PSCustomObject]@{{ VoiceInfo = $info }}
+            return ,@($v)
+        }}
+        $fake | Add-Member -MemberType ScriptMethod -Name SelectVoice -Value {{ param($v) }}
+        $fake | Add-Member -MemberType ScriptMethod -Name SetOutputToWaveFile -Value {{
+            param($p)
+            $this.OutPath = $p
+            [System.IO.File]::WriteAllBytes($p, [byte[]]@(1, 2, 3))
+        }}
+        $fake | Add-Member -MemberType ScriptMethod -Name Speak -Value {{
+            param($t)
+            throw [System.InvalidOperationException]::new('simulated synth failure')
+        }}
+        $fake | Add-Member -MemberType ScriptMethod -Name SetOutputToNull -Value {{}}
+        $fake | Add-Member -MemberType ScriptMethod -Name Dispose -Value {{}}
+        return $fake
+    }}
+    Microsoft.PowerShell.Utility\\New-Object @args
+}}
+& '{SCRIPT}' -ListeningDir '{in_dir}' -OutDir '{out_dir}'
+exit $LASTEXITCODE
+""".strip(),
+        encoding="utf-8",
+    )
+
+    result = subprocess.run(
+        ["powershell", "-NoProfile", "-ExecutionPolicy", "Bypass", "-File", str(wrapper)],
+        capture_output=True,
+        text=True,
+        check=False,
+    )
+
+    assert result.returncode != 0
+    assert "simulated synth failure" in (result.stdout + result.stderr)
+    assert not (out_dir / "l_901.wav").exists()
+    assert not list(out_dir.glob("*.tmp"))

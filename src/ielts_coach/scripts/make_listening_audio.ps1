@@ -12,6 +12,9 @@ Note on licensing: the licence of Windows speech synthesizer voices (including M
 Desktop) is unverified (see docs/DATA_SOURCES.md section 2.4). Treat generated WAV files as
 demo-only and do not redistribute them outside the course.
 
+Note on output: regenerated WAV files are about 8% shorter than the committed l_001.wav to
+l_003.wav files, so they are different recordings, not byte-for-byte reproductions.
+
 .PARAMETER ListeningDir
 Folder containing Listening item JSON files. Defaults to `data/raw/listening`.
 
@@ -118,12 +121,24 @@ try {
             continue
         }
 
-        $synth.SetOutputToWaveFile($outPath)
+        $tmpPath = "$outPath.tmp"
+        Remove-Item -LiteralPath $tmpPath -ErrorAction SilentlyContinue
         try {
-            $synth.Speak($item.Transcript)
+            $synth.SetOutputToWaveFile($tmpPath)
+            try {
+                $synth.Speak($item.Transcript)
+            }
+            finally {
+                $synth.SetOutputToNull()
+            }
+            Move-Item -LiteralPath $tmpPath -Destination $outPath -Force
         }
-        finally {
-            $synth.SetOutputToNull()
+        catch {
+            Remove-Item -LiteralPath $tmpPath -ErrorAction SilentlyContinue
+            [Console]::Error.WriteLine(
+                "Error: failed to synthesize $($item.AudioFile): $($_.Exception.Message)"
+            )
+            exit 1
         }
         Write-Output "Wrote $outPath from $($item.SourceFile)"
     }
