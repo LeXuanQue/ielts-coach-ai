@@ -27,6 +27,7 @@ class QueuedLLM:
     ("module", "expected_text"),
     [
         (eval_asr, "<name>.txt"),
+        (eval_asr, "plainly spoken"),
         (eval_writing, "human_band"),
         (eval_stability, "--runs"),
     ],
@@ -98,7 +99,7 @@ def test_eval_writing_cli_warns_below_ten_essays(
     out = capsys.readouterr().out
     assert "Warning:" in out
     assert "not meaningful" in out
-    assert "| Essays | Model | MAE | Within ±0.5 band |" in out
+    assert "| Essays | Model | MAE | Mean signed error | Within ±0.5 band |" in out
 
 
 def test_eval_writing_cli_no_warning_with_ten_essays(
@@ -117,7 +118,7 @@ def test_eval_writing_cli_no_warning_with_ten_essays(
     assert code == 0
     out = capsys.readouterr().out
     assert "Warning:" not in out
-    assert "| 10 | `fake-claude` | 0.00 | 100.0% (10/10) |" in out
+    assert "| 10 | `fake-claude` | 0.00 | +0.00 | 100.0% (10/10) |" in out
 
 
 def test_eval_writing_cli_validates_before_building_llm(
@@ -188,4 +189,59 @@ def test_eval_stability_cli_rejects_bad_arguments(
 
     assert eval_stability.main(["--essays", str(essays_path), "--runs", "0"]) == 2
     assert eval_stability.main(["--essays", str(essays_path), "--index", "5"]) == 2
+    assert eval_stability.main(["--essays", str(essays_path), "--indices", "0,5"]) == 2
+    assert eval_stability.main(["--essay-file", str(essays_path), "--prompt", "P", "--all"]) == 2
     assert "error:" in capsys.readouterr().out
+
+
+def test_eval_stability_cli_multi_essay_all_and_indices(
+    tmp_path: Path, monkeypatch: pytest.MonkeyPatch, capsys: pytest.CaptureFixture[str]
+) -> None:
+    essays_path = tmp_path / "essays.json"
+    essays_path.write_text(
+        json.dumps(
+            [
+                _make_essay_dict(essay_id="e1"),
+                _make_essay_dict(essay_id="e2"),
+                _make_essay_dict(essay_id="e3"),
+            ]
+        ),
+        encoding="utf-8",
+    )
+    llm_all = QueuedLLM(
+        _band_reply(6.0),
+        _band_reply(7.0),
+        _band_reply(5.5),
+        _band_reply(5.5),
+        _band_reply(6.5),
+        _band_reply(6.5),
+    )
+    monkeypatch.setattr(eval_stability, "build_llm", lambda model=None: (llm_all, "fake-claude"))
+
+    code_all = eval_stability.main(["--essays", str(essays_path), "--all", "--runs", "2"])
+    out_all = capsys.readouterr().out
+    assert code_all == 0
+    assert llm_all.calls == 6
+    assert "| `e1` |" in out_all
+    assert "| `e2` |" in out_all
+    assert "| `e3` |" in out_all
+    assert "| **Overall** |" in out_all
+
+    llm_idx = QueuedLLM(
+        _band_reply(6.0),
+        _band_reply(6.0),
+        _band_reply(7.0),
+        _band_reply(7.0),
+    )
+    monkeypatch.setattr(eval_stability, "build_llm", lambda model=None: (llm_idx, "fake-claude"))
+
+    code_idx = eval_stability.main(
+        ["--essays", str(essays_path), "--indices", "0,2", "--runs", "2"]
+    )
+    out_idx = capsys.readouterr().out
+    assert code_idx == 0
+    assert llm_idx.calls == 4
+    assert "| `e1` |" in out_idx
+    assert "| `e2` |" not in out_idx
+    assert "| `e3` |" in out_idx
+    assert "| **Overall** |" in out_idx

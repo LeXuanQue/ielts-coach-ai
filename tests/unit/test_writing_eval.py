@@ -7,6 +7,7 @@ import pytest
 
 from ielts_coach.evaluation.writing import (
     MIN_MEANINGFUL_ESSAYS,
+    MultiStabilityReport,
     WritingEvalEssay,
     evaluate_stability,
     evaluate_writing,
@@ -96,6 +97,8 @@ def test_evaluate_writing_computes_mae_and_within_half_share() -> None:
 
     assert report.n == 3
     assert report.mae == pytest.approx((0.0 + 0.5 + 1.5) / 3)
+    # Signed errors: 0.0, +0.5, +1.5 -> mean +2.0 / 3
+    assert report.mean_signed_error == pytest.approx(2.0 / 3)
     assert report.within_half_count == 2
     assert report.within_half_share == pytest.approx(2 / 3)
     assert report.is_meaningful is False
@@ -103,8 +106,26 @@ def test_evaluate_writing_computes_mae_and_within_half_share() -> None:
     md = report.format_markdown()
     assert "Warning:" in md
     assert f"fewer than {MIN_MEANINGFUL_ESSAYS}" in md
-    assert "| Essays | Model | MAE | Within ±0.5 band |" in md
-    assert "| 3 | `fake-claude` | 0.67 | 66.7% (2/3) |" in md
+    assert "| Essays | Model | MAE | Mean signed error | Within ±0.5 band |" in md
+    assert "| 3 | `fake-claude` | 0.67 | +0.67 | 66.7% (2/3) |" in md
+
+
+def test_evaluate_writing_signed_mean_error_signs() -> None:
+    over = evaluate_writing(
+        [_make_essay(essay_id="e1", human_band=5.5)],
+        FakeRubricLLM(_band_reply(6.5)),
+        model_name="fake-claude",
+    )
+    assert over.mean_signed_error == pytest.approx(1.0)
+    assert "| +1.00 |" in over.format_markdown()
+
+    under = evaluate_writing(
+        [_make_essay(essay_id="e2", human_band=7.5)],
+        FakeRubricLLM(_band_reply(6.0)),
+        model_name="fake-claude",
+    )
+    assert under.mean_signed_error == pytest.approx(-1.5)
+    assert "| -1.50 |" in under.format_markdown()
 
 
 def test_evaluate_writing_with_ten_essays_has_no_warning() -> None:
@@ -155,3 +176,24 @@ def test_evaluate_stability_single_run_and_validation() -> None:
 
     with pytest.raises(ValueError, match="runs"):
         evaluate_stability("Prompt?", 250, ESSAY, llm, runs=0, model_name="fake-claude")
+
+
+def test_multi_stability_report_computes_overall_stdev() -> None:
+    llm_a = FakeRubricLLM(_band_reply(6.0), _band_reply(7.0))
+    llm_b = FakeRubricLLM(_band_reply(5.5), _band_reply(5.5))
+    rep_a = evaluate_stability(
+        "P1", 250, ESSAY, llm_a, runs=2, model_name="fake-claude", essay_id="e1"
+    )
+    rep_b = evaluate_stability(
+        "P2", 250, ESSAY, llm_b, runs=2, model_name="fake-claude", essay_id="e2"
+    )
+    multi = MultiStabilityReport(model_name="fake-claude", runs=2, reports=(rep_a, rep_b))
+
+    # Deviations from each essay's mean: [-0.5, +0.5, 0.0, 0.0]; df = (2 - 1) + (2 - 1) = 2.
+    # Pooled std dev = sqrt((0.25 + 0.25) / 2) = 0.50.
+    assert multi.overall_stdev == pytest.approx(0.5)
+    md = multi.format_markdown()
+    assert "| Essay | Runs | Model | Min | Max | Mean | Std dev |" in md
+    assert "| `e1` |" in md
+    assert "| `e2` |" in md
+    assert "| **Overall** | 2 | `fake-claude` | — | — | — | **0.50** |" in md

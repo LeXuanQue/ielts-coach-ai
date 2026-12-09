@@ -10,11 +10,70 @@ from ielts_coach.speaking.asr import ASR
 AUDIO_EXTENSIONS = frozenset({".wav", ".mp3", ".m4a", ".webm", ".ogg"})
 _WORD_RE = re.compile(r"[a-z0-9]+(?:'[a-z0-9]+)*")
 
+_CONTRACTIONS: dict[str, str] = {
+    "it's": "it is",
+    "i'm": "i am",
+    "don't": "do not",
+    "can't": "cannot",
+    "we're": "we are",
+    "they're": "they are",
+    "that's": "that is",
+    "there's": "there is",
+    "isn't": "is not",
+    "aren't": "are not",
+    "wasn't": "was not",
+    "weren't": "were not",
+    "i'll": "i will",
+    "i've": "i have",
+    "you're": "you are",
+}
+_CONTRACTION_RE = re.compile(r"\b(" + "|".join(re.escape(key) for key in _CONTRACTIONS) + r")\b")
+
+_ONES = (
+    "zero",
+    "one",
+    "two",
+    "three",
+    "four",
+    "five",
+    "six",
+    "seven",
+    "eight",
+    "nine",
+    "ten",
+    "eleven",
+    "twelve",
+    "thirteen",
+    "fourteen",
+    "fifteen",
+    "sixteen",
+    "seventeen",
+    "eighteen",
+    "nineteen",
+)
+_TENS = ("", "", "twenty", "thirty", "forty", "fifty", "sixty", "seventy", "eighty", "ninety")
+
+
+def _number_to_words(n: int) -> list[str]:
+    if n < 20:
+        return [_ONES[n]]
+    tens, ones = divmod(n, 10)
+    return [_TENS[tens]] if ones == 0 else [_TENS[tens], _ONES[ones]]
+
 
 def normalise_words(text: str) -> list[str]:
-    """Lowercase, strip punctuation and return word tokens (keeping apostrophes and numbers)."""
+    """Lowercase, expand contractions/small numbers, strip punctuation and return tokens."""
     cleaned = text.replace("’", "'").lower()
-    return _WORD_RE.findall(cleaned)
+    expanded = _CONTRACTION_RE.sub(lambda match: _CONTRACTIONS[match.group(1)], cleaned)
+    tokens: list[str] = []
+    for token in _WORD_RE.findall(expanded):
+        if token.isdigit():
+            value = int(token)
+            if 0 <= value <= 99:
+                tokens.extend(_number_to_words(value))
+                continue
+        tokens.append(token)
+    return tokens
 
 
 def word_edit_distance(reference: Sequence[str], hypothesis: Sequence[str]) -> int:

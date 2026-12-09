@@ -32,15 +32,47 @@ class ScriptedASR:
         return Transcription(text=text, words=words, duration_seconds=max(1.0, len(words) * 0.4))
 
 
-def test_normalise_words_lowercases_strips_punctuation_and_keeps_contractions() -> None:
-    assert normalise_words("Hello, World! It's 2026 — isn’t it?") == [
+def test_normalise_words_expands_contractions_and_small_numbers() -> None:
+    assert normalise_words("Hello, World! It's 2026 — isn’t it 25?") == [
         "hello",
         "world",
-        "it's",
-        "2026",
-        "isn't",
         "it",
+        "is",
+        "2026",
+        "is",
+        "not",
+        "it",
+        "twenty",
+        "five",
     ]
+
+
+@pytest.mark.parametrize(
+    ("ref", "hyp"),
+    [
+        ("it's sunny and I'm happy", "it is sunny and I am happy"),
+        ("we're sure they're ready", "we are sure they are ready"),
+        ("don't say I can't do it", "do not say I cannot do it"),
+        ("that's fine, there's time", "that is fine, there is time"),
+        (
+            "isn't it? aren't we? wasn't he? weren't they?",
+            "is not it are not we was not he were not they",
+        ),
+        ("I'll check what I've got and you're set", "I will check what I have got and you are set"),
+        ("0 cats and 19 dogs and 25 birds", "zero cats and nineteen dogs and twenty five birds"),
+    ],
+)
+def test_wer_treats_contractions_and_digits_as_zero_edits(ref: str, hyp: str) -> None:
+    edits, _, rate = wer(ref, hyp)
+    assert edits == 0
+    assert rate == 0.0
+
+
+def test_wer_still_counts_unrelated_words_as_errors() -> None:
+    edits, ref_len, rate = wer("it's 25 degrees", "it is 26 degrees")
+    assert edits == 1  # five vs six
+    assert ref_len == 5
+    assert rate == pytest.approx(1 / 5)
 
 
 @pytest.mark.parametrize(

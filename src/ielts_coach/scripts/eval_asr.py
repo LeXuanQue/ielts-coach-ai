@@ -20,7 +20,8 @@ DESCRIPTION = (
     "Input format:\n"
     "  A folder containing audio recordings (" + ", ".join(sorted(AUDIO_EXTENSIONS)) + ")\n"
     "  where each recording <name>.<ext> has a matching plain-text reference transcript\n"
-    "  named <name>.txt in the same folder."
+    "  named <name>.txt in the same folder.\n"
+    "  Reference transcripts should be written as plainly spoken text."
 )
 
 

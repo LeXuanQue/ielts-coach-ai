@@ -10,6 +10,7 @@ A JSON array of objects (or ``{"essays": [...]}``), each with:
 """
 
 import json
+import math
 import statistics
 from collections.abc import Sequence
 from dataclasses import dataclass
@@ -68,6 +69,7 @@ class WritingEvalOutcome:
     human_band: float
     predicted_band: float
     abs_error: float
+    signed_error: float
 
 
 @dataclass(frozen=True)
@@ -85,6 +87,10 @@ class WritingEvalReport:
     @property
     def mae(self) -> float:
         return sum(o.abs_error for o in self.outcomes) / self.n
+
+    @property
+    def mean_signed_error(self) -> float:
+        return sum(o.signed_error for o in self.outcomes) / self.n
 
     @property
     def within_half_count(self) -> int:
@@ -109,9 +115,10 @@ class WritingEvalReport:
             lines.append("")
         lines.extend(
             [
-                "| Essays | Model | MAE | Within ±0.5 band |",
-                "|---|---|---|---|",
+                "| Essays | Model | MAE | Mean signed error | Within ±0.5 band |",
+                "|---|---|---|---|---|",
                 f"| {self.n} | `{self.model_name}` | {self.mae:.2f} "
+                f"| {self.mean_signed_error:+.2f} "
                 f"| {self.within_half_share * 100:.1f}% ({self.within_half_count}/{self.n}) |",
             ]
         )
@@ -133,12 +140,14 @@ def evaluate_writing(
     for index, entry in enumerate(essays, start=1):
         grade = grade_essay(entry.prompt_text, entry.min_words, entry.essay, llm, samples=samples)
         label = entry.essay_id or f"essay_{index}"
+        signed = grade.overall_band - entry.human_band
         outcomes.append(
             WritingEvalOutcome(
                 essay_id=label,
                 human_band=entry.human_band,
                 predicted_band=grade.overall_band,
-                abs_error=abs(grade.overall_band - entry.human_band),
+                abs_error=abs(signed),
+                signed_error=signed,
             )
         )
     return WritingEvalReport(model_name=model_name, samples=samples, outcomes=tuple(outcomes))
@@ -151,6 +160,7 @@ class StabilityReport:
     model_name: str
     runs: int
     bands: tuple[float, ...]
+    essay_id: str = "essay"
 
     @property
     def min_band(self) -> float:
@@ -183,6 +193,41 @@ class StabilityReport:
         )
 
 
+@dataclass(frozen=True)
+class MultiStabilityReport:
+    """Spread of overall bands across repeated grading of multiple essays."""
+
+    model_name: str
+    runs: int
+    reports: tuple[StabilityReport, ...]
+
+    @property
+    def overall_stdev(self) -> float:
+        """Pooled within-essay standard deviation across all graded essays."""
+        df = sum(r.runs - 1 for r in self.reports)
+        if df <= 0:
+            return 0.0
+        ss = sum((band - r.mean_band) ** 2 for r in self.reports for band in r.bands)
+        return math.sqrt(ss / df)
+
+    def format_markdown(self) -> str:
+        """Render one row per essay plus an overall pooled std dev row."""
+        lines = [
+            "| Essay | Runs | Model | Min | Max | Mean | Std dev |",
+            "|---|---|---|---|---|---|---|",
+        ]
+        for r in self.reports:
+            lines.append(
+                f"| `{r.essay_id}` | {r.runs} | `{self.model_name}` | {r.min_band:.1f} "
+                f"| {r.max_band:.1f} | {r.mean_band:.2f} | {r.stdev_band:.2f} |"
+            )
+        lines.append(
+            f"| **Overall** | {self.runs} | `{self.model_name}` | — | — | — "
+            f"| **{self.overall_stdev:.2f}** |"
+        )
+        return "\n".join(lines)
+
+
 def evaluate_stability(
     prompt_text: str,
     min_words: int,
@@ -191,10 +236,11 @@ def evaluate_stability(
     *,
     runs: int = DEFAULT_STABILITY_RUNS,
     model_name: str,
+    essay_id: str = "essay",
 ) -> StabilityReport:
     """Grade one essay ``runs`` times and summarise the spread of the overall band."""
     if runs < 1:
         raise ValueError(f"runs must be >= 1, got {runs}")
 
     bands = tuple(grade_essay(prompt_text, min_words, essay, llm).overall_band for _ in range(runs))
-    return StabilityReport(model_name=model_name, runs=runs, bands=bands)
+    return StabilityReport(model_name=model_name, runs=runs, bands=bands, essay_id=essay_id)
