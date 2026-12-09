@@ -164,6 +164,47 @@ class EvalReport:
         return "\n".join(lines)
 
 
+def format_comparison(reports: Mapping[str, EvalReport]) -> str:
+    """Two retrieval methods on the same queries, side by side.
+
+    ``reports`` maps a method name to its report. Shows the overall numbers, the numbers per
+    query kind, and which queries only one of the two methods ranks first.
+    """
+    if len(reports) != 2:
+        raise ValueError(f"a comparison needs exactly two reports, got {len(reports)}")
+    (name_a, a), (name_b, b) = reports.items()
+    ids_a = {outcome.query.query_id for outcome in a.outcomes}
+    ids_b = {outcome.query.query_id for outcome in b.outcomes}
+    if a.k != b.k or ids_a != ids_b:
+        raise ValueError("the reports must cover the same queries and use the same k")
+
+    k = a.k
+    width = max(len(name_a), len(name_b), len("method"))
+    lines = [
+        f"Comparison on {a.n} queries, first {a.depth} chunks considered",
+        f"{'method':<{width}}  hit@{k}  MRR",
+    ]
+    for name, report in reports.items():
+        lines.append(f"{name:<{width}}  {report.hit_at_k:.2f}   {report.mrr:.2f}")
+
+    lines.append(f"By kind (hit@{k} / MRR):")
+    for kind, stats_a in a.by_kind.items():
+        stats_b = b.by_kind[kind]
+        lines.append(
+            f"  {kind:<10} n={stats_a.n:<3} "
+            f"{name_a} {stats_a.hit_at_k:.2f} / {stats_a.mrr:.2f}   "
+            f"{name_b} {stats_b.hit_at_k:.2f} / {stats_b.mrr:.2f}"
+        )
+
+    first_a = {o.query.query_id for o in a.outcomes if o.rank == 1}
+    first_b = {o.query.query_id for o in b.outcomes if o.rank == 1}
+    only_a = ", ".join(sorted(first_a - first_b)) or "none"
+    only_b = ", ".join(sorted(first_b - first_a)) or "none"
+    lines.append(f"Ranked first by {name_a} but not by {name_b}: {only_a}")
+    lines.append(f"Ranked first by {name_b} but not by {name_a}: {only_b}")
+    return "\n".join(lines)
+
+
 def _random_hit_at_k(
     queries: Sequence[EvalQuery], chunks_per_passage: Mapping[str, int], k: int
 ) -> float:
