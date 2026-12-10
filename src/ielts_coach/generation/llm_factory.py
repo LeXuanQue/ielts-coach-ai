@@ -13,7 +13,12 @@ from ielts_coach.generation.rubric import AnthropicRubricLLM, RubricLLM
 def _openai_client(settings: Settings) -> OpenAICompatibleLLM | None:
     if not settings.llm_base_url:
         return None
-    return OpenAICompatibleLLM(settings.llm_base_url, settings.llm_api_key, settings.llm_model)
+    return OpenAICompatibleLLM(
+        settings.llm_base_url,
+        settings.llm_api_key,
+        settings.llm_model,
+        timeout=settings.llm_timeout_seconds,
+    )
 
 
 def make_rubric_llm(settings: Settings) -> RubricLLM | None:
@@ -22,7 +27,9 @@ def make_rubric_llm(settings: Settings) -> RubricLLM | None:
         return _openai_client(settings)
     if settings.anthropic_api_key is None:
         return None
-    return AnthropicRubricLLM(settings.anthropic_api_key, settings.llm_model)
+    return AnthropicRubricLLM(
+        settings.anthropic_api_key, settings.llm_model, timeout=settings.llm_timeout_seconds
+    )
 
 
 def make_question_llm(settings: Settings) -> LLMClient | None:
@@ -31,7 +38,9 @@ def make_question_llm(settings: Settings) -> LLMClient | None:
         return _openai_client(settings)
     if settings.anthropic_api_key is None:
         return None
-    return AnthropicLLM(settings.anthropic_api_key, settings.llm_model)
+    return AnthropicLLM(
+        settings.anthropic_api_key, settings.llm_model, timeout=settings.llm_timeout_seconds
+    )
 
 
 def not_configured_message(settings: Settings) -> str:

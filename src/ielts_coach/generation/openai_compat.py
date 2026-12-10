@@ -5,6 +5,7 @@ grading), so the rest of the code does not know which provider answers. It uses 
 is already a dependency, so no new SDK is needed.
 """
 
+import re
 from typing import Any
 
 import httpx
@@ -13,6 +14,7 @@ from pydantic import SecretStr
 from ielts_coach.generation.question_gen import LLMUpstreamError
 
 ERROR_BODY_LIMIT = 200
+_THINK_BLOCK = re.compile(r"<think>.*?</think>", re.DOTALL | re.IGNORECASE)
 
 
 class OpenAICompatibleLLM:
@@ -62,4 +64,6 @@ def _content_of(response: httpx.Response) -> str:
         content = message["content"]
     except (ValueError, KeyError, IndexError, TypeError) as exc:
         raise LLMUpstreamError(f"LLM API returned an unexpected response: {exc!r}") from exc
-    return content if isinstance(content, str) else ""
+    if not isinstance(content, str):
+        return ""
+    return _THINK_BLOCK.sub("", content).strip()
