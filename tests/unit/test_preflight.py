@@ -252,3 +252,87 @@ def test_listening_audio_missing_fails_with_filename_and_fix(tmp_path: Path) -> 
 )
 def test_whisper_repo_id_handles_distil_models(model_size: str, expected_repo: str) -> None:
     assert whisper_repo_id(model_size) == expected_repo
+
+
+def test_openai_provider_configured_prints_host_only_and_hides_secrets(tmp_path: Path) -> None:
+    full_url = "https://user:urlpass@api.example.test:8443/v1/private-path?token=leaked"
+    secret = "sk-openai-super-secret-98765"
+    settings = _settings(
+        tmp_path,
+        anthropic_api_key=None,
+        llm_provider="openai",
+        llm_base_url=full_url,
+        llm_api_key=SecretStr(secret),
+        llm_model="deepseek-chat",
+    )
+
+    results = run_preflight(settings, probes=_ok_probes())
+    checks = _by_name(results)
+    report = format_report(results)
+
+    assert exit_code(results) == 0
+    assert checks["llm"].status == "PASS"
+    assert "provider openai" in checks["llm"].detail
+    assert "model deepseek-chat" in checks["llm"].detail
+    assert "base url set" in checks["llm"].detail
+    assert "api.example.test" in checks["llm"].detail
+    assert "key set" in checks["llm"].detail
+    assert "not tested" in checks["llm"].detail
+    assert secret not in report
+    assert "urlpass" not in report
+    assert "/v1/private-path" not in report
+    assert "token=leaked" not in report
+    assert full_url not in report
+
+
+def test_openai_provider_without_key_passes_for_local_server(tmp_path: Path) -> None:
+    settings = _settings(
+        tmp_path,
+        anthropic_api_key=None,
+        llm_provider="openai",
+        llm_base_url="http://localhost:11434/v1",
+        llm_api_key=None,
+        llm_model="llama3.1",
+    )
+
+    checks = _by_name(run_preflight(settings, probes=_ok_probes()))
+    assert checks["llm"].status == "PASS"
+    assert "provider openai" in checks["llm"].detail
+    assert "model llama3.1" in checks["llm"].detail
+    assert "localhost" in checks["llm"].detail
+    assert "key not set" in checks["llm"].detail
+    assert "not tested" in checks["llm"].detail
+
+
+def test_openai_provider_missing_base_url_and_empty_model(tmp_path: Path) -> None:
+    no_url = _by_name(
+        run_preflight(
+            _settings(
+                tmp_path,
+                anthropic_api_key=None,
+                llm_provider="openai",
+                llm_base_url="   ",
+                llm_model="gpt-4o-mini",
+            ),
+            probes=_ok_probes(),
+        )
+    )
+    assert no_url["llm"].status == "FAIL"
+    assert "LLM_BASE_URL is missing" in no_url["llm"].detail
+    assert no_url["llm"].fix is not None
+    assert "LLM_BASE_URL" in no_url["llm"].fix
+
+    empty_model = _by_name(
+        run_preflight(
+            _settings(
+                tmp_path,
+                anthropic_api_key=None,
+                llm_provider="openai",
+                llm_base_url="https://api.example.test/v1",
+                llm_model="  ",
+            ),
+            probes=_ok_probes(),
+        )
+    )
+    assert empty_model["llm"].status == "FAIL"
+    assert "LLM_MODEL" in empty_model["llm"].detail
