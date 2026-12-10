@@ -7,8 +7,7 @@ marker looks for is missing. Update the **Status** column at each checkpoint (da
 Status: **Done** (evidence exists) · **Partial** (started, gap named) · **Missing** (nothing yet) ·
 **Decide** (needs a decision or an answer from the lecturer).
 
-State of the repository on **9 Dec 2026**. Pull requests that are still open are written as
-"PR #n (open)": the item is not on `main` until it is merged.
+State of the repository on **9 Dec 2026** after merging PRs #27–#37 into `main` (evaluation scripts, BM25 comparison, `preflight`, Listening audio generator, OpenAI-compatible `LLM_PROVIDER`, end-to-end demo flow test, Writing submit UX fix, and team docs).
 
 ## 1. The marking criteria
 
@@ -19,9 +18,9 @@ descriptor of every row.
 | Part | Marks | Top descriptor (80 or more), paraphrased | Where we answer it | Evidence we need | Status (9 Dec) |
 |---|---|---|---|---|---|
 | P1 Introduction | 10 | all required information: overview, problem statement, scope, objectives, solution | `REPORT.md` section 1 | numbered, measurable objectives; the case that the system is needed and important (the brief asks for it) | Missing: prompts only, no prose |
-| P2 Related work | 20 | all required information; 70-79 asks for analysis and evaluation of applications, tools and techniques | `REPORT.md` section 2 | at least 3 existing applications that we used ourselves, in one comparison table with a verdict each; each technique with its alternative and trade-off; the gap we address | Missing: table empty, no application tried yet. BM25 comparison (PR #33, open) is one measured technique evaluation |
+| P2 Related work | 20 | all required information; 70-79 asks for analysis and evaluation of applications, tools and techniques | `REPORT.md` section 2 | at least 3 existing applications that we used ourselves, in one comparison table with a verdict each; each technique with its alternative and trade-off; the gap we address | Missing: table empty, no application tried yet. BM25 baseline comparison (`eval_retrieval --compare`, merged in PR #33) provides one technique evaluation |
 | P3 Methodology | 30 | all required information, diagrams and solution described clearly | `REPORT.md` section 3 | diagrams exported as images; for every component its input, process, output and why it was chosen; data method and licences | Partial: architecture and Writing/Speaking diagrams drafted; the source of the corpus (`TODO(owner)`) and all prose missing |
-| P4 Implementation and results | 30 | the demonstration is perfected; 70-79 needs all five functions implemented | `REPORT.md` section 4, the demo | every function run with the real model and one screenshot each; a table objective to result; three timed rehearsals; backup video | Partial: all five functions run end to end with a stub LLM and ASR (9 Dec); **not yet run with a real LLM or Whisper** |
+| P4 Implementation and results | 30 | the demonstration is perfected; 70-79 needs all five functions implemented | `REPORT.md` section 4, the demo | every function run with the real model and one screenshot each; a table objective to result; three timed rehearsals; backup video | Partial: all five functions, `preflight` (PR #32), and `LLM_PROVIDER=anthropic\|openai` (PR #37) are on `main` and pass with fakes; **not yet run with a real LLM or Whisper** |
 | P5 Evaluation and conclusion | 10 | all evaluations presented exactly, conclusion clear; 70-79 asks that the evaluation matches the analysis exactly | `REPORT.md` section 5 | a measurement for every claim made in P2 and P3; objectives table met or not met; limits; conclusion | Missing: no usable measurement yet |
 
 ## 2. Requirements in the brief (not in the table)
@@ -32,8 +31,8 @@ descriptor of every row.
 | GitHub link in the report | `REPORT.md` section 4 | Partial: the repository is private; give the marker access first |
 | Slides prepared with the report and zipped with it | slides | Missing |
 | Submit on Blackboard before 23:00 on 18 Dec 2026 (no late window) | schedule | Open |
-| 15-minute presentation on 21 Dec 2026, Lab A1.604: share the findings and argue why the system is needed and important | slides, `DEMO.md` | Partial: run sheet in PR #28 (open); the argument is not written |
-| A demo program, assessed with the report | `DEMO.md`, PR #29 and #32 (open) | Partial |
+| 15-minute presentation on 21 Dec 2026, Lab A1.604: share the findings and argue why the system is needed and important | slides, `DEMO.md` | Partial: run sheet in `docs/DEMO.md` (merged in PR #28); the argument is not written |
+| A demo program, assessed with the report | `DEMO.md`, `tests/integration/test_demo_flow.py` (PR #29), `preflight` (PR #32), `LLM_PROVIDER` (PR #37) | Partial |
 | Confirmation at submission that the work is our own; text-matching is used | report | Decide: write in our own words; check the module's rule on AI tools and declare any use it asks for |
 
 ## 3. Objectives: promised, built, measured
@@ -47,8 +46,8 @@ P4 and P5.**
 |---|---|---|---|
 | 1. Five working functions behind one interface | all five run with a stub model; real model not yet | run each flow with the real model, date and screenshot | Partial |
 | 2. Deterministic scoring wherever an answer key exists | rule-based scoring and its tests | test results; Reading, Listening, Vocabulary flows in the demo | Done (cite tests); screenshots missing |
-| 3. Rubric feedback for Writing and Speaking, always labelled an estimate | rubric prompts, validated JSON, band computed in code | Writing error against at least 10 human-banded essays (`eval_writing`, PR #30, open); grader stability; word error rate for speech | Missing: no human-banded essays, no recordings with reference text |
-| 4. Find passages by meaning, measured with hit@3 and MRR | chunking, MiniLM, Chroma | `eval_retrieval --compare` (PR #33, open) on queries written by someone who has **not** read the passages | Partial: first query set is an unreviewed AI draft; its numbers must not be quoted |
+| 3. Rubric feedback for Writing and Speaking, always labelled an estimate | rubric prompts, validated JSON, band computed in code | Writing error against at least 10 human-banded essays (`eval_writing`, `eval_stability`, `eval_asr`, merged in PR #30); grader stability; word error rate for speech | Missing: no human-banded essays, no recordings with reference text |
+| 4. Find passages by meaning, measured with hit@3 and MRR | chunking, MiniLM, Chroma | `eval_retrieval --compare` (merged in PR #33) on queries written by someone who has **not** read the passages | Partial: first query set is an unreviewed AI draft; its numbers must not be quoted |
 
 ## 4. Claims we must not make without evidence
 
