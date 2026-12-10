@@ -157,3 +157,26 @@ def test_non_json_response_raises_upstream_error() -> None:
 
     with pytest.raises(LLMUpstreamError):
         llm.complete("Hello")
+
+
+def test_http_error_echoing_secret_is_redacted() -> None:
+    def handler(request: httpx.Request) -> httpx.Response:
+        return httpx.Response(401, text=f"Invalid key provided: Bearer {SECRET}")
+
+    with pytest.raises(LLMUpstreamError) as caught:
+        make_llm(handler).complete("Hello")
+
+    assert SECRET not in str(caught.value)
+    assert "[REDACTED]" in str(caught.value)
+
+
+def test_network_error_drops_request_cause_and_redacts_secret() -> None:
+    def handler(request: httpx.Request) -> httpx.Response:
+        raise httpx.ConnectError(f"failed with key {SECRET}", request=request)
+
+    with pytest.raises(LLMUpstreamError) as caught:
+        make_llm(handler).complete("Hello")
+
+    assert SECRET not in str(caught.value)
+    assert "[REDACTED]" in str(caught.value)
+    assert caught.value.__cause__ is None
