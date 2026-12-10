@@ -1,0 +1,16 @@
+[
+  {
+    "essay_id": "EXAMPLE-DO-NOT-USE",
+    "prompt_text": "EXAMPLE ONLY (DO NOT USE FOR REAL EVALUATION): Some people think governments should invest more in public transport than in building new roads. Discuss both views and give your own opinion.",
+    "min_words": 250,
+    "essay": "FAKE EXAMPLE ESSAY — DO NOT USE. Public transport investment reduces urban traffic congestion and lowers emissions per passenger, while new road construction can improve regional freight access. In large cities, buses and rail carry far more commuters in limited street space than private cars. However, rural areas without rail connections still depend on safe roads for emergency vehicles and deliveries. Overall, prioritizing clean transit inside cities while maintaining essential rural highways balances both needs.",
+    "human_band": 6.5
+  },
+  {
+    "essay_id": "EXAMPLE-DO-NOT-USE",
+    "prompt_text": "EXAMPLE ONLY (DO NOT USE FOR REAL EVALUATION): Many university students now study mostly online. Do the advantages of this trend outweigh the disadvantages?",
+    "min_words": 250,
+    "essay": "FAKE EXAMPLE ESSAY — DO NOT USE. Online university courses give learners flexible schedules and reduce housing costs, which helps people who work part-time or live far from a campus. At the same time, studying remotely makes lab practice and informal peer discussion harder to organize. If institutions combine recorded lectures with scheduled in-person workshops, students keep the flexibility of online access without losing practical feedback.",
+    "human_band": 6.0
+  }
+]
