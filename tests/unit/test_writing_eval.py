@@ -197,3 +197,31 @@ def test_multi_stability_report_computes_overall_stdev() -> None:
     assert "| `e1` |" in md
     assert "| `e2` |" in md
     assert "| **Overall** | 2 | `fake-claude` | — | — | — | **0.50** |" in md
+
+
+def test_writing_audit_markdown_includes_items_band_groups_and_retries() -> None:
+    essays = [
+        _make_essay(essay_id="low_1", human_band=5.0),
+        _make_essay(essay_id="mid_1", human_band=6.5),
+        _make_essay(essay_id="high_1", human_band=7.5),
+    ]
+    # low_1 fails validation once before succeeding -> 1 retry.
+    llm = FakeRubricLLM(
+        "{not json",
+        _band_reply(6.0),
+        _band_reply(6.5),
+        _band_reply(6.5),
+    )
+
+    report = evaluate_writing(essays, llm, model_name="fake-claude")
+    audit = report.format_audit_markdown()
+
+    assert "Retries: 1 across 1/3 item(s)" in audit
+    assert "| Item | Human | Predicted | Error | Within ±0.5 | Criteria | Retries |" in audit
+    assert "| `low_1` | 5.0 | 6.0 | +1.0 | no |" in audit
+    assert "| `mid_1` | 6.5 | 6.5 | +0.0 | yes |" in audit
+    assert "| `high_1` | 7.5 | 6.5 | -1.0 | no |" in audit
+    assert "| Band group | Count | MAE | Mean signed error | Within ±0.5 |" in audit
+    assert "| Low (<= 5.5) | 1 | 1.00 | +1.00 | 0.0% (0/1) |" in audit
+    assert "| Mid (6.0-6.5) | 1 | 0.00 | +0.00 | 100.0% (1/1) |" in audit
+    assert "| High (>= 7.0) | 1 | 1.00 | -1.00 | 0.0% (0/1) |" in audit

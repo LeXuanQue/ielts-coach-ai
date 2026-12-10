@@ -57,6 +57,11 @@ def _build_parser() -> argparse.ArgumentParser:
         "--samples", type=int, default=1, help="LLM samples per essay (default: 1)."
     )
     parser.add_argument("--model", type=str, default=None, help="Override LLM_MODEL from settings.")
+    parser.add_argument(
+        "--details",
+        action="store_true",
+        help="Include per-essay, per-criterion, band-group bias, and retry audit tables.",
+    )
     return parser
 
 
@@ -79,7 +84,8 @@ def main(argv: Sequence[str] | None = None) -> int:
         print(f"error: {exc}")
         return 1
 
-    print(report.format_markdown())
+    output = report.format_audit_markdown() if args.details else report.format_markdown()
+    print(output)
     return 0
 
 
