@@ -26,6 +26,7 @@ data/raw/audio/*
 
 # Evaluation datasets supplied locally by the team (keep retrieval_queries.json tracked)
 data/eval/writing_essays.json
+data/eval/speaking_samples.json
 data/eval/audio/
 
 # Local tool state

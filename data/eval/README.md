@@ -44,13 +44,18 @@ data/eval/audio/
 
 Make sure `LLM_PROVIDER`, credentials (`ANTHROPIC_API_KEY` or `LLM_BASE_URL`/`LLM_API_KEY`), and `LLM_MODEL` are configured in `.env` before running the Writing commands, and that `faster-whisper` is installed before running `eval_asr`.
 
-- **Writing accuracy and signed bias:**
+- **Writing accuracy, signed bias, and per-item/band-group audit:**
   ```powershell
-  uv run python -m ielts_coach.scripts.eval_writing --essays data/eval/writing_essays.json
+  uv run python -m ielts_coach.scripts.eval_writing --essays data/eval/writing_essays.json --details
   ```
 - **Writing grader stability across essays (5 runs each by default):**
   ```powershell
   uv run python -m ielts_coach.scripts.eval_stability --essays data/eval/writing_essays.json --all
+  ```
+- **Speaking accuracy, audit tables, and stability (`data/eval/speaking_samples.json`, see `speaking_samples.example.json`):**
+  ```powershell
+  uv run python -m ielts_coach.scripts.eval_speaking --samples data/eval/speaking_samples.json --details
+  uv run python -m ielts_coach.scripts.eval_speaking --samples data/eval/speaking_samples.json --stability --all
   ```
 - **ASR word error rate (WER):**
   ```powershell

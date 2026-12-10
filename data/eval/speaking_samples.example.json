@@ -1,0 +1,18 @@
+[
+  {
+    "sample_id": "EXAMPLE-DO-NOT-USE",
+    "part": 1,
+    "prompt_text": "EXAMPLE ONLY (DO NOT USE FOR REAL EVALUATION): Do you prefer eating at home or in restaurants?",
+    "transcript": "Usually I prefer cooking at home during the week because it is much cheaper and I can choose fresh vegetables. However, on weekends I sometimes meet friends at a small noodle shop near my university.",
+    "duration_seconds": 18.0,
+    "human_band": 6.5
+  },
+  {
+    "sample_id": "EXAMPLE-DO-NOT-USE",
+    "part": 2,
+    "prompt_text": "EXAMPLE ONLY (DO NOT USE FOR REAL EVALUATION): Describe a book that you enjoyed reading recently.",
+    "transcript": "Last month I read a short novel about a coastal town. The story was easy to follow, though I forgot some character names halfway through. What I liked most was how the author described everyday life by the harbour.",
+    "duration_seconds": 25.0,
+    "human_band": 6.0
+  }
+]

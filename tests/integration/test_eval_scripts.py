@@ -9,7 +9,8 @@ from pydantic import SecretStr
 from ielts_coach.config import Settings
 from ielts_coach.generation.openai_compat import OpenAICompatibleLLM
 from ielts_coach.generation.rubric import AnthropicRubricLLM
-from ielts_coach.scripts import eval_asr, eval_stability, eval_writing
+from ielts_coach.scripts import eval_asr, eval_speaking, eval_stability, eval_writing
+from tests.fakes import SPOKEN, speaking_reply
 from tests.unit.test_asr_eval import ScriptedASR
 from tests.unit.test_writing_eval import _band_reply, _make_essay_dict
 from tests.unit.test_writing_grader import ESSAY
@@ -33,6 +34,7 @@ class QueuedLLM:
         (eval_asr, "<name>.txt"),
         (eval_asr, "plainly spoken"),
         (eval_writing, "human_band"),
+        (eval_speaking, "human_band"),
         (eval_stability, "--runs"),
     ],
 )
@@ -308,3 +310,74 @@ def test_build_llm_raises_provider_specific_message_when_unconfigured(
     )
     with pytest.raises(RuntimeError, match="ANTHROPIC_API_KEY"):
         eval_writing.build_llm()
+
+
+# --- --details audit & eval_speaking CLI -------------------------------------
+
+
+def test_eval_writing_cli_details_prints_audit_tables(
+    tmp_path: Path, monkeypatch: pytest.MonkeyPatch, capsys: pytest.CaptureFixture[str]
+) -> None:
+    essays_path = tmp_path / "essays.json"
+    essays_path.write_text(json.dumps([_make_essay_dict(essay_id="e1")]), encoding="utf-8")
+    llm = QueuedLLM(_band_reply(6.5))
+    monkeypatch.setattr(eval_writing, "build_llm", lambda model=None: (llm, "fake-claude"))
+
+    code = eval_writing.main(["--essays", str(essays_path), "--details"])
+
+    assert code == 0
+    out = capsys.readouterr().out
+    assert "| Essays | Model | MAE | Mean signed error | Within ±0.5 band |" in out
+    assert "| Item | Human | Predicted | Error | Within ±0.5 | Criteria | Retries |" in out
+    assert "| Band group | Count | MAE | Mean signed error | Within ±0.5 |" in out
+
+
+def test_eval_speaking_cli_accuracy_audit_and_stability(
+    tmp_path: Path, monkeypatch: pytest.MonkeyPatch, capsys: pytest.CaptureFixture[str]
+) -> None:
+    samples_path = tmp_path / "speaking.json"
+    samples_path.write_text(
+        json.dumps(
+            [
+                {
+                    "sample_id": "s1",
+                    "part": 1,
+                    "prompt_text": "Tell me about food.",
+                    "transcript": SPOKEN,
+                    "human_band": 6.0,
+                },
+                {
+                    "sample_id": "s2",
+                    "part": 2,
+                    "prompt_text": "Describe a city.",
+                    "transcript": SPOKEN,
+                    "human_band": 6.5,
+                },
+            ]
+        ),
+        encoding="utf-8",
+    )
+
+    llm_acc = QueuedLLM(speaking_reply(), speaking_reply())
+    monkeypatch.setattr(eval_speaking, "build_llm", lambda model=None: (llm_acc, "fake-claude"))
+
+    code_acc = eval_speaking.main(["--samples", str(samples_path), "--details"])
+    out_acc = capsys.readouterr().out
+    assert code_acc == 0
+    assert "| Samples | Model | MAE | Mean signed error | Within ±0.5 band |" in out_acc
+    assert "| `s1` |" in out_acc
+    assert "| `s2` |" in out_acc
+    assert "| Band group |" in out_acc
+
+    llm_stab = QueuedLLM(speaking_reply(), speaking_reply(), speaking_reply(), speaking_reply())
+    monkeypatch.setattr(eval_speaking, "build_llm", lambda model=None: (llm_stab, "fake-claude"))
+
+    code_stab = eval_speaking.main(
+        ["--samples", str(samples_path), "--stability", "--all", "--runs", "2"]
+    )
+    out_stab = capsys.readouterr().out
+    assert code_stab == 0
+    assert llm_stab.calls == 4
+    assert "| `s1` |" in out_stab
+    assert "| `s2` |" in out_stab
+    assert "| **Overall** |" in out_stab

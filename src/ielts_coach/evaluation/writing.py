@@ -18,6 +18,11 @@ from pathlib import Path
 
 from pydantic import BaseModel, ConfigDict, Field, ValidationError
 
+from ielts_coach.evaluation.audit import (
+    CountingLLM,
+    format_audit_markdown,
+    format_summary_markdown,
+)
 from ielts_coach.generation.rubric import RubricLLM
 from ielts_coach.schemas import Band, NonEmptyStr
 from ielts_coach.writing.grader import grade_essay
@@ -70,6 +75,12 @@ class WritingEvalOutcome:
     predicted_band: float
     abs_error: float
     signed_error: float
+    criteria_bands: tuple[tuple[str, float], ...] = ()
+    retries: int = 0
+
+    @property
+    def item_id(self) -> str:
+        return self.essay_id
 
 
 @dataclass(frozen=True)
@@ -106,23 +117,16 @@ class WritingEvalReport:
 
     def format_markdown(self) -> str:
         """Render a markdown table ready to paste into docs/REPORT.md §4.4."""
-        lines: list[str] = []
-        if not self.is_meaningful:
-            lines.append(
-                f"Warning: fewer than {MIN_MEANINGFUL_ESSAYS} essays ({self.n}); "
-                "this accuracy result is not meaningful and should not be reported as an accuracy."
-            )
-            lines.append("")
-        lines.extend(
-            [
-                "| Essays | Model | MAE | Mean signed error | Within ±0.5 band |",
-                "|---|---|---|---|---|",
-                f"| {self.n} | `{self.model_name}` | {self.mae:.2f} "
-                f"| {self.mean_signed_error:+.2f} "
-                f"| {self.within_half_share * 100:.1f}% ({self.within_half_count}/{self.n}) |",
-            ]
+        return format_summary_markdown(
+            count_label="Essays",
+            model_name=self.model_name,
+            outcomes=self.outcomes,
+            min_meaningful=MIN_MEANINGFUL_ESSAYS,
         )
-        return "\n".join(lines)
+
+    def format_audit_markdown(self) -> str:
+        """Render the summary plus per-essay, band-group, and retry audit tables."""
+        return format_audit_markdown(self.format_markdown(), self.outcomes, samples=self.samples)
 
 
 def evaluate_writing(
@@ -136,11 +140,18 @@ def evaluate_writing(
     if not essays:
         raise ValueError("evaluate_writing needs at least one essay")
 
+    sample_count = max(1, samples)
     outcomes: list[WritingEvalOutcome] = []
     for index, entry in enumerate(essays, start=1):
-        grade = grade_essay(entry.prompt_text, entry.min_words, entry.essay, llm, samples=samples)
+        counted = CountingLLM(llm)
+        grade = grade_essay(
+            entry.prompt_text, entry.min_words, entry.essay, counted, samples=sample_count
+        )
         label = entry.essay_id or f"essay_{index}"
         signed = grade.overall_band - entry.human_band
+        criteria_bands = tuple(
+            (name, feedback.band) for name, feedback in dict(grade.assessment.criteria).items()
+        )
         outcomes.append(
             WritingEvalOutcome(
                 essay_id=label,
@@ -148,9 +159,11 @@ def evaluate_writing(
                 predicted_band=grade.overall_band,
                 abs_error=abs(signed),
                 signed_error=signed,
+                criteria_bands=criteria_bands,
+                retries=max(0, counted.calls - sample_count),
             )
         )
-    return WritingEvalReport(model_name=model_name, samples=samples, outcomes=tuple(outcomes))
+    return WritingEvalReport(model_name=model_name, samples=sample_count, outcomes=tuple(outcomes))
 
 
 @dataclass(frozen=True)
