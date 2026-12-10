@@ -97,6 +97,19 @@ def test_no_authorization_header_when_key_is_none() -> None:
     assert "authorization" not in seen[0].headers
 
 
+@pytest.mark.parametrize("blank", ["", "   "])
+def test_no_authorization_header_when_key_is_blank(blank: str) -> None:
+    seen: list[httpx.Request] = []
+
+    def handler(request: httpx.Request) -> httpx.Response:
+        seen.append(request)
+        return reply("hi")
+
+    make_llm(handler, api_key=SecretStr(blank)).complete("Hello")
+
+    assert "authorization" not in seen[0].headers
+
+
 def test_trailing_slash_in_base_url_is_ignored() -> None:
     seen: list[httpx.Request] = []
 

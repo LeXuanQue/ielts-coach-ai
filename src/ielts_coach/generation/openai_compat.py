@@ -29,7 +29,8 @@ class OpenAICompatibleLLM:
         client: httpx.Client | None = None,
     ) -> None:
         self._url = f"{base_url.rstrip('/')}/chat/completions"
-        self._headers = {"Authorization": f"Bearer {api_key.get_secret_value()}"} if api_key else {}
+        token = api_key.get_secret_value().strip() if api_key else ""
+        self._headers = {"Authorization": f"Bearer {token}"} if token else {}
         self._model = model
         self._max_tokens = max_tokens
         self._client = client or httpx.Client(timeout=timeout)

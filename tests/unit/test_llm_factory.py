@@ -70,3 +70,11 @@ def test_anthropic_key_is_ignored_when_provider_is_openai() -> None:
 def test_not_configured_message_names_the_missing_setting() -> None:
     assert "ANTHROPIC_API_KEY" in not_configured_message(settings())
     assert "LLM_BASE_URL" in not_configured_message(settings(llm_provider="openai"))
+
+
+@pytest.mark.parametrize("blank", ["", "   "])
+def test_blank_anthropic_api_key_is_treated_as_unconfigured(blank: str) -> None:
+    configured = settings(anthropic_api_key=SecretStr(blank))
+
+    assert make_rubric_llm(configured) is None
+    assert make_question_llm(configured) is None
