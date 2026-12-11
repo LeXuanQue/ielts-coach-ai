@@ -103,6 +103,10 @@ flowchart LR
     R -.->|offline question generation| LLM
 ```
 
+![Architecture of IELTS Coach AI](img/architecture.png)
+
+Exported image (re-render with `npx @mermaid-js/mermaid-cli -i docs/img/diagram1.mmd`).
+
 ### 3.2 Principles
 
 1. Reading, Listening and Vocabulary have a ground truth: they are scored by rules, never by an LLM.
@@ -144,6 +148,10 @@ sequenceDiagram
     A->>A: validate, check quotes, compute overall band
     A-->>U: feedback labelled as an estimate
 ```
+
+![Writing and Speaking grading sequence](img/writing-speaking-sequence.png)
+
+Exported image (re-render with `npx @mermaid-js/mermaid-cli -i docs/img/diagram2.mmd`).
 
 - Writing: four criteria. Speaking: three; pronunciation is not scored.
 - Invalid JSON or a quote that is not in the learner text is retried once, then returns an error.

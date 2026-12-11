@@ -1,0 +1,24 @@
+flowchart LR
+    subgraph UI[Streamlit UI]
+        P[Reading, Vocab, Listening, Writing, Speaking, Progress pages]
+    end
+    subgraph API[FastAPI backend]
+        R[passages / questions / score / vocab / listening / learners]
+        W[writing / speaking]
+    end
+    subgraph RAG[RAG core]
+        CH[chunk_passage] --> EM[MiniLM embeddings] --> VS[(ChromaDB)]
+        RT[retrieve] --> VS
+    end
+    DB[(SQLite: attempts, submissions)]
+    LLM[[Anthropic API]]
+    ASR[faster-whisper]
+
+    P --> R
+    P --> W
+    R --> RT
+    R --> DB
+    W --> LLM
+    W --> ASR
+    W --> DB
+    R -.->|offline question generation| LLM
