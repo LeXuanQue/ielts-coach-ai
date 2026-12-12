@@ -16,59 +16,59 @@ Repository: https://github.com/LeXuanQue/ielts-coach-ai
 
 ### 1.1 Overview
 
-IELTS is taken by millions of candidates a year, and a band score decides admission, visas and jobs. The test has four skills: Reading, Listening, Writing and Speaking. IELTS Coach AI is a practice application that covers all four, adds a Vocabulary trainer, and tracks the learner's progress. It combines three AI techniques: semantic retrieval over a passage corpus, large-language-model (LLM) grading against the official public band descriptors, and automatic speech recognition (ASR).
+IELTS is an English exam used for university admission, visas and jobs. It tests four skills: Reading, Listening, Writing and Speaking. IELTS Coach AI is an application to practise all four, plus vocabulary, and to follow your progress. It uses three AI techniques: search by meaning, a large language model (LLM) that gives feedback, and speech recognition.
 
 ### 1.2 Problem statement
 
-A learner who practises alone gets feedback easily only where an answer key exists. Reading and Listening answers can be checked against a key, but Writing and Speaking are open-ended: there is no single correct essay, and spoken answers must first be turned into text before anything can be said about them. Human tutors close this gap but are expensive and not available at the moment of practice. General chatbots are available, but they give scores with no fixed rubric, can invent errors that are not in the learner's text, and present guesses as if they were official bands. The problem is therefore to give immediate, rubric-based and honest feedback on all four skills, while using AI only where a rule cannot do the job.
+Reading and Listening are easy to practise alone, because the answers can be checked against a key. Writing and Speaking are harder. There is no single correct answer, and speech must first be turned into text. A tutor can help, but tutors cost money and are not always available. A general chatbot can also help, but it has no fixed marking rules and may point out mistakes that the learner did not make.
 
 ### 1.3 Why it is needed
 
-Feedback is what turns practice into progress, yet the skills where learners most need it, Writing and Speaking, are those where self-study tools give the least. A system that scores keyed answers exactly and gives structured, quote-backed estimates for open answers lets a learner practise every day without booking a tutor, and see which skill to work on next.
+Learners improve when they get feedback. Writing and Speaking are the skills where feedback is hardest to get. Our system gives immediate feedback on both, and exact scores on the other skills, in one place.
 
 ### 1.4 Scope
 
-In scope: Reading and Listening with keyed questions, a Vocabulary quiz, Writing Task 2, Speaking Parts 1 and 2, and a progress view. Out of scope: Writing Task 1, Speaking Part 3, pronunciation scoring, and user accounts.
+The system covers Reading, Listening, Vocabulary, Writing Task 2 and Speaking Parts 1 and 2. It does not cover Writing Task 1, Speaking Part 3, pronunciation scoring or user accounts.
 
 ### 1.5 Objectives
 
-1. Provide five working functions (Reading, Listening, Writing, Speaking, Vocabulary) behind one interface.
-2. Score deterministically, by rule, wherever an answer key exists.
-3. Give rubric-based feedback for Writing and Speaking, always labelled as an estimate.
-4. Find passages by meaning, and measure retrieval quality with hit@3 and MRR.
+1. Offer five working functions in one application.
+2. Score answers with fixed rules whenever there is an answer key.
+3. Give feedback on Writing and Speaking using the IELTS criteria, always labelled as an estimate.
+4. Let learners find texts by meaning, and measure how well this works.
 
 ### 1.6 Solution
 
-A FastAPI backend serves a Streamlit interface. Passages are split into sentence-aligned chunks, embedded with MiniLM and stored in ChromaDB, so learners can search by topic in their own words. Keyed answers are scored by code. Essays and transcribed speech are sent to an LLM with a fixed rubric; the model returns criterion bands with quotations from the learner's text, which code validates before computing the overall band.
+The learner uses a web page connected to a server. The server searches the texts, scores the answers with rules, and asks an LLM for feedback on essays and spoken answers. Our code then checks the LLM's reply before showing it.
 
 ## 2. Related work
 
 ### 2.1 Existing applications
 
-| Application | Skills covered | How feedback is produced | Strength | Gap |
-|---|---|---|---|---|
-| Write & Improve (Cambridge) | Writing | automated essay scoring trained on learner essays; CEFR level and highlighted sentences | trained on real learner data, immediate | no IELTS band per criterion, no Reading, Listening or Speaking |
-| ELSA Speak | Speaking (pronunciation) | speech recognition and phoneme-level scoring | detailed pronunciation feedback | little on coherence, vocabulary or grammar of the answer; no Writing or Reading |
-| Official IELTS practice materials (British Council, IDP) | all four skills | answer keys; sample Writing and Speaking answers with examiner comments | authentic material, exact keys | no feedback on the learner's own essay or speech |
-| General chatbot used as a tutor (e.g. ChatGPT) | Writing, Speaking by text | free-form LLM response | flexible, explains well | no fixed rubric, scores vary between runs, can quote errors that are not in the text, no progress tracking |
+| Application | What it does | Strength | What is missing |
+|---|---|---|---|
+| Write & Improve (Cambridge) | Scores essays automatically | Immediate feedback | Only Writing |
+| ELSA Speak | Checks pronunciation | Detailed pronunciation feedback | Little feedback on the content of the answer |
+| Official IELTS practice materials | Practice tests with answer keys | Real exam format | No feedback on your own essay or speech |
+| General chatbot (e.g. ChatGPT) | Answers any question | Flexible, explains well | No fixed marking rules, no progress tracking |
 
-Table: Table 1. Existing applications compared
+Table: Table 1. Existing applications
 
-**Analysis.** The reviewed tools split into two groups. Keyed practice materials are exact but silent on open answers. AI tools give feedback on open answers but each covers one skill (Write & Improve, ELSA) or none in a controlled way (a chatbot). To our knowledge, none of them combines exact scoring for keyed skills with rubric-constrained, verifiable feedback for open skills in one place.
+Practice tests are exact, but they cannot comment on an essay. AI tools can comment, but they usually focus on one skill or have no fixed rules. To our knowledge, none of these tools combines exact scoring and controlled AI feedback for all four skills.
 
 ### 2.2 Techniques
 
-**Automated essay scoring.** Early systems such as PEG (Page, 1966) and e-rater (Attali and Burstein, 2006) predict a score from surface features and need large sets of human-scored essays per prompt. LLMs can grade from a rubric without training data; Mizumoto and Eguchi (2023) found GPT-based scores correlated with human ratings but not closely enough to replace them. We follow that finding: an LLM grades, but its band is labelled an estimate. *Alternative:* a trained regression model; rejected because we have no human-scored IELTS corpus.
+**Automatic essay scoring.** Older systems such as PEG (Page, 1966) and e-rater (Attali and Burstein, 2006) learn from many essays already scored by people. We do not have that data. An LLM can follow written marking criteria without training. Mizumoto and Eguchi (2023) found that this is useful to support human markers, but not to replace them. For this reason we call our scores estimates.
 
-**Sentence embeddings and semantic retrieval.** Sentence-BERT (Reimers and Gurevych, 2019) produces vectors whose cosine similarity reflects meaning; MiniLM (Wang et al., 2020) distils such a model to 22 M parameters, so it runs on a laptop CPU. *Alternative:* BM25 keyword ranking (Robertson and Zaragoza, 2009), which is cheaper but misses paraphrases. We implemented both and compared them (section 4.4).
+**Search by meaning.** Sentence-BERT (Reimers and Gurevych, 2019) turns sentences into numbers, called embeddings, so that similar meanings are close together. We use MiniLM (Wang et al., 2020), a small model that runs on a laptop. The alternative is BM25 (Robertson and Zaragoza, 2009), which compares words instead of meaning. It is simpler, but can fail when the learner uses different words. We tested both.
 
-**Retrieval-augmented generation.** Lewis et al. (2020) ground model output in retrieved text. In our system retrieval serves the learner directly, and question generation is grounded in the passage with a verbatim-evidence check; Writing and Speaking grading receive the learner text and the rubric, not retrieved passages.
+**Retrieval-augmented generation (RAG).** In RAG, a model uses retrieved texts to produce its answer (Lewis et al., 2020). We use the search part to find texts for the learner. The questions are also generated from a given text, not from the model's memory.
 
-**Speech recognition.** Whisper (Radford et al., 2022) is robust to accents and noise; faster-whisper re-implements it with CTranslate2 for CPU speed and returns word timestamps, which we use for fluency metrics. *Alternative:* a cloud ASR API; rejected to keep audio on the learner's machine.
+**Speech recognition.** Whisper (Radford et al., 2022) turns speech into text. We use faster-whisper, a faster version that runs on our own computer, so the audio is not sent to another company. The alternative is an online service.
 
-### 2.3 Gap and position
+### 2.3 Our contribution
 
-The gap is integration with honesty: one tool that scores keyed skills exactly, gives open skills rubric-bound feedback whose quotations are checked against the learner's text, and states that LLM bands are estimates. This project addresses that gap; it does not claim to grade more accurately than existing scorers.
+Our project puts the four skills in one application, uses AI only where rules are not enough, and is clear about which scores are estimates. We do not claim to score better than existing tools.
 
 ## 3. Methodology
 
@@ -76,109 +76,105 @@ The gap is integration with honesty: one tool that scores keyed skills exactly, 
 
 ![Figure 1. Architecture of IELTS Coach AI](img/architecture.png)
 
-The Streamlit UI calls a FastAPI backend. One group of routes serves passages, questions, scoring, vocabulary, listening and learner progress; it uses the RAG core and SQLite. The Writing and Speaking routes call the LLM and, for Speaking, faster-whisper. The LLM provider is configurable (`LLM_PROVIDER=anthropic` or any OpenAI-compatible API).
+The system has three main parts. The learner sees a web interface made with Streamlit. The interface talks to a FastAPI server, which contains the logic. The server uses ChromaDB to search texts, SQLite to save results, faster-whisper for speech and an LLM for feedback.
 
-### 3.2 Design principles
+### 3.2 Main idea
 
-1. Skills with ground truth (Reading, Listening, Vocabulary) are scored by rules, never by an LLM: rules are exact, free and repeatable.
-2. Skills without ground truth (Writing, Speaking) are graded by an LLM against a fixed rubric, and every arithmetic step is done in code.
-3. An LLM band is never presented as an official IELTS score.
+1. If there is an answer key, we use rules. They are exact and always give the same result.
+2. If there is no answer key, we use an LLM with fixed criteria, and our code checks the reply and calculates the score.
+3. An AI score is never shown as an official IELTS score.
 
 ### 3.3 Data
 
-All content is original text written for the project in 2026, stored as JSON and validated against a Pydantic schema before ingestion; passages, listening items and prompts carry `source` and `license` fields. Official IELTS material and NonCommercial sources were excluded (`docs/DATA_SOURCES.md`). The corpus holds 8 Reading passages, 3 Listening items with generated audio, 15 Writing Task 2 prompts, 30 Speaking prompts and 50 vocabulary entries.
+We use original content written for this project, not official IELTS material. There are 8 reading texts, 3 listening recordings with a computer voice, 15 writing prompts, 30 speaking prompts and 50 vocabulary words. A script checks that every item has the correct format.
 
-### 3.4 Retrieval
+### 3.4 Search
 
-| Step | Input | Process | Output |
-|---|---|---|---|
-| Chunk | passage | split into whole sentences; merge short paragraphs; split long ones with a sentence overlap (50–250 words, overlap up to 20) | chunks with passage id |
-| Embed | chunk text | `all-MiniLM-L6-v2`, 384 dimensions | vector |
-| Store | vectors, metadata | ChromaDB, cosine distance | collection |
-| Retrieve | learner query, optional topic and difficulty | embed the query with the same model, filter, rank; `score = 1 − distance` | top-k chunks |
+The search works in four steps:
 
-Table: Table 2. Retrieval pipeline
+1. Each text is divided into short parts, without cutting sentences.
+2. MiniLM turns each part into an embedding.
+3. The embeddings are saved in ChromaDB.
+4. The learner's search is also turned into an embedding, and the closest parts are returned.
 
-Sentence-aligned chunks keep each result readable, and the overlap keeps an idea that crosses a boundary findable.
+### 3.5 Questions and scoring
 
-### 3.5 Question generation and rule-based scoring
+The LLM can create questions from a text. Each question must include a sentence from the text that proves the answer, except when the answer is "Not Given". If the sentence is not in the text, the question is rejected.
 
-Questions are generated offline by the LLM from a passage. Each must quote one sentence of evidence (except NOT GIVEN answers, which have none), and a question whose evidence does not appear verbatim in the passage is rejected. This guards against answers the text does not support. Learner answers are compared with the stored key and its accepted variants after normalisation: lower case, collapsed whitespace and no trailing punctuation, so formatting never decides whether an answer is right. Fill-in-the-blank answers also respect the word limit in the question ("NO MORE THAN TWO WORDS"). Because IELTS penalises spelling, a single-word answer one edit away from the key (Levenshtein distance 1) is still marked wrong, but labelled as a spelling error rather than a wrong answer. The error type is shown with the result and stored in SQLite. The Progress page shows accuracy by module, skill and question type, and the trend of the Writing and Speaking estimates.
+Answers are compared with the key. Capital letters, extra spaces and final punctuation do not matter. Spelling mistakes are marked wrong, as in the real exam, but the learner is told that the problem was the spelling.
 
 ### 3.6 Writing and Speaking feedback
 
-![Figure 2. Writing and Speaking grading sequence](img/writing-speaking-sequence.png)
+![Figure 2. Writing and Speaking feedback process](img/writing-speaking-sequence.png)
 
-For Speaking, faster-whisper transcribes the recording with word timestamps, and code computes fluency metrics: duration, words per minute, number and length of pauses, filler words and type-token ratio. These measurements are passed to the LLM with the transcript, so fluency feedback rests on measured numbers rather than on the model's impression of a text. The learner text is placed in the prompt as delimited data, which lowers the risk that instructions inside it are followed. The LLM returns JSON with a band and supporting quotations for each criterion: four for Writing (Task Response, Coherence and Cohesion, Lexical Resource, Grammatical Range and Accuracy) and three for Speaking (Fluency and Coherence, Lexical Resource, Grammatical Range and Accuracy; pronunciation is not scored, because a transcript cannot show it). Code validates the JSON, checks that every quotation occurs in the learner text, retries once on failure, and computes the overall band as `floor(mean × 2 + 0.5) / 2`, the IELTS rounding rule. The model is never asked for the overall band, because LLMs are unreliable at arithmetic and the rule is fixed.
+For Speaking, the recording is first turned into text. The code also measures speed, pauses and filler words. Then, for both skills, the process is the same:
 
-Current Claude models do not accept a temperature setting, so grades can vary between runs. A fixed rubric and strict validation with one retry constrain the output. The Writing grader can also grade an essay several times and keep the median band of each criterion; the application currently uses a single sample to limit cost and waiting time. Every result is labelled as an AI estimate, not an official IELTS score.
+1. The text and the IELTS criteria are sent to the LLM.
+2. The LLM returns a score and comments for each criterion, with quotes from the learner's text.
+3. The code checks that the quotes are real. If something is wrong, it asks the LLM once more.
+4. The code calculates the overall score, rounded to the nearest half band.
+
+Writing uses the four IELTS criteria. Speaking uses three, because pronunciation cannot be judged from text.
 
 ## 4. Implementation and results
 
-### 4.1 Stack
+### 4.1 Tools
 
-Python 3.11, FastAPI, Pydantic v2, SQLite, ChromaDB, sentence-transformers (`all-MiniLM-L6-v2`), Anthropic SDK and an OpenAI-compatible client, faster-whisper (`base.en`), Streamlit. Quality is enforced in GitHub Actions with pytest, ruff and mypy; the LLM and ASR are replaced by test doubles, so CI needs no key.
+The project is written in Python. We used FastAPI for the server, Streamlit for the interface, ChromaDB and SQLite for storage, and MiniLM, faster-whisper and an LLM for the AI parts. The LLM can be Claude or another compatible model. Automatic tests run on GitHub when the code changes.
 
 ### 4.2 The five functions
 
-| Function | What the learner does | Scoring |
+| Function | What the learner does | How it is scored |
 |---|---|---|
-| Reading | searches by meaning or topic, reads, answers questions | rules |
-| Vocabulary | takes a quiz | rules |
-| Listening | plays audio, answers, sees the transcript after submitting | rules |
-| Writing | picks a Task 2 prompt, writes, receives criterion feedback | LLM + code |
-| Speaking | records an answer, receives transcript, fluency metrics and feedback | ASR + LLM + code |
+| Reading | Finds a text, reads it and answers questions | Rules |
+| Listening | Plays a recording and answers questions | Rules |
+| Vocabulary | Takes a short quiz | Rules |
+| Writing | Writes an essay and gets feedback | LLM and code |
+| Speaking | Records an answer and gets feedback | Speech recognition, LLM and code |
 
-Table: Table 3. The five functions
+Table: Table 2. The five functions
 
-All five are implemented on `main`. The backend exposes one route group per function plus learner profiles and progress; the interface has one Streamlit page per function. Writing and Speaking requests that fail after the retry return HTTP 502 or 503 with a clear message instead of a made-up result. The LLM backend is switched with environment variables only, so the same code runs with Anthropic or any OpenAI-compatible service (Gemini, Groq, a local Ollama). An end-to-end test (`tests/integration/test_demo_flow.py`) runs the demo flow through the interface and the API with stand-in AI components, and a `preflight` script checks data, collections, audio, model settings and cached models before a demo.
+All five functions are implemented. There is also a progress page, which shows the results by skill and how the Writing and Speaking estimates change over time. If the AI service fails, the learner sees an error message, not an invented score.
 
-### 4.3 Test results
+### 4.3 Software tests
 
-Run on 11 Dec 2026 with `python -m pytest`: **555 tests passed, 1 skipped** (a slow embedding test). Data validation (`python -m ielts_coach.scripts.validate_data`): all 107 items valid, 0 errors.
+On 11 December 2026 we ran all the automatic tests: 555 passed and 1 was skipped. One of them follows the complete demo, from Reading to Speaking. We also checked the format of all the content and found no errors.
 
-### 4.4 Experimental results: retrieval
+In these tests, the LLM and the speech recognition are replaced by simple stand-ins. This shows that the software works, but not that the AI feedback is good. We have not yet tested Writing and Speaking with real models.
 
-hit@3 is the share of queries whose correct passage appears in the first three chunks; MRR is the mean of 1/rank of the first correct chunk within the top ten. Command: `python -m ielts_coach.scripts.eval_retrieval --compare`, 11 Dec 2026, 32 queries over 8 passages.
+### 4.4 Search results
 
-| Method | hit@3 | MRR |
+We tested the search with 32 queries on the 8 reading texts. We used two measures. Hit@3 is how often the correct text is in the first three results. MRR shows how close to first place the correct text is; 1.00 is perfect.
+
+| Method | Hit@3 | MRR |
 |---|---|---|
-| Embeddings (MiniLM) | 1.00 | 0.98 |
-| BM25 | 1.00 | 0.98 |
+| Search by meaning (MiniLM) | 1.00 | 0.98 |
+| Search by words (BM25) | 1.00 | 0.98 |
 
-Table: Table 4. Retrieval results overall
+Table: Table 3. Search results, 11 December 2026
 
-| Query kind | n | Embeddings hit@3 / MRR | BM25 hit@3 / MRR |
-|---|---|---|---|
-| direct | 8 | 1.00 / 1.00 | 1.00 / 1.00 |
-| detail | 4 | 1.00 / 1.00 | 1.00 / 1.00 |
-| paraphrase | 8 | 1.00 / 1.00 | 1.00 / 0.94 |
-| confusable | 12 | 1.00 / 0.96 | 1.00 / 1.00 |
-
-Table: Table 5. Retrieval results by query kind
-
-Both methods tie overall. Embeddings rank every paraphrase query first, where BM25 misranks one (q10); BM25 does better on confusable queries, where embeddings place one (q27) second behind a passage on a similar topic. With eight passages on distinct topics hit@3 saturates, so MRR and the per-kind split are the informative figures. The query set was drafted with an AI assistant, not by someone unfamiliar with the passages, so the results may be optimistic.
-
-### 4.5 Writing and Speaking
-
-The grading pipeline, validation, quote check, retry and band arithmetic are covered by unit and integration tests with a stand-in model. They have not yet been run with a real LLM or Whisper, so these tests show that the software works, not that the feedback is good. Evaluation scripts are implemented for accuracy against human bands (`eval_writing`, `eval_speaking`), stability over repeated grading (`eval_stability`) and ASR word error rate (`eval_asr`). Running them needs human-banded essays and transcribed recordings, which we did not collect; they are listed as future work, and no accuracy figure is claimed.
+Both methods gave the same result. Search by meaning was better when the query used different words from the text. BM25 was better when two texts had similar topics. The test was easy, because there are only 8 texts. The queries were also written with an AI assistant, so the results may be too optimistic.
 
 ## 5. Evaluation and conclusion
 
-| Objective | Evidence | Met? |
-|---|---|---|
-| 1. Five working functions | 4.2, end-to-end test, 555 passing tests | Met in software tests; Writing and Speaking not yet run with real models |
-| 2. Rule-based scoring where a key exists | 3.5, 4.3 | Met |
-| 3. Rubric feedback labelled an estimate | 3.6, 4.5 | Partly: implemented and tested with a stand-in model; feedback quality not measured |
-| 4. Retrieval by meaning, measured | 4.4 | Met: hit@3 1.00, MRR 0.98; no advantage over BM25 on this corpus |
+### 5.1 Evaluation
 
-Table: Table 6. Objectives and evidence
+| Objective | Result |
+|---|---|
+| 1. Five working functions | Implemented and passing the tests; Writing and Speaking not yet run with real models |
+| 2. Scoring with rules | Met |
+| 3. Writing and Speaking feedback | Partly met: it is implemented, but we did not measure its quality |
+| 4. Search by meaning | Met: Hit@3 of 1.00, but no better than BM25 |
 
-**Analysis.** The system meets objectives 2 and 4 in full and objectives 1 and 3 at the level of software tests. Its central design choice, rules where a key exists and checked LLM output where it does not, is visible in every flow. The retrieval experiment does not support the claim that embeddings beat keyword search here: on a small corpus with distinct topics, both are near ceiling, and each wins on a different kind of query. A larger corpus with overlapping topics is needed to separate them.
+Table: Table 4. Objectives and results
 
-**Limits.** Writing and Speaking were tested with stand-in models only. Their bands are estimates not validated against examiners; pronunciation is not scored; ASR errors pass into the feedback; the corpus is small; there are no accounts or rate limits; the licence of the synthetic Listening voice is not yet verified.
+The rules work well for the skills with an answer key. Search by meaning works, but with so few texts it has no clear advantage over a simple word search.
 
-**Conclusion.** IELTS Coach AI combines exact scoring for keyed IELTS skills with a structured, quote-checked grading pipeline for open ones, and tells the learner which is which. Future work: run Writing and Speaking with real models, measure grader accuracy and stability against human-banded essays, measure ASR word error rate, grow the corpus and query set, and add Writing Task 1 and Speaking Part 3.
+The main limits are that the AI scores have not been compared with real examiners, pronunciation is not scored, and there is little content. Speech recognition mistakes can also affect the feedback.
+
+### 5.2 Conclusion
+
+IELTS Coach AI brings the four IELTS skills and vocabulary together in one application. It uses rules when the answer is known and AI when it is not, and it tells the learner which scores are estimates. The next steps are to test Writing and Speaking with real models, compare the scores with human examiners, and add more content.
 
 ## References
 
@@ -190,6 +186,4 @@ Table: Table 6. Objectives and evidence
 - Reimers, N. and Gurevych, I. (2019). Sentence-BERT: sentence embeddings using Siamese BERT-networks. *EMNLP*. arXiv:1908.10084.
 - Robertson, S. and Zaragoza, H. (2009). The probabilistic relevance framework: BM25 and beyond. *Foundations and Trends in Information Retrieval*, 3(4), 333–389.
 - Wang, W. et al. (2020). MiniLM: deep self-attention distillation for task-agnostic compression of pre-trained transformers. *NeurIPS*. arXiv:2002.10957.
-- Cambridge English. Write & Improve. https://writeandimprove.com
-- ELSA Corp. ELSA Speak. https://elsaspeak.com
-- IELTS (British Council, IDP, Cambridge). Official practice materials. https://ielts.org
+- Application websites: Write & Improve, https://writeandimprove.com; ELSA Speak, https://elsaspeak.com; IELTS, https://ielts.org
