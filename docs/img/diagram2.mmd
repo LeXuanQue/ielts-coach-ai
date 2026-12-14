@@ -1,0 +1,15 @@
+sequenceDiagram
+    participant U as Learner
+    participant A as API
+    participant S as faster-whisper
+    participant L as LLM
+    U->>A: essay, or audio recording
+    opt Speaking
+        A->>S: transcribe with word timestamps
+        S-->>A: transcript
+        A->>A: compute fluency metrics
+    end
+    A->>L: rubric prompt, learner text as delimited data
+    L-->>A: JSON with criterion bands and quotes
+    A->>A: validate, check quotes, compute overall band
+    A-->>U: feedback labelled as an estimate
