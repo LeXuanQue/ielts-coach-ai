@@ -16,6 +16,7 @@ def _clean_env(monkeypatch: pytest.MonkeyPatch) -> None:
         "LLM_PROVIDER",
         "LLM_BASE_URL",
         "LLM_API_KEY",
+        "LLM_TIMEOUT_SECONDS",
         "CHROMA_DIR",
         "SQLITE_URL",
         "EMBEDDING_MODEL",
@@ -92,3 +93,20 @@ def test_api_key_is_not_leaked_in_repr(monkeypatch: pytest.MonkeyPatch) -> None:
 
     assert "sk-test-secret" not in repr(settings)
     assert "sk-test-secret" not in str(settings.model_dump())
+
+
+def test_llm_timeout_defaults_to_three_minutes() -> None:
+    assert Settings(_env_file=None).llm_timeout_seconds == 180.0
+
+
+def test_reads_llm_timeout_from_env(monkeypatch: pytest.MonkeyPatch) -> None:
+    monkeypatch.setenv("LLM_TIMEOUT_SECONDS", "300")
+
+    assert Settings(_env_file=None).llm_timeout_seconds == 300.0
+
+
+def test_non_positive_llm_timeout_is_rejected(monkeypatch: pytest.MonkeyPatch) -> None:
+    monkeypatch.setenv("LLM_TIMEOUT_SECONDS", "0")
+
+    with pytest.raises(ValueError, match="llm_timeout_seconds"):
+        Settings(_env_file=None)

@@ -42,6 +42,7 @@ class AnthropicLLM:
     ) -> None:
         import anthropic  # imported here so tests and non-LLM routes need no SDK
 
+        self.timeout_seconds = timeout
         self._client = anthropic.Anthropic(api_key=api_key.get_secret_value(), timeout=timeout)
         self._api_error: type[Exception] = anthropic.AnthropicError
         self._model = model

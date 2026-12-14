@@ -32,6 +32,7 @@ class OpenAICompatibleLLM:
         self._headers = {"Authorization": f"Bearer {api_key.get_secret_value()}"} if api_key else {}
         self._model = model
         self._max_tokens = max_tokens
+        self.timeout_seconds = timeout
         self._client = client or httpx.Client(timeout=timeout)
 
     def complete(self, prompt: str, *, system: str | None = None) -> str:

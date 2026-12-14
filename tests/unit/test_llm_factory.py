@@ -16,7 +16,14 @@ from ielts_coach.generation.rubric import AnthropicRubricLLM
 
 @pytest.fixture(autouse=True)
 def _clean_env(monkeypatch: pytest.MonkeyPatch) -> None:
-    for name in ("ANTHROPIC_API_KEY", "LLM_PROVIDER", "LLM_BASE_URL", "LLM_API_KEY", "LLM_MODEL"):
+    for name in (
+        "ANTHROPIC_API_KEY",
+        "LLM_PROVIDER",
+        "LLM_BASE_URL",
+        "LLM_API_KEY",
+        "LLM_MODEL",
+        "LLM_TIMEOUT_SECONDS",
+    ):
         monkeypatch.delenv(name, raising=False)
 
 
@@ -70,3 +77,27 @@ def test_anthropic_key_is_ignored_when_provider_is_openai() -> None:
 def test_not_configured_message_names_the_missing_setting() -> None:
     assert "ANTHROPIC_API_KEY" in not_configured_message(settings())
     assert "LLM_BASE_URL" in not_configured_message(settings(llm_provider="openai"))
+
+
+def test_openai_client_uses_the_configured_timeout() -> None:
+    configured = settings(
+        llm_provider="openai", llm_base_url="http://localhost:11434/v1", llm_timeout_seconds=300
+    )
+
+    rubric = make_rubric_llm(configured)
+    question = make_question_llm(configured)
+
+    assert isinstance(rubric, OpenAICompatibleLLM) and isinstance(question, OpenAICompatibleLLM)
+    assert rubric.timeout_seconds == 300.0
+    assert question.timeout_seconds == 300.0
+
+
+def test_anthropic_clients_use_the_configured_timeout() -> None:
+    configured = settings(anthropic_api_key=SecretStr("sk-ant-test"), llm_timeout_seconds=240)
+
+    rubric = make_rubric_llm(configured)
+    question = make_question_llm(configured)
+
+    assert isinstance(rubric, AnthropicRubricLLM) and isinstance(question, AnthropicLLM)
+    assert rubric.timeout_seconds == 240.0
+    assert question.timeout_seconds == 240.0
