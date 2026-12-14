@@ -5,6 +5,8 @@ from typing import Any
 import api
 import streamlit as st
 
+from views.ui import score_summary
+
 
 def answer_input(question: dict[str, Any], key: str) -> str:
     """The right widget for the question type; returns the answer to send to /score."""
@@ -44,16 +46,18 @@ def score_all(
 
 def show_results(questions: list[dict[str, Any]], results: dict[str, dict[str, Any]]) -> None:
     correct = sum(1 for r in results.values() if r["is_correct"])
-    st.subheader(f"Score: {correct} / {len(questions)}")
+    score_summary(correct, len(questions))
     for n, question in enumerate(questions, 1):
         result = results.get(question["question_id"])
         if result is None:
             continue
-        icon = "✅" if result["is_correct"] else "❌"
+        ok = result["is_correct"]
         with st.expander(
-            f"{icon} Q{n}. {question['question_text']}", expanded=not result["is_correct"]
+            f"Q{n}. {question['question_text']}",
+            expanded=not ok,
+            icon=":material/check_circle:" if ok else ":material/cancel:",
         ):
-            st.markdown(f"**Correct answer:** {result['correct_answer']}")
+            st.markdown(f"**Correct answer:** :green[{result['correct_answer']}]")
             st.markdown(result["explanation"])
             if result.get("error_type") and result["error_type"] != "wrong_answer":
                 st.caption(f"Error type: {result['error_type'].replace('_', ' ')}")
