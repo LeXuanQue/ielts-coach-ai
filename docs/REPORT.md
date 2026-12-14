@@ -6,9 +6,8 @@ Repository: <https://github.com/LeXuanQue/ielts-coach-ai> *(private repository; 
 
 <!-- Pre-submission team checklist (excluded from word count; delete before submission):
 1. Record the actual date each team member tested the 4 applications in Section 2.1.
-2. Add one screenshot per function in Section 4.2 (Reading, Vocabulary, Listening, Writing, Speaking).
-3. Add a brief team contribution split in Section 5.2 if required by the lecturer.
-4. Check docs/REPORT.md note on AI-tool declaration for IT159 coursework.
+2. Add a brief team contribution split in Section 5.2 if required by the lecturer.
+3. Check docs/REPORT.md note on AI-tool declaration for IT159 coursework.
 -->
 
 ## 1. Introduction
@@ -103,18 +102,30 @@ Continuous integration enforces `ruff check`, `ruff format --check`, `mypy src`,
 
 ### 4.2 Implemented functions and live verification
 
-All five practice modules plus the Progress dashboard are implemented end to end in `ui/views/` (Table 2). In `tests/integration/test_demo_flow.py`, Streamlit `AppTest` drives the complete user journey—creating a learner profile, searching and answering Reading questions, completing a Vocabulary quiz, submitting Listening before revealing its transcript, grading Writing and Speaking with explicit estimate labels, viewing Progress aggregates, and verifying that HTTP 502/503 API failures render clean user messages without tracebacks.
+All five modules plus Progress are implemented end to end in `ui/views/` (Table 2). In `tests/integration/test_demo_flow.py`, Streamlit `AppTest` verifies the complete learner path—profile creation, RAG search, deterministic scoring, post-submit Listening transcripts, Writing/Speaking estimate labels, Progress tracking, and clean UI error alerts on HTTP 502/503—against test doubles (`FakeRubricLLM`, `FakeASR`).
 
-While CI relies on test doubles (`FakeRubricLLM`, `FakeASR`), on 10 December 2026 we verified the full non-mocked pipeline on `main` (`9d25140`) using `LLM_PROVIDER=openai`, local Ollama (`qwen2.5:1.5b`), and `faster-whisper base.en` (`int8` CPU). `preflight` passed 8/8 checks, `/writing/submit` completed in `79.6 s` (HTTP 200, band `7.0`, `is_estimate: True`), and `/speaking/submit` on a 10 s WAV recording completed in `40.1 s` (HTTP 200, `24` words, `144.0` WPM, band `4.5`, `is_estimate: True`). This confirmed that schema validation, quote checks, fluency calculations, and SQLite persistence operate end to end against real local weights without paid cloud keys.
+We also verified the live non-mocked pipeline on `main` (`9d25140`) with `LLM_PROVIDER=openai`, local Ollama (`qwen2.5:1.5b`), and `faster-whisper base.en` (`int8` CPU): `preflight` passed 8/8 checks (10–13 Dec), and a live browser walkthrough (14 Dec 2026, Learner #8; Figures 4–9) recorded Reading `7/7`, Vocabulary `5/5`, Listening `5/5` with revealed transcript, Writing `7.0` (`257` words), Speaking `5.0` (`155.0` WPM on a 12 s WAV), and Progress (`17` answers, `100%` rule accuracy). Initial cold-load submissions triggered `502` timeouts at 60 s (`openai_compat.py`) before succeeding on warm retry.
 
-| Module | Learner Workflow | Scoring Method | Real-Model Status | Figure |
+| Module | Learner Workflow | Scoring Method | Verified (14 Dec 2026) | Figure |
 |---|---|---|---|---|
-| Reading | Semantic/filtered search, read passage, submit answers | Deterministic rules | Verified offline (10 Dec) | *(screenshot pending)* |
-| Vocabulary | Select topic/band quiz, submit MCQs | Deterministic rules | Verified offline (10 Dec) | *(screenshot pending)* |
-| Listening | Play audio, answer questions, view post-submit transcript | Deterministic rules | Verified offline (10 Dec) | *(screenshot pending)* |
-| Writing Task 2 | Draft timed essay, view word count, submit for rubric review | LLM rubric (4 criteria) + code | Verified with `qwen2.5:1.5b` (10 Dec) | *(screenshot pending)* |
-| Speaking Part 1/2 | Upload/record WAV (`<= 60 s`), view transcript, metrics & band | `faster-whisper` + code metrics + LLM (3 criteria) | Verified with `base.en` + `qwen2.5:1.5b` (10 Dec) | *(screenshot pending)* |
-| Progress | Review attempts, rule accuracy, and estimated band history | SQLite aggregation | Verified E2E | *(screenshot pending)* |
+| Reading | Semantic search, passage, submit answers | Deterministic rules | Score `7/7` (`p_001`) | Figure 4 |
+| Vocabulary | Topic/band quiz, submit MCQs | Deterministic rules | Score `5/5` | Figure 5 |
+| Listening | Play audio, submit, view transcript | Deterministic rules | Score `5/5` + transcript | Figure 6 |
+| Writing Task 2 | Timed essay, submit for rubric review | LLM rubric (4 criteria) + code | Est. band `7.0` (`qwen2.5:1.5b`) | Figure 7 |
+| Speaking Part 1/2 | Upload WAV (`<= 60 s`), metrics & band | `faster-whisper` + metrics + LLM (3) | Est. band `5.0` (`base.en`) | Figure 8 |
+| Progress | Skill accuracy and estimated band trend | SQLite aggregation | `17` scored, `7.0` / `5.0` | Figure 9 |
+
+![Figure 4. Reading page.](img/ui_reading.png)
+
+![Figure 5. Vocabulary page.](img/ui_vocabulary.png)
+
+![Figure 6. Listening page.](img/ui_listening.png)
+
+![Figure 7. Writing page.](img/ui_writing.png)
+
+![Figure 8. Speaking page.](img/ui_speaking.png)
+
+![Figure 9. Progress page.](img/ui_progress.png)
 
 ### 4.3 Corpus and software test suite
 
@@ -153,7 +164,7 @@ Table 5 maps each objective from Section 1 honestly against implemented features
 
 | Objective (Section 1) | Evidence (Section 4) | Status |
 |---|---|---|
-| 1. Five working functions + Progress in one UI | `test_demo_flow.py` + 10 Dec local Ollama run (4.2) | **Met** (screenshots to be attached) |
+| 1. Five working functions + Progress in one UI | `test_demo_flow.py` + 14 Dec live walkthrough (4.2, Figures 4–9) | **Met** |
 | 2. Deterministic rule-based scoring on keyed skills | Reading, Listening, Vocabulary handlers & unit tests (4.2, 4.3) | **Met** |
 | 3. Rubric-aligned Writing/Speaking estimates with quote checks | Live run (10 Dec), `554` passing tests; no human-banded benchmark yet (4.2, 4.4) | **Partially met** (implemented, accuracy unmeasured) |
 | 4. Semantic passage search measured via `hit@3` and MRR | `eval_retrieval --compare`: `hit@3 = 1.00`, `MRR = 0.98` over 32 queries (4.4) | **Partially met** (ties BM25 on AI-drafted queries) |
