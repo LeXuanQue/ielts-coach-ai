@@ -6,9 +6,12 @@ import api
 import streamlit as st
 
 from views.common import answer_input, score_all, show_results
+from views.ui import empty_state, page_header
 
 SEARCH_CHUNKS = 20  # the API maximum: enough chunks to reach several different passages
 SEARCH_RESULTS = 5
+PANE_HEIGHT = 620  # passage and questions scroll side by side, as in the computer-based test
+SNIPPET_CHARS = 220
 
 
 def _best_per_passage(hits: list[dict[str, Any]]) -> list[dict[str, Any]]:
@@ -27,10 +30,33 @@ def _open_passage(passage_id: str) -> None:
     st.session_state.pop("r_hits", None)
 
 
+def _show_hit(hit: dict[str, Any]) -> None:
+    with st.container(border=True):
+        text_col, button_col = st.columns([5, 1], vertical_alignment="center")
+        with text_col:
+            st.markdown(f"**{hit['title']}**")
+            st.markdown(
+                f":blue-badge[{hit['topic']}] :gray-badge[{hit['difficulty']}] "
+                f":gray-badge[`{hit['passage_id']}`] :green-badge[match {hit['score']:.2f}]"
+            )
+            st.caption(hit["text"][:SNIPPET_CHARS] + "…")
+        button_col.button(
+            f"Open {hit['passage_id']}",
+            key=f"open_{hit['passage_id']}",
+            on_click=_open_passage,
+            args=(hit["passage_id"],),
+            width="stretch",
+        )
+
+
 def _search() -> None:
-    with st.expander("🔎 Find passages by meaning (RAG search)"):
-        query = st.text_input("What do you want to read about?", key="r_query")
-        if st.button("Search") and query.strip():
+    with st.expander("Find passages by meaning (RAG search)", icon=":material/search:"):
+        query = st.text_input(
+            "What do you want to read about?",
+            key="r_query",
+            placeholder="e.g. how sleep helps memory",
+        )
+        if st.button("Search", type="primary") and query.strip():
             try:
                 found = api.post("/passages/search", {"query": query, "k": SEARCH_CHUNKS})
             except api.ApiError as exc:
@@ -45,19 +71,9 @@ def _search() -> None:
         if hits is None:
             return
         if not hits:
-            st.info("No matches.")
+            empty_state("No matches.")
         for hit in hits:
-            st.markdown(
-                f"**{hit['title']}** · `{hit['passage_id']}` · {hit['topic']} · "
-                f"{hit['difficulty']} · score {hit['score']:.2f}"
-            )
-            st.caption(hit["text"][:300] + "…")
-            st.button(
-                f"Open {hit['passage_id']}",
-                key=f"open_{hit['passage_id']}",
-                on_click=_open_passage,
-                args=(hit["passage_id"],),
-            )
+            _show_hit(hit)
 
 
 def _show_text(text: str) -> None:
@@ -67,21 +83,18 @@ def _show_text(text: str) -> None:
         st.markdown(f"**{chr(ord('A') + position)}**  {paragraph}")
 
 
-def render() -> None:
-    st.title("📖 Reading")
-    _search()
-
-    c1, c2 = st.columns(2)
+def _pick_passage() -> str | None:
+    c1, c2, c3 = st.columns([1, 1, 2])
     topic = c1.selectbox("Topic", api.TOPICS, key="r_topic")
     difficulty = c2.selectbox("Difficulty", api.DIFFICULTIES, key="r_difficulty")
     try:
         passages = api.get("/passages", topic=topic, difficulty=difficulty)
     except api.ApiError as exc:
         api.show_error(exc)
-        return
+        return None
     if not passages:
-        st.info("No passages match these filters.")
-        return
+        empty_state("No passages match these filters.")
+        return None
 
     ids = [p["passage_id"] for p in passages]
     labels = {
@@ -90,44 +103,71 @@ def render() -> None:
     }
     current = st.session_state.get("r_passage")
     index = ids.index(current) if current in ids else 0
-    passage_id = st.selectbox("Passage", ids, index=index, format_func=labels.get)
+    passage_id = c3.selectbox("Passage", ids, index=index, format_func=labels.get)
     st.session_state.r_passage = passage_id
+    return passage_id
 
-    passage = api.get(f"/passages/{passage_id}")
-    left, right = st.columns([3, 2], gap="large")
-    with left:
+
+def _show_passage(passage: dict[str, Any]) -> None:
+    with st.container(border=True, height=PANE_HEIGHT):
         st.header(passage["title"])
+        st.markdown(
+            f":blue-badge[{passage.get('topic', '')}] :gray-badge[{passage.get('difficulty', '')}]"
+        )
         _show_text(passage["text"])
         st.caption(f"Source: {passage['source']} · Licence: {passage['license']}")
         if passage.get("attribution"):
             st.caption(passage["attribution"])
 
-    with right:
-        questions = passage["questions"]
-        if st.button("✨ Generate 3 new questions with AI"):
-            with st.spinner("Generating and checking questions…"):
-                try:
-                    generated = api.post("/questions/generate", {"passage_id": passage_id, "n": 3})
-                    st.session_state[f"gen_{passage_id}"] = generated["questions"]
-                except api.ApiError as exc:
-                    api.show_error(exc)
-        generated = st.session_state.get(f"gen_{passage_id}", [])
-        public = [
-            {k: q[k] for k in ("question_id", "type", "question_text", "options")}
-            for q in generated
-        ]
-        all_questions = questions + public
-        if not all_questions:
-            st.info("This passage has no questions yet.")
-            return
 
-        with st.form(f"answers_{passage_id}"):
+def _generate_questions(passage_id: str) -> None:
+    if st.button("Generate 3 new questions with AI", icon=":material/auto_awesome:"):
+        with st.spinner("Generating and checking questions…"):
+            try:
+                generated = api.post("/questions/generate", {"passage_id": passage_id, "n": 3})
+                st.session_state[f"gen_{passage_id}"] = generated["questions"]
+            except api.ApiError as exc:
+                api.show_error(exc)
+
+
+def _show_questions(passage_id: str, questions: list[dict[str, Any]]) -> None:
+    _generate_questions(passage_id)
+    generated = st.session_state.get(f"gen_{passage_id}", [])
+    public = [
+        {k: q[k] for k in ("question_id", "type", "question_text", "options")} for q in generated
+    ]
+    all_questions = questions + public
+    if not all_questions:
+        empty_state("This passage has no questions yet.")
+        return
+
+    with st.container(border=True, height=PANE_HEIGHT):
+        st.markdown(f"**Questions 1–{len(all_questions)}**")
+        with st.form(f"answers_{passage_id}", border=False):
             answers = {
                 q["question_id"]: answer_input(q, f"a_{q['question_id']}") for q in all_questions
             }
-            submitted = st.form_submit_button("Check answers", type="primary")
-        if submitted:
-            st.session_state[f"res_{passage_id}"] = score_all(all_questions, answers, "reading")
-        results = st.session_state.get(f"res_{passage_id}")
-        if results:
-            show_results(all_questions, results)
+            submitted = st.form_submit_button("Check answers", type="primary", width="stretch")
+    if submitted:
+        st.session_state[f"res_{passage_id}"] = score_all(all_questions, answers, "reading")
+    results = st.session_state.get(f"res_{passage_id}")
+    if results:
+        show_results(all_questions, results)
+
+
+def render() -> None:
+    page_header(
+        "Reading",
+        "Pick a passage or search by meaning, answer the questions, then check your score.",
+        icon="menu_book",
+    )
+    _search()
+    passage_id = _pick_passage()
+    if passage_id is None:
+        return
+    passage = api.get(f"/passages/{passage_id}")
+    left, right = st.columns([3, 2], gap="large")
+    with left:
+        _show_passage(passage)
+    with right:
+        _show_questions(passage_id, passage["questions"])

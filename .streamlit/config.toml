@@ -2,3 +2,38 @@
 # To share it on a trusted network: uv run streamlit run ui/app.py --server.address=0.0.0.0
 [server]
 address = "127.0.0.1"
+
+[client]
+toolbarMode = "minimal"
+
+# "Exam paper" look: light paper background, cool-grey inputs, ink-blue accent, serif headings.
+# Every text colour below has WCAG AA contrast (>= 4.5:1) on its background, including
+# captions, which Streamlit draws at 60% opacity (hence the near-black textColor).
+# System fonts only, so the demo machine needs no network for fonts.
+[theme]
+base = "light"
+primaryColor = "#2155A3"
+backgroundColor = "#FAF9F6"
+secondaryBackgroundColor = "#EEF1F6"
+textColor = "#10141F"
+linkColor = "#2155A3"
+borderColor = "#D9DEE7"
+showWidgetBorder = true
+baseRadius = "0.6rem"
+buttonRadius = "0.6rem"
+headingFont = "Georgia, 'Times New Roman', serif"
+headingFontWeights = [600, 600, 600, 600, 600, 600]
+metricValueFontWeight = 600
+blueColor = "#2155A3"
+greenColor = "#2F7D57"
+orangeColor = "#A85A14"
+redColor = "#B23A3A"
+grayColor = "#5E6675"
+chartCategoricalColors = ["#2155A3", "#D08A2E", "#2F7D57", "#7A5AA6", "#B23A3A"]
+
+[theme.sidebar]
+backgroundColor = "#172340"
+secondaryBackgroundColor = "#223257"
+textColor = "#E6EAF2"
+borderColor = "#2E3E63"
+primaryColor = "#F2B544"
