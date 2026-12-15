@@ -1,0 +1,242 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<style>
+* { box-sizing: border-box; margin: 0; padding: 0; }
+html, body {
+  background: #ffffff;
+  color: #111827;
+  overflow: hidden;
+  -webkit-font-smoothing: antialiased;
+}
+.sans { font-family: "Helvetica Neue", "Segoe UI", Arial, sans-serif; }
+.serif { font-family: "Cambria", "Georgia", "Times New Roman", serif; }
+.mono { font-family: "Consolas", "Courier New", monospace; }
+</style>
+</head>
+<body>
+<svg xmlns="http://www.w3.org/2000/svg" width="1240" height="632" viewBox="0 0 1240 632">
+  <defs>
+    <marker id="arr-dark" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="6.5" markerHeight="6.5" orient="auto">
+      <path d="M 0 1.5 L 9 5 L 0 8.5 z" fill="#1F2937"/>
+    </marker>
+    <marker id="arr-blue" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="6.5" markerHeight="6.5" orient="auto">
+      <path d="M 0 1.5 L 9 5 L 0 8.5 z" fill="#2B5B84"/>
+    </marker>
+    <marker id="arr-amber" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="6.5" markerHeight="6.5" orient="auto">
+      <path d="M 0 1.5 L 9 5 L 0 8.5 z" fill="#9A5B13"/>
+    </marker>
+    <marker id="arr-sage" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="6.5" markerHeight="6.5" orient="auto">
+      <path d="M 0 1.5 L 9 5 L 0 8.5 z" fill="#2D6A4F"/>
+    </marker>
+  </defs>
+
+  <rect width="1240" height="632" fill="#FFFFFF"/>
+
+  <!-- Panel (a): Deterministic Receptive & Retrieval Pipeline -->
+  <rect x="16" y="16" width="1208" height="284" rx="4" fill="#FAFAFC" stroke="#9CA3AF" stroke-width="1.1" stroke-dasharray="5 3"/>
+  <text x="30" y="37" class="sans" font-size="12.5" font-weight="700" fill="#1F2937">(a) Deterministic Receptive &amp; Semantic Retrieval Pipeline (zero LLM dependency for scoring)</text>
+
+  <!-- Col 1: Streamlit Client (a) -->
+  <rect x="34" y="54" width="152" height="232" rx="3" fill="#F3F2F8" stroke="#52487A" stroke-width="1.25"/>
+  <text x="110" y="75" text-anchor="middle" class="sans" font-size="12.5" font-weight="700" fill="#2E2750">Streamlit Client</text>
+  <text x="110" y="90" text-anchor="middle" class="mono" font-size="9.8" fill="#4B5563">127.0.0.1:8501</text>
+
+  <g class="sans" font-size="11" text-anchor="middle" fill="#1F2937">
+    <rect x="46" y="102" width="128" height="36" rx="2.5" fill="#FFFFFF" stroke="#8B84AD" stroke-width="1"/>
+    <text x="110" y="119" font-weight="600">Reading</text>
+    <text x="110" y="132" font-size="9.5" fill="#4B5563">Semantic search + quiz</text>
+
+    <rect x="46" y="146" width="128" height="36" rx="2.5" fill="#FFFFFF" stroke="#8B84AD" stroke-width="1"/>
+    <text x="110" y="163" font-weight="600">Vocabulary</text>
+    <text x="110" y="176" font-size="9.5" fill="#4B5563">Topic &amp; band MCQs</text>
+
+    <rect x="46" y="190" width="128" height="36" rx="2.5" fill="#FFFFFF" stroke="#8B84AD" stroke-width="1"/>
+    <text x="110" y="207" font-weight="600">Listening</text>
+    <text x="110" y="220" font-size="9.5" fill="#4B5563">Audio + gated text</text>
+
+    <rect x="46" y="234" width="128" height="36" rx="2.5" fill="#FFFFFF" stroke="#8B84AD" stroke-width="1"/>
+    <text x="110" y="251" font-weight="600">Progress</text>
+    <text x="110" y="264" font-size="9.5" fill="#4B5563">Accuracy &amp; bands</text>
+  </g>
+
+  <!-- Col 2: FastAPI Deterministic Tier -->
+  <rect x="228" y="54" width="194" height="232" rx="3" fill="#EEF4FA" stroke="#2B5B84" stroke-width="1.25"/>
+  <text x="325" y="75" text-anchor="middle" class="sans" font-size="12.5" font-weight="700" fill="#1B3B5A">FastAPI Router (Rule Tier)</text>
+  <text x="325" y="90" text-anchor="middle" class="mono" font-size="9.8" fill="#4B5563">Pydantic v2 · :8000</text>
+
+  <rect x="240" y="102" width="170" height="44" rx="2.5" fill="#FFFFFF" stroke="#6B93B5" stroke-width="1"/>
+  <text x="325" y="121" text-anchor="middle" class="mono" font-size="10.2" font-weight="700" fill="#1F2937">/passages · /vocab</text>
+  <text x="325" y="136" text-anchor="middle" class="sans" font-size="9.5" fill="#4B5563">Topic, difficulty &amp; query</text>
+
+  <rect x="240" y="156" width="170" height="54" rx="2.5" fill="#FFFFFF" stroke="#6B93B5" stroke-width="1"/>
+  <text x="325" y="175" text-anchor="middle" class="mono" font-size="10.2" font-weight="700" fill="#1F2937">/score · /listening</text>
+  <text x="325" y="190" text-anchor="middle" class="mono" font-size="10.2" font-weight="700" fill="#1F2937">/learners</text>
+  <text x="325" y="203" text-anchor="middle" class="sans" font-size="9.3" fill="#4B5563">Exact &amp; normalised key check</text>
+
+  <rect x="240" y="220" width="170" height="54" rx="2.5" fill="#FCF6EB" stroke="#9A5B13" stroke-width="1" stroke-dasharray="3 2"/>
+  <text x="325" y="239" text-anchor="middle" class="mono" font-size="10" font-weight="700" fill="#78350F">/questions/generate</text>
+  <text x="325" y="254" text-anchor="middle" class="sans" font-size="9.3" fill="#4B5563">Optional on-demand AI items</text>
+  <text x="325" y="267" text-anchor="middle" class="sans" font-size="9" fill="#6B7280">(cache-first + evidence gate)</text>
+
+  <!-- Col 3: Retrieval & Scoring Components -->
+  <!-- Row 1: Dense RAG Core -->
+  <rect x="466" y="54" width="256" height="70" rx="3" fill="#EEF4FA" stroke="#2B5B84" stroke-width="1.2"/>
+  <text x="478" y="73" class="sans" font-size="11.8" font-weight="700" fill="#1B3B5A">Semantic Search (ChromaDB + MiniLM)</text>
+  <text x="478" y="91" class="sans" font-size="10.2" fill="#1F2937">Sentence chunks (50–250 w, overlap ≤ 20 w)</text>
+  <text x="478" y="109" class="serif" font-size="11" font-style="italic" fill="#1F2937">all-MiniLM-L6-v2 (ℝ³⁸⁴) · s(q, c) = 1 − d_cos(e_q, e_c)</text>
+
+  <!-- Row 2: Rule-Based Scorer -->
+  <rect x="466" y="138" width="256" height="70" rx="3" fill="#EEF6F0" stroke="#2D6A4F" stroke-width="1.2"/>
+  <text x="478" y="157" class="sans" font-size="11.8" font-weight="700" fill="#1B4332">Deterministic Rule Scorer</text>
+  <text x="478" y="176" class="serif" font-size="11" font-style="italic" fill="#1F2937">Score = 𝕀[ norm(a) ∈ {norm(a*), variants} ]</text>
+  <text x="478" y="195" class="sans" font-size="10" fill="#374151">Flags spelling mismatch; reveals transcript post-submit</text>
+
+  <!-- Row 3: Cache & Evidence Verifier -->
+  <rect x="466" y="222" width="256" height="64" rx="3" fill="#FCF6EB" stroke="#9A5B13" stroke-width="1.2"/>
+  <text x="478" y="241" class="sans" font-size="11.8" font-weight="700" fill="#78350F">Evidence-Checked Generator</text>
+  <text x="478" y="259" class="sans" font-size="10" fill="#1F2937">SQLite cache hit → skip LLM call</text>
+  <text x="478" y="275" class="serif" font-size="10.8" font-style="italic" fill="#1F2937">Accept iff ev ⊆ D (verbatim) or label = NOT GIVEN</text>
+
+  <!-- Col 4: Corpus & SQLite -->
+  <rect x="768" y="54" width="214" height="84" rx="3" fill="#FFFFFF" stroke="#4B5563" stroke-width="1.2"/>
+  <text x="875" y="73" text-anchor="middle" class="sans" font-size="11.8" font-weight="700" fill="#111827">Validated Raw Corpus</text>
+  <text x="875" y="91" text-anchor="middle" class="mono" font-size="9.8" fill="#374151">data/raw/ · schema-checked</text>
+  <text x="875" y="109" text-anchor="middle" class="sans" font-size="10" fill="#374151">8 passages · 50 vocab · 3 audio</text>
+  <text x="875" y="125" text-anchor="middle" class="sans" font-size="10" fill="#374151">15 Writing · 30 Speaking prompts</text>
+
+  <!-- Shared SQLite Store (Positioned in Col 4 lower Band a + extends cleanly or sits at Col 5) -->
+  <rect x="768" y="154" width="214" height="132" rx="3" fill="#F3F2F8" stroke="#52487A" stroke-width="1.25"/>
+  <text x="875" y="175" text-anchor="middle" class="sans" font-size="12.2" font-weight="700" fill="#2E2750">SQLite Persistence</text>
+  <text x="875" y="191" text-anchor="middle" class="mono" font-size="9.5" fill="#4B5563">SQLAlchemy ORM</text>
+  <line x1="782" y1="200" x2="968" y2="200" stroke="#D1D5DB" stroke-width="1"/>
+  <text x="875" y="217" text-anchor="middle" class="mono" font-size="9.8" fill="#1F2937">learners · attempts</text>
+  <text x="875" y="234" text-anchor="middle" class="mono" font-size="9.8" fill="#1F2937">generated_questions</text>
+  <text x="875" y="251" text-anchor="middle" class="mono" font-size="9.8" fill="#1F2937">writing_submissions</text>
+  <text x="875" y="268" text-anchor="middle" class="mono" font-size="9.8" fill="#1F2937">speaking_attempts</text>
+
+  <!-- Arrows Panel (a) -->
+  <line x1="186" y1="170" x2="225" y2="170" stroke="#1F2937" stroke-width="1.4" marker-end="url(#arr-dark)"/>
+  <text x="206" y="162" text-anchor="middle" class="sans" font-size="9.2" fill="#374151">HTTP</text>
+
+  <line x1="410" y1="124" x2="463" y2="90" stroke="#2B5B84" stroke-width="1.35" marker-end="url(#arr-blue)"/>
+  <line x1="410" y1="183" x2="463" y2="173" stroke="#2D6A4F" stroke-width="1.35" marker-end="url(#arr-sage)"/>
+  <line x1="410" y1="247" x2="463" y2="254" stroke="#9A5B13" stroke-width="1.35" stroke-dasharray="4 2" marker-end="url(#arr-amber)"/>
+
+  <line x1="768" y1="89" x2="725" y2="89" stroke="#374151" stroke-width="1.3" marker-end="url(#arr-dark)"/>
+  <text x="746" y="81" text-anchor="middle" class="sans" font-size="9" fill="#4B5563">ingest</text>
+
+  <line x1="722" y1="178" x2="765" y2="195" stroke="#1F2937" stroke-width="1.3" marker-end="url(#arr-dark)"/>
+  <line x1="722" y1="245" x2="765" y2="245" stroke="#1F2937" stroke-width="1.3" marker-end="url(#arr-dark)"/>
+
+  <!-- Panel (b): Guardrailed Productive Assessment Pipeline -->
+  <rect x="16" y="346" width="1208" height="270" rx="4" fill="#FAFAFC" stroke="#9CA3AF" stroke-width="1.1" stroke-dasharray="5 3"/>
+  <text x="30" y="367" class="sans" font-size="12.5" font-weight="700" fill="#1F2937">(b) Guardrailed Productive Assessment Pipeline (all bands tagged is_estimate = true)</text>
+
+  <!-- Col 1: Streamlit Client (b) -->
+  <rect x="34" y="386" width="152" height="212" rx="3" fill="#F3F2F8" stroke="#52487A" stroke-width="1.25"/>
+  <text x="110" y="407" text-anchor="middle" class="sans" font-size="12.5" font-weight="700" fill="#2E2750">Streamlit Client</text>
+  <rect x="46" y="422" width="128" height="72" rx="2.5" fill="#FFFFFF" stroke="#9A5B13" stroke-width="1.1"/>
+  <text x="110" y="444" text-anchor="middle" class="sans" font-size="11.5" font-weight="600" fill="#1F2937">Writing Task 2</text>
+  <text x="110" y="461" text-anchor="middle" class="sans" font-size="9.5" fill="#4B5563">Timer + word count</text>
+  <text x="110" y="476" text-anchor="middle" class="sans" font-size="9.5" fill="#4B5563">Essay JSON payload</text>
+
+  <rect x="46" y="508" width="128" height="76" rx="2.5" fill="#FFFFFF" stroke="#2D6A4F" stroke-width="1.1"/>
+  <text x="110" y="530" text-anchor="middle" class="sans" font-size="11.5" font-weight="600" fill="#1F2937">Speaking Part 1/2</text>
+  <text x="110" y="547" text-anchor="middle" class="sans" font-size="9.5" fill="#4B5563">Audio upload / mic</text>
+  <text x="110" y="562" text-anchor="middle" class="sans" font-size="9.5" fill="#4B5563">(P1 ≤ 60 s, P2 ≤ 135 s)</text>
+
+  <!-- Col 2: FastAPI Rubric Tier -->
+  <rect x="228" y="386" width="194" height="212" rx="3" fill="#EEF4FA" stroke="#2B5B84" stroke-width="1.25"/>
+  <text x="325" y="407" text-anchor="middle" class="sans" font-size="12.5" font-weight="700" fill="#1B3B5A">FastAPI Rubric Tier</text>
+  <rect x="240" y="422" width="170" height="72" rx="2.5" fill="#FFFFFF" stroke="#6B93B5" stroke-width="1"/>
+  <text x="325" y="445" text-anchor="middle" class="mono" font-size="10.5" font-weight="700" fill="#1F2937">/writing/submit</text>
+  <text x="325" y="463" text-anchor="middle" class="sans" font-size="9.5" fill="#4B5563">K = 4 IELTS criteria:</text>
+  <text x="325" y="478" text-anchor="middle" class="mono" font-size="9.3" fill="#374151">TR, CC, LR, GRA</text>
+
+  <rect x="240" y="508" width="170" height="76" rx="2.5" fill="#FFFFFF" stroke="#6B93B5" stroke-width="1"/>
+  <text x="325" y="531" text-anchor="middle" class="mono" font-size="10.5" font-weight="700" fill="#1F2937">/speaking/submit</text>
+  <text x="325" y="549" text-anchor="middle" class="sans" font-size="9.5" fill="#4B5563">K = 3 criteria (no Pron.):</text>
+  <text x="325" y="564" text-anchor="middle" class="mono" font-size="9.3" fill="#374151">FC, LR, GRA</text>
+
+  <!-- Col 3: Local ASR + Fluency (Speaking) & Prompt Sandboxing -->
+  <rect x="466" y="494" width="256" height="104" rx="3" fill="#EEF6F0" stroke="#2D6A4F" stroke-width="1.2" stroke-dasharray="4 2"/>
+  <text x="478" y="514" class="sans" font-size="11.5" font-weight="700" fill="#1B4332">Local Speech Front-End (Speaking only)</text>
+  <text x="478" y="532" class="mono" font-size="9.8" fill="#1F2937">faster-whisper (base.en, int8 CPU)</text>
+  <text x="478" y="550" class="sans" font-size="10" fill="#1F2937">Word timestamps → transcript T_s</text>
+  <text x="478" y="568" class="serif" font-size="10.8" font-style="italic" fill="#1F2937">Metrics m = (WPM, pauses ≥ 0.5s, fillers, TTR)</text>
+  <text x="478" y="586" class="sans" font-size="9.2" fill="#4B5563">Audio remains strictly on local host</text>
+
+  <rect x="466" y="386" width="256" height="90" rx="3" fill="#FFFFFF" stroke="#4B5563" stroke-width="1.2"/>
+  <text x="478" y="406" class="sans" font-size="11.5" font-weight="700" fill="#111827">Prompt Sandboxing &amp; Delimiters</text>
+  <text x="478" y="425" class="sans" font-size="10" fill="#1F2937">Fixed rubric system instructions</text>
+  <text x="478" y="443" class="mono" font-size="9.8" fill="#374151">Delimited input: &lt;essay&gt; / &lt;transcript&gt;</text>
+  <text x="478" y="461" class="sans" font-size="9.5" fill="#4B5563">Reduces prompt-injection risk from learner text</text>
+
+  <!-- Col 4: Verification & Band Rounding -->
+  <rect x="768" y="386" width="214" height="212" rx="3" fill="#FCF6EB" stroke="#9A5B13" stroke-width="1.25"/>
+  <text x="875" y="407" text-anchor="middle" class="sans" font-size="12" font-weight="700" fill="#78350F">Verifier &amp; Band Code</text>
+  <text x="875" y="427" text-anchor="middle" class="sans" font-size="10" fill="#1F2937">1. Validate Pydantic JSON schema</text>
+  <text x="875" y="446" text-anchor="middle" class="serif" font-size="11" font-style="italic" fill="#1F2937">2. Verify ∀ quote q_j ⊆ T (verbatim)</text>
+  <text x="875" y="465" text-anchor="middle" class="sans" font-size="10" fill="#1F2937">3. Retry ≤ 1 on failure</text>
+
+  <rect x="782" y="480" width="186" height="52" rx="2.5" fill="#FFFFFF" stroke="#D97706" stroke-width="1"/>
+  <text x="875" y="501" text-anchor="middle" class="serif" font-size="11.5" font-style="italic" fill="#111827">b̂ = ⌊ (2 / K) Σ b_k + 0.5 ⌋ / 2</text>
+  <text x="875" y="520" text-anchor="middle" class="mono" font-size="9.5" fill="#78350F">is_estimate = true</text>
+
+  <rect x="782" y="542" width="186" height="44" rx="2.5" fill="#FDF2F2" stroke="#9B1C1C" stroke-width="1"/>
+  <text x="875" y="560" text-anchor="middle" class="sans" font-size="10" font-weight="700" fill="#9B1C1C">Fail-Closed on Outage</text>
+  <text x="875" y="575" text-anchor="middle" class="mono" font-size="9.2" fill="#7F1D1D">HTTP 502 / 503 (no mock band)</text>
+
+  <!-- Col 5 (Spanning right): Configurable LLM Backend -->
+  <rect x="1024" y="150" width="184" height="318" rx="3" fill="#FCF6EB" stroke="#9A5B13" stroke-width="1.3"/>
+  <text x="1116" y="174" text-anchor="middle" class="sans" font-size="12.5" font-weight="700" fill="#78350F">LLM Backend</text>
+  <text x="1116" y="191" text-anchor="middle" class="mono" font-size="9.8" fill="#92400E">LLM_PROVIDER</text>
+  <line x1="1038" y1="202" x2="1194" y2="202" stroke="#E5D5B5" stroke-width="1"/>
+
+  <rect x="1038" y="218" width="156" height="92" rx="2.5" fill="#FFFFFF" stroke="#D97706" stroke-width="1"/>
+  <text x="1116" y="241" text-anchor="middle" class="sans" font-size="11" font-weight="700" fill="#1F2937">Anthropic SDK</text>
+  <text x="1116" y="259" text-anchor="middle" class="mono" font-size="9.5" fill="#374151">/v1/messages</text>
+  <text x="1116" y="277" text-anchor="middle" class="sans" font-size="9.5" fill="#4B5563">Claude models</text>
+  <text x="1116" y="293" text-anchor="middle" class="mono" font-size="8.8" fill="#6B7280">ANTHROPIC_API_KEY</text>
+
+  <rect x="1038" y="326" width="156" height="122" rx="2.5" fill="#FFFFFF" stroke="#D97706" stroke-width="1"/>
+  <text x="1116" y="349" text-anchor="middle" class="sans" font-size="11" font-weight="700" fill="#1F2937">OpenAI-Compatible</text>
+  <text x="1116" y="367" text-anchor="middle" class="mono" font-size="9.5" fill="#374151">/chat/completions</text>
+  <text x="1116" y="385" text-anchor="middle" class="sans" font-size="9.5" fill="#4B5563">httpx client · t = 0</text>
+  <text x="1116" y="403" text-anchor="middle" class="sans" font-size="9.5" fill="#374151">Ollama (local)</text>
+  <text x="1116" y="419" text-anchor="middle" class="sans" font-size="9.5" fill="#374151">Gemini · Groq · DeepSeek</text>
+  <text x="1116" y="435" text-anchor="middle" class="mono" font-size="8.8" fill="#6B7280">LLM_BASE_URL / MODEL</text>
+
+  <!-- Arrows Panel (b) & Cross-Connections -->
+  <line x1="186" y1="458" x2="225" y2="458" stroke="#1F2937" stroke-width="1.4" marker-end="url(#arr-dark)"/>
+  <line x1="186" y1="546" x2="225" y2="546" stroke="#1F2937" stroke-width="1.4" marker-end="url(#arr-dark)"/>
+
+  <!-- Writing path -> Sandboxing -->
+  <line x1="410" y1="440" x2="463" y2="440" stroke="#9A5B13" stroke-width="1.35" marker-end="url(#arr-amber)"/>
+  <!-- Speaking path -> Local ASR -->
+  <line x1="410" y1="546" x2="463" y2="546" stroke="#2D6A4F" stroke-width="1.35" marker-end="url(#arr-sage)"/>
+  <!-- ASR -> Sandboxing -->
+  <line x1="594" y1="494" x2="594" y2="479" stroke="#2D6A4F" stroke-width="1.3" marker-end="url(#arr-sage)"/>
+  <text x="615" y="489" class="serif" font-size="10.5" font-style="italic" fill="#1B4332">T_s, m</text>
+
+  <!-- Prompt Sandboxing -> LLM Backend (routed cleanly at y=334 inside widened gap) -->
+  <path d="M 722 412 L 744 412 L 744 334 L 1021 334" fill="none" stroke="#9A5B13" stroke-width="1.4" marker-end="url(#arr-amber)"/>
+  <text x="868" y="328" text-anchor="middle" class="sans" font-size="9.3" fill="#78350F">rubric prompt + delimited text</text>
+
+  <!-- LLM Backend -> Verifier -->
+  <path d="M 1024 432 L 985 432" fill="none" stroke="#9A5B13" stroke-width="1.4" marker-end="url(#arr-amber)"/>
+  <text x="1004" y="423" text-anchor="middle" class="sans" font-size="8.8" fill="#78350F">JSON</text>
+
+  <!-- Question Generator -> LLM Backend (dashed amber at y=314) -->
+  <path d="M 594 286 L 594 314 L 1006 314 L 1006 254 L 1021 254" fill="none" stroke="#9A5B13" stroke-width="1.25" stroke-dasharray="4 2.5" marker-end="url(#arr-amber)"/>
+  <rect x="618" y="306" width="116" height="14" fill="#FFFFFF"/>
+  <text x="676" y="317" text-anchor="middle" class="sans" font-size="8.8" fill="#78350F">cache miss (LLM gen)</text>
+
+  <!-- Verifier -> SQLite Persistence (on right edge x=968 going straight up without colliding with text) -->
+  <path d="M 968 386 L 968 289" fill="none" stroke="#52487A" stroke-width="1.35" marker-end="url(#arr-dark)"/>
+  <text x="990" y="358" class="sans" font-size="9" fill="#2E2750">persist</text>
+</svg>
+</body>
+</html>
