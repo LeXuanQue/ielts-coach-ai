@@ -8,8 +8,7 @@ Repository: <https://github.com/LeXuanQue/ielts-coach-ai> *(private repository; 
 1. Record the actual date each team member tested the 4 applications in Section 2.1.
 2. Add a brief team contribution split in Section 5.2 if required by the lecturer.
 3. Check docs/REPORT.md note on AI-tool declaration for IT159 coursework.
-4. Re-export IELTS_Coach_AI_Report.docx: it still holds the text and screenshots from before 15 Dec.
-5. Figure 1 labels every LLM call `t = 0`, "RAG" and all data "original"; correct it to match Sections 2.2, 3.3 and 4.1.
+4. Re-export IELTS_Coach_AI_Report.docx after every change to this file.
 -->
 
 ## 1. Introduction
@@ -31,6 +30,8 @@ Our solution pairs a Streamlit interface with a FastAPI backend, SQLite persiste
 ### 2.1 Existing applications
 
 We reviewed four representative tools commonly used by IELTS candidates; Table 1 compares their capabilities and gaps.
+
+*Table 1. Existing applications compared.*
 
 | Application | Skills Covered | Feedback Mechanism | Key Strength | Primary Gap |
 |---|---|---|---|---|
@@ -65,9 +66,9 @@ Existing tools leave open a lightweight, transparent practice environment that u
 
 Figure 1 illustrates our four-layer separation designed to isolate deterministic workflows from probabilistic AI calls:
 
-- **Presentation layer (`Streamlit UI`, `127.0.0.1:8501`):** Six pages (`Reading`, `Vocabulary`, `Listening`, `Progress`, `Writing Task 2`, and `Speaking Part 1/2`) issue typed HTTP/JSON or multipart WAV requests to the backend and render visual estimate badges where appropriate.
+- **Presentation layer (`Streamlit UI`, `127.0.0.1:8501`):** Six pages (`Reading`, `Vocabulary`, `Listening`, `Progress`, `Writing Task 2`, and `Speaking Part 1/2`) issue typed HTTP/JSON or multipart audio requests to the backend and render visual estimate badges where appropriate.
 - **Application & validation layer (`FastAPI Backend`, `127.0.0.1:8000`):** Pydantic v2 contracts separate deterministic endpoints (`/passages`, `/vocab`, `/listening`, `/score`, `/learners`, plus cache-first `/questions/generate`) from AI-graded endpoints (`/writing/submit`, `/speaking/submit`). Separating routes guarantees Reading, Listening, and Vocabulary remain operational even without an LLM key.
-- **Local storage & inference layer:** ChromaDB stores dense passage and vocabulary vectors (`all-MiniLM-L6-v2`), SQLite via SQLAlchemy stores learner profiles, question caches, and attempt histories, and `faster-whisper` transcribes WAV recordings locally.
+- **Local storage & inference layer:** ChromaDB stores dense passage and vocabulary vectors (`all-MiniLM-L6-v2`), SQLite via SQLAlchemy stores learner profiles, question caches, and attempt histories, and `faster-whisper` transcribes recordings locally.
 - **Configurable LLM layer (`LLM_PROVIDER`):** A unified factory supports Anthropic Claude (`anthropic`) and OpenAI-compatible `/chat/completions` endpoints (`openai`, via `httpx` with `temperature=0`, including local Ollama, Gemini, Groq, and DeepSeek).
 
 ### 3.2 Core principles
@@ -90,9 +91,9 @@ On `/questions/generate`, the backend first checks the SQLite `generated_questio
 
 ![Figure 2. Algorithmic grading pipeline with speech preprocessing, prompt sandboxing, single corrective retry, and fail-closed HTTP 502/503 isolation.](img/grading_pipeline_paper.png)
 
-Figure 2 details the grading sequence shared by `/writing/submit` and `/speaking/submit`. For Speaking uploads (`<= 60 s` WAV), `faster-whisper` (`int8` CPU) transcribes speech with word-level timestamps, and `compute_metrics()` calculates duration, speech rate (words per minute), pauses `>= 0.5 s`, filler count (`um`, `uh`, `er`, `erm`, `hmm`), and type-token ratio (TTR) deterministically.
+Figure 2 details the grading sequence shared by `/writing/submit` and `/speaking/submit`. For Speaking recordings (up to 60 s in Part 1, 135 s in Part 2), `faster-whisper` (`int8` CPU) transcribes speech with word-level timestamps, and `compute_metrics()` calculates duration, speech rate (words per minute), pauses `>= 0.5 s`, filler count (`um`, `uh`, `er`, `erm`, `hmm`), and type-token ratio (TTR) deterministically.
 
-Learner text (essay or transcript) is wrapped inside explicit delimiters separately from the rubric system prompt. The LLM returns JSON containing criterion bands, diagnostic comments, and verbatim learner quotes. Our validator enforces two invariants: valid schema bounds and substring presence of every cited quote inside the submitted text. If validation fails, the backend retries once with the validation error; a second failure or upstream timeout returns a clean HTTP 502 or 503 error envelope rather than inventing scores. Overall band is never delegated to the LLM—code computes `floor(mean * 2 + 0.5) / 2` across four criteria for Writing (Task Response, Coherence & Cohesion, Lexical Resource, Grammatical Range & Accuracy) and three criteria for Speaking (Fluency & Coherence, Lexical Resource, Grammatical Range & Accuracy), explicitly excluding Pronunciation because text transcripts preserve no acoustic phonology.
+Learner text (essay or transcript) is wrapped inside explicit delimiters separately from the rubric system prompt. The LLM returns JSON containing criterion bands, diagnostic comments, and verbatim learner quotes. Our validator enforces two invariants: valid schema bounds and substring presence of every cited quote inside the submitted text. If validation fails, the backend retries once with the validation error; a second failure or upstream timeout returns a clean HTTP 502 envelope (503 when no LLM is configured) rather than inventing scores. Overall band is never delegated to the LLM—code computes `floor(mean * 2 + 0.5) / 2` across four criteria for Writing (Task Response, Coherence & Cohesion, Lexical Resource, Grammatical Range & Accuracy) and three criteria for Speaking (Fluency & Coherence, Lexical Resource, Grammatical Range & Accuracy), explicitly excluding Pronunciation because text transcripts preserve no acoustic phonology.
 
 ## 4. Implementation and results
 
@@ -104,9 +105,11 @@ Continuous integration enforces `ruff check`, `ruff format --check`, `mypy src`,
 
 ### 4.2 Implemented functions and live verification
 
-All five modules plus Progress are implemented end to end in `ui/views/` (Table 2). In `tests/integration/test_demo_flow.py`, Streamlit `AppTest` verifies the complete learner path—profile creation, RAG search, deterministic scoring, post-submit Listening transcripts, Writing/Speaking estimate labels, Progress tracking, and clean UI error alerts on HTTP 502/503—against test doubles (`FakeRubricLLM`, `FakeASR`).
+All five modules plus Progress are implemented end to end in `ui/views/` (Table 2). In `tests/integration/test_demo_flow.py`, Streamlit `AppTest` verifies the complete learner path—profile creation, semantic search, deterministic scoring, post-submit Listening transcripts, Writing/Speaking estimate labels, Progress tracking, and clean UI error alerts on HTTP 502/503—against test doubles (`FakeRubricLLM`, `FakeASR`).
 
 We also verified the live non-mocked pipeline on `main` (`34b7f79`) plus the configurable LLM timeout (PR 47), with `LLM_PROVIDER=openai`, local Ollama (`qwen2.5:7b`), and `faster-whisper base.en` (`int8` CPU). A scripted browser walkthrough (15 Dec 2026, Learner #16; Figures 4–9) recorded Reading `5/7`, Vocabulary `1/5`, Listening `4/5` with revealed transcript, Writing `7.0` (`255` words), Speaking `7.0` (`146.8` WPM on a 27 s WAV), and Progress (`17` answers, `59%` correct). These values show the output, not learner performance: a script chose the answers, an AI assistant wrote the essay and spoken answer, and the voice was synthetic. The smaller `qwen2.5:1.5b` failed on the same essay, first exceeding the former 60 s timeout, then citing quotes absent from the text.
+
+*Table 2. Functions and live verification.*
 
 | Module | Learner Workflow | Scoring Method | Verified (15 Dec 2026) | Figure |
 |---|---|---|---|---|
@@ -114,7 +117,7 @@ We also verified the live non-mocked pipeline on `main` (`34b7f79`) plus the con
 | Vocabulary | Topic/band quiz, submit MCQs | Deterministic rules | Score `1/5` | Figure 5 |
 | Listening | Play audio, submit, view transcript | Deterministic rules | Score `4/5` + transcript | Figure 6 |
 | Writing Task 2 | Timed essay, submit for rubric review | LLM rubric (4 criteria) + code | Est. band `7.0` (`qwen2.5:7b`) | Figure 7 |
-| Speaking Part 1/2 | Upload WAV (`<= 60 s`), metrics & band | `faster-whisper` + metrics + LLM (3) | Est. band `7.0` (`qwen2.5:7b`, `base.en`) | Figure 8 |
+| Speaking Part 1/2 | Record or upload audio, metrics & band | `faster-whisper` + metrics + LLM (3) | Est. band `7.0` (`qwen2.5:7b`, `base.en`) | Figure 8 |
 | Progress | Skill accuracy and estimated band trend | SQLite aggregation | `17` scored, `7.0` / `7.0` | Figure 9 |
 
 ![Figure 4. Reading page.](img/ui_reading.png)
@@ -133,6 +136,8 @@ We also verified the live non-mocked pipeline on `main` (`34b7f79`) plus the con
 
 Running `validate_data` on 13 December 2026 confirmed zero schema or evidence errors across all 106 content items (Table 3). Reading and Listening currently sit below original team targets because large-scale crawling from allow-listed sources was deferred in favour of curated, verifiable original items. Every question in `passages/` and `listening/` satisfied strict `question_id` naming and verbatim `evidence` substring rules.
 
+*Table 3. Content in the app.*
+
 | Content Type | Original Target | Verified in App | Notes |
 |---|---|---|---|
 | Reading passages | 40 | 8 | Original passages with hand-written questions & verbatim evidence |
@@ -146,6 +151,8 @@ Running the full automated suite with all LLM keys unset (`uv run --no-sync pyte
 ### 4.4 Experimental results
 
 **Retrieval evaluation (`eval_retrieval --compare`).** On 13 December 2026 (`HF_HUB_OFFLINE=1`), we evaluated `all-MiniLM-L6-v2` against BM25 over 32 queries spanning the 8 passages (chunks of 50–250 words, 20-word overlap, top 10 chunks inspected; Table 4). Selecting 3 chunks uniformly at random yields chance `hit@3 = 0.34`.
+
+*Table 4. Retrieval results; query-type columns show hit@3 / MRR.*
 
 | Method | Overall `hit@3` | Overall MRR | Direct (`n=8`) | Paraphrase (`n=8`) | Detail (`n=4`) | Confusable (`n=12`) |
 |---|---|---|---|---|---|---|
@@ -163,6 +170,8 @@ Both methods tied overall (`hit@3 = 1.00`, `MRR = 0.98`), revealing complementar
 ### 5.1 Objectives evaluation
 
 Table 5 maps each objective from Section 1 honestly against implemented features and verified measurements from Section 4.
+
+*Table 5. Objectives against evidence.*
 
 | Objective (Section 1) | Evidence (Section 4) | Status |
 |---|---|---|
