@@ -101,7 +101,8 @@ def test_evaluate_speaking_computes_metrics_bias_and_retries() -> None:
 
     md = report.format_markdown()
     assert "Warning:" in md
-    assert f"fewer than {MIN_MEANINGFUL_ESSAYS}" in md
+    assert f"fewer than {MIN_MEANINGFUL_ESSAYS} samples" in md
+    assert "essays" not in md
     assert "| Samples | Model | MAE | Mean signed error | Within ±0.5 band |" in md
 
     audit = report.format_audit_markdown()

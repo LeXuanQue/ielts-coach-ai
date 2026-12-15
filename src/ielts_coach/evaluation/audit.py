@@ -71,7 +71,7 @@ def format_summary_markdown(
     lines: list[str] = []
     if n < min_meaningful:
         lines.append(
-            f"Warning: fewer than {min_meaningful} essays ({n}); "
+            f"Warning: fewer than {min_meaningful} {count_label.lower()} ({n}); "
             "this accuracy result is not meaningful and should not be reported as an accuracy."
         )
         lines.append("")
