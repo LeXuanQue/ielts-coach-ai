@@ -7,7 +7,8 @@ import httpx
 import streamlit as st
 
 API_URL = os.environ.get("IELTS_API_URL", "http://127.0.0.1:8000")
-TIMEOUT = httpx.Timeout(180.0, connect=5.0)  # LLM grading and ASR can take a while
+# LLM grading can take two LLM calls (one retry) of up to LLM_TIMEOUT_SECONDS (180 s) each.
+TIMEOUT = httpx.Timeout(420.0, connect=5.0)
 
 
 class ApiError(Exception):

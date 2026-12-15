@@ -24,7 +24,9 @@ class Settings(BaseSettings):
     llm_base_url: str | None = None
     llm_api_key: SecretStr | None = None
     llm_model: str = "claude-sonnet-5"
-    llm_timeout_seconds: float = Field(default=60.0, gt=0)
+    # Seconds to wait for one LLM reply. A small local model (Ollama on CPU) can need minutes to
+    # grade a full essay; hosted APIs answer well inside the default.
+    llm_timeout_seconds: float = Field(default=180.0, gt=0)
     embedding_model: str = "sentence-transformers/all-MiniLM-L6-v2"
     chroma_dir: Path = Path("data/chroma")
     sqlite_url: str = "sqlite:///data/ielts_coach.db"

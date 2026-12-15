@@ -96,7 +96,7 @@ def test_api_key_is_not_leaked_in_repr(monkeypatch: pytest.MonkeyPatch) -> None:
 
 
 def test_llm_timeout_defaults_and_validation(monkeypatch: pytest.MonkeyPatch) -> None:
-    assert Settings(_env_file=None).llm_timeout_seconds == 60.0
+    assert Settings(_env_file=None).llm_timeout_seconds == 180.0
 
     monkeypatch.setenv("LLM_TIMEOUT_SECONDS", "120")
     assert Settings(_env_file=None).llm_timeout_seconds == 120.0

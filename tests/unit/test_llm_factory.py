@@ -16,7 +16,14 @@ from ielts_coach.generation.rubric import AnthropicRubricLLM
 
 @pytest.fixture(autouse=True)
 def _clean_env(monkeypatch: pytest.MonkeyPatch) -> None:
-    for name in ("ANTHROPIC_API_KEY", "LLM_PROVIDER", "LLM_BASE_URL", "LLM_API_KEY", "LLM_MODEL"):
+    for name in (
+        "ANTHROPIC_API_KEY",
+        "LLM_PROVIDER",
+        "LLM_BASE_URL",
+        "LLM_API_KEY",
+        "LLM_MODEL",
+        "LLM_TIMEOUT_SECONDS",
+    ):
         monkeypatch.delenv(name, raising=False)
 
 
@@ -86,3 +93,15 @@ def test_openai_client_uses_configured_timeout() -> None:
     assert isinstance(question_llm, OpenAICompatibleLLM)
     assert rubric_llm._client.timeout.read == 120.0
     assert question_llm._client.timeout.read == 120.0
+
+
+def test_anthropic_clients_use_configured_timeout() -> None:
+    configured = settings(anthropic_api_key=SecretStr("sk-ant-test"), llm_timeout_seconds=240.0)
+
+    rubric_llm = make_rubric_llm(configured)
+    question_llm = make_question_llm(configured)
+
+    assert isinstance(rubric_llm, AnthropicRubricLLM)
+    assert isinstance(question_llm, AnthropicLLM)
+    assert rubric_llm._client.timeout == 240.0
+    assert question_llm._client.timeout == 240.0
