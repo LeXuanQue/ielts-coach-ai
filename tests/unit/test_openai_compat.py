@@ -157,3 +157,9 @@ def test_non_json_response_raises_upstream_error() -> None:
 
     with pytest.raises(LLMUpstreamError):
         llm.complete("Hello")
+
+
+def test_strips_think_blocks_from_reasoning_models() -> None:
+    llm = make_llm(lambda request: reply('<THINK>\nstep 1\nstep 2\n</think>\n\n  {"ok": true}  '))
+
+    assert llm.complete("Hello") == '{"ok": true}'
