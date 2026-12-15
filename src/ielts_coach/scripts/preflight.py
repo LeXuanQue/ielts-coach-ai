@@ -298,7 +298,7 @@ def _check_asr(settings: Settings, probes: Probes) -> CheckResult:
     if not probes.is_hf_model_cached(repo_id, "model.bin"):
         fix = (
             'uv run python -c "from ielts_coach.speaking.asr import get_whisper; '
-            f"get_whisper('{settings.asr_model}')\""
+            f"get_whisper('{settings.asr_model}')._get_model()\""
         )
         return CheckResult(
             "asr",

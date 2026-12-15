@@ -175,7 +175,7 @@ def test_asr_package_missing_and_model_not_cached(tmp_path: Path) -> None:
     no_model = _by_name(run_preflight(_settings(tmp_path), probes=_ok_probes(whisper_cached=False)))
     assert no_model["asr"].status == "FAIL"
     assert no_model["asr"].fix is not None
-    assert "get_whisper" in no_model["asr"].fix
+    assert "get_whisper('base.en')._get_model()" in no_model["asr"].fix
 
 
 def test_api_not_running_is_warn_not_fail(tmp_path: Path) -> None:
