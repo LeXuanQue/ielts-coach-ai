@@ -29,10 +29,14 @@ class OpenAICompatibleLLM:
         client: httpx.Client | None = None,
     ) -> None:
         self._url = f"{base_url.rstrip('/')}/chat/completions"
-        self._headers = {"Authorization": f"Bearer {api_key.get_secret_value()}"} if api_key else {}
+        self._secret = api_key.get_secret_value() if api_key else ""
+        self._headers = {"Authorization": f"Bearer {self._secret}"} if self._secret else {}
         self._model = model
         self._max_tokens = max_tokens
         self._client = client or httpx.Client(timeout=timeout)
+
+    def _redact(self, text: str) -> str:
+        return text.replace(self._secret, "[REDACTED]") if self._secret else text
 
     def complete(self, prompt: str, *, system: str | None = None) -> str:
         messages: list[dict[str, str]] = []
@@ -48,9 +52,9 @@ class OpenAICompatibleLLM:
         try:
             response = self._client.post(self._url, json=payload, headers=self._headers)
         except httpx.HTTPError as exc:
-            raise LLMUpstreamError(f"LLM request failed: {exc}") from exc
+            raise LLMUpstreamError(f"LLM request failed: {self._redact(str(exc))}") from None
         if response.status_code >= 400:
-            snippet = response.text[:ERROR_BODY_LIMIT]
+            snippet = self._redact(response.text[:ERROR_BODY_LIMIT])
             raise LLMUpstreamError(f"LLM API returned HTTP {response.status_code}: {snippet}")
         return _content_of(response)
 
