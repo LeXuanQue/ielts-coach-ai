@@ -8,6 +8,8 @@ Repository: <https://github.com/LeXuanQue/ielts-coach-ai> *(private repository; 
 1. Record the actual date each team member tested the 4 applications in Section 2.1.
 2. Add a brief team contribution split in Section 5.2 if required by the lecturer.
 3. Check docs/REPORT.md note on AI-tool declaration for IT159 coursework.
+4. Re-export IELTS_Coach_AI_Report.docx: it still holds the text and screenshots from before 15 Dec.
+5. Figure 1 labels every LLM call `t = 0`, "RAG" and all data "original"; correct it to match Sections 2.2, 3.3 and 4.1.
 -->
 
 ## 1. Introduction
@@ -47,7 +49,7 @@ Commercial platforms solve narrow slices of preparation rather than an integrate
 
 **Dense Embeddings vs. Lexical Search.** Sentence-BERT (Reimers & Gurevych, 2019) encodes text spans into dense vectors so semantically similar meanings lie close under cosine similarity. We chose `all-MiniLM-L6-v2` (Wang et al., 2020) for compact local CPU inference (~90 MB). The natural alternative is BM25 (Robertson & Zaragoza, 2009), a probabilistic bag-of-words ranker requiring no neural weights. BM25 is faster and transparent for exact keyword matches, but struggles when learners search using paraphrases; Section 4.4 compares both directly.
 
-**Retrieval-Augmented Generation (RAG).** RAG conditions generation on retrieved source documents to reduce unsupported claims (Lewis et al., 2020). In our architecture, retrieval serves two bounded roles: helping learners locate Reading passages by topic meaning, and supplying an opened passage to an optional question generator whose outputs are rejected unless quoted verbatim evidence exists in that text. Notably, Writing and Speaking grading do *not* receive retrieved external passages—the LLM grades strictly from the learner's own delimited response. Unconstrained prompt-only question generation is the simpler alternative, but risks factual drift outside the source passage.
+**Retrieval-Augmented Generation (RAG).** RAG conditions generation on retrieved source documents to reduce unsupported claims (Lewis et al., 2020). In our application, retrieval only helps learners locate Reading passages by meaning: retrieved chunks are never sent to an LLM. The optional question generator instead receives the full passage the learner has open, looked up by id, and its output is rejected unless verbatim evidence exists in that text. The system therefore combines semantic retrieval with separate LLM calls rather than performing RAG in the sense of Lewis et al. Writing and Speaking grading likewise see only the learner's own delimited response. Unconstrained prompt-only question generation is the simpler alternative, but risks factual drift outside the source passage.
 
 **Local Speech Recognition.** Whisper (Radford et al., 2022) achieves strong zero-shot English transcription with word timestamps. We selected `faster-whisper` (`base.en`, `int8` CPU execution) over cloud speech APIs (the alternative) to keep learner audio local and eliminate external audio-API fees. The trade-off is slower local CPU execution and sensitivity to noisy microphones, plus inability to judge phonological pronunciation from text alone.
 
@@ -74,7 +76,7 @@ Three rules govern every backend computation: (1) Reading, Listening, and Vocabu
 
 ### 3.3 Data pipeline and licensing
 
-All content in `data/raw/` is governed by strict source and licence validation (`validate_data`) and the allow-list in `docs/DATA_SOURCES.md`, which explicitly excludes NonCommercial datasets (OpenStax CC BY-NC-SA 4.0, TED CC BY-NC-ND 4.0) and copyrighted commercial IELTS prep materials. Every item carries mandatory `source` and `license` fields. Currently, all committed items carry `license: "original"`: passages, prompts, and core vocabulary were authored for this project (`v_040`–`v_050` drafted with an LLM and marked for teammate review). The three Listening WAV files (`l_001`–`l_003`) were synthesised from team-written scripts using Windows `System.Speech` (`Microsoft David Desktop`); because that TTS voice's redistribution licence remains unverified, they are restricted to coursework demonstration, and `make_listening_audio.ps1` documents reproducible local regeneration.
+All content in `data/raw/` is governed by strict source and licence validation (`validate_data`) and the allow-list in `docs/DATA_SOURCES.md`, which explicitly excludes NonCommercial datasets (OpenStax CC BY-NC-SA 4.0, TED CC BY-NC-ND 4.0) and copyrighted commercial IELTS prep materials. Passages, listening items, and prompts carry mandatory `source` and `license` fields, currently all `license: "original"`; vocabulary entries have neither field. Passages, prompts, and core vocabulary were authored for this project (`v_040`–`v_050` drafted with an LLM and marked for teammate review). The three Listening WAV files (`l_001`–`l_003`) were synthesised from team-written scripts using Windows `System.Speech` (`Microsoft David Desktop`); because that TTS voice's redistribution licence remains unverified, they are restricted to coursework demonstration, and `make_listening_audio.ps1` documents reproducible local regeneration.
 
 ### 3.4 Semantic retrieval pipeline
 
@@ -96,7 +98,7 @@ Learner text (essay or transcript) is wrapped inside explicit delimiters separat
 
 ### 4.1 Tech stack and verification tooling
 
-The application runs on Python 3.11 using FastAPI, Pydantic v2, SQLite/SQLAlchemy, ChromaDB, `sentence-transformers` (`all-MiniLM-L6-v2`), `faster-whisper`, Streamlit, and the `anthropic` and `httpx` clients. A unified LLM factory switches seamlessly between Anthropic Claude and any OpenAI-compatible `/chat/completions` endpoint configured in `.env`, keeping `temperature=0` and timing out cleanly on unresponsive hosts.
+The application runs on Python 3.11 using FastAPI, Pydantic v2, SQLite/SQLAlchemy, ChromaDB, `sentence-transformers` (`all-MiniLM-L6-v2`), `faster-whisper`, Streamlit, and the `anthropic` and `httpx` clients. A unified LLM factory switches seamlessly between Anthropic Claude and any OpenAI-compatible `/chat/completions` endpoint configured in `.env`, sending `temperature=0` only to the latter (current Claude models reject sampling parameters) and timing out cleanly on unresponsive hosts.
 
 Continuous integration enforces `ruff check`, `ruff format --check`, `mypy src`, and `pytest` on every pull request. Before live demonstrations, a dedicated `preflight` command runs eight automated readiness checks: schema validation across `data/raw/`, Chroma `passages` and `vocab` index coverage, presence of Listening WAV files, configured LLM settings (redacting API keys and host paths), offline Hugging Face embedding cache availability, `faster-whisper` package plus cached `base.en` model weights, and API health status.
 
@@ -104,16 +106,16 @@ Continuous integration enforces `ruff check`, `ruff format --check`, `mypy src`,
 
 All five modules plus Progress are implemented end to end in `ui/views/` (Table 2). In `tests/integration/test_demo_flow.py`, Streamlit `AppTest` verifies the complete learner path—profile creation, RAG search, deterministic scoring, post-submit Listening transcripts, Writing/Speaking estimate labels, Progress tracking, and clean UI error alerts on HTTP 502/503—against test doubles (`FakeRubricLLM`, `FakeASR`).
 
-We also verified the live non-mocked pipeline on `main` (`9d25140`) with `LLM_PROVIDER=openai`, local Ollama (`qwen2.5:1.5b`), and `faster-whisper base.en` (`int8` CPU): `preflight` passed 8/8 checks (10–13 Dec), and a live browser walkthrough (14 Dec 2026, Learner #8; Figures 4–9) recorded Reading `7/7`, Vocabulary `5/5`, Listening `5/5` with revealed transcript, Writing `7.0` (`257` words), Speaking `5.0` (`155.0` WPM on a 12 s WAV), and Progress (`17` answers, `100%` rule accuracy). Initial cold-load submissions triggered `502` timeouts at 60 s (`openai_compat.py`) before succeeding on warm retry.
+We also verified the live non-mocked pipeline on `main` (`34b7f79`) plus the configurable LLM timeout (PR 47), with `LLM_PROVIDER=openai`, local Ollama (`qwen2.5:7b`), and `faster-whisper base.en` (`int8` CPU). A scripted browser walkthrough (15 Dec 2026, Learner #16; Figures 4–9) recorded Reading `5/7`, Vocabulary `1/5`, Listening `4/5` with revealed transcript, Writing `7.0` (`255` words), Speaking `7.0` (`146.8` WPM on a 27 s WAV), and Progress (`17` answers, `59%` correct). These values show the output, not learner performance: a script chose the answers, an AI assistant wrote the essay and spoken answer, and the voice was synthetic. The smaller `qwen2.5:1.5b` failed on the same essay, first exceeding the former 60 s timeout, then citing quotes absent from the text.
 
-| Module | Learner Workflow | Scoring Method | Verified (14 Dec 2026) | Figure |
+| Module | Learner Workflow | Scoring Method | Verified (15 Dec 2026) | Figure |
 |---|---|---|---|---|
-| Reading | Semantic search, passage, submit answers | Deterministic rules | Score `7/7` (`p_001`) | Figure 4 |
-| Vocabulary | Topic/band quiz, submit MCQs | Deterministic rules | Score `5/5` | Figure 5 |
-| Listening | Play audio, submit, view transcript | Deterministic rules | Score `5/5` + transcript | Figure 6 |
-| Writing Task 2 | Timed essay, submit for rubric review | LLM rubric (4 criteria) + code | Est. band `7.0` (`qwen2.5:1.5b`) | Figure 7 |
-| Speaking Part 1/2 | Upload WAV (`<= 60 s`), metrics & band | `faster-whisper` + metrics + LLM (3) | Est. band `5.0` (`base.en`) | Figure 8 |
-| Progress | Skill accuracy and estimated band trend | SQLite aggregation | `17` scored, `7.0` / `5.0` | Figure 9 |
+| Reading | Semantic search, passage, submit answers | Deterministic rules | Score `5/7` (`p_001`) | Figure 4 |
+| Vocabulary | Topic/band quiz, submit MCQs | Deterministic rules | Score `1/5` | Figure 5 |
+| Listening | Play audio, submit, view transcript | Deterministic rules | Score `4/5` + transcript | Figure 6 |
+| Writing Task 2 | Timed essay, submit for rubric review | LLM rubric (4 criteria) + code | Est. band `7.0` (`qwen2.5:7b`) | Figure 7 |
+| Speaking Part 1/2 | Upload WAV (`<= 60 s`), metrics & band | `faster-whisper` + metrics + LLM (3) | Est. band `7.0` (`qwen2.5:7b`, `base.en`) | Figure 8 |
+| Progress | Skill accuracy and estimated band trend | SQLite aggregation | `17` scored, `7.0` / `7.0` | Figure 9 |
 
 ![Figure 4. Reading page.](img/ui_reading.png)
 
@@ -154,7 +156,7 @@ Running the full automated suite with all LLM keys unset (`uv run --no-sync pyte
 
 Both methods tied overall (`hit@3 = 1.00`, `MRR = 0.98`), revealing complementary strengths: MiniLM ranked paraphrase query `q10` (motorised pedal bikes for older commuters) first where BM25 missed rank 1 due to differing vocabulary, whereas BM25 ranked confusable query `q27` (feeling isolated and sleeping badly) first while MiniLM placed a sleep passage (`p_003`) ahead of the target social-prescribing passage (`p_005`). Two limitations qualify this result strictly: with only 8 topically distinct passages, `hit@3` saturates rapidly; and `data/eval/retrieval_queries.json` remains an unreviewed AI-written query set whose phrasing likely overstates real learner performance until rewritten by an annotator unfamiliar with the texts.
 
-**Writing accuracy, grader stability, and speech WER.** Complete evaluation CLIs are implemented and tested against fake providers: `eval_writing` computes mean absolute error, signed bias, and share within 0.5 band; `eval_stability` measures multi-run band standard deviation; `eval_speaking` audits Speaking predictions; and `eval_asr` computes word error rate via word-level edit distance with contraction and number normalisation. Consistent with project honesty rules, no empirical accuracy or WER figures are reported because the repository does not yet hold `>= 10` human-banded essays (`data/eval/writing_essays.json`) or human-recorded audio with reference transcripts (`data/eval/audio/`).
+**Writing accuracy, grader stability, and speech WER.** Complete evaluation CLIs are implemented and tested against fake providers: `eval_writing` computes mean absolute error, signed bias, and share within 0.5 band; `eval_stability` measures multi-run band standard deviation; `eval_speaking` audits Speaking predictions; and `eval_asr` computes word error rate via word-level edit distance with contraction and number normalisation. Two were run on 15 December 2026. Grading one AI-written 255-word essay five times with `qwen2.5:7b` returned band `7.0` every time (standard deviation `0.00`), as expected at `temperature=0`; this shows repeatability, not accuracy. `faster-whisper base.en` reached `1.8%` WER (9 edits in 507 words) on our three Listening recordings, whose clear synthetic voice makes the figure optimistic for real learners. No grading accuracy is reported, because the repository does not yet hold `>= 10` human-banded essays or human-recorded audio with reference transcripts.
 
 ## 5. Evaluation and conclusion
 
@@ -164,18 +166,18 @@ Table 5 maps each objective from Section 1 honestly against implemented features
 
 | Objective (Section 1) | Evidence (Section 4) | Status |
 |---|---|---|
-| 1. Five working functions + Progress in one UI | `test_demo_flow.py` + 14 Dec live walkthrough (4.2, Figures 4–9) | **Met** |
+| 1. Five working functions + Progress in one UI | `test_demo_flow.py` + 15 Dec live walkthrough (4.2, Figures 4–9) | **Met** |
 | 2. Deterministic rule-based scoring on keyed skills | Reading, Listening, Vocabulary handlers & unit tests (4.2, 4.3) | **Met** |
-| 3. Rubric-aligned Writing/Speaking estimates with quote checks | Live run (10 Dec), `554` passing tests; no human-banded benchmark yet (4.2, 4.4) | **Partially met** (implemented, accuracy unmeasured) |
+| 3. Rubric-aligned Writing/Speaking estimates with quote checks | Live run (15 Dec), `554` passing tests (13 Dec); no human-banded benchmark yet (4.2, 4.4) | **Partially met** (implemented, accuracy unmeasured) |
 | 4. Semantic passage search measured via `hit@3` and MRR | `eval_retrieval --compare`: `hit@3 = 1.00`, `MRR = 0.98` over 32 queries (4.4) | **Partially met** (ties BM25 on AI-drafted queries) |
 
 ### 5.2 Limitations
 
-Seven practical limitations remain: (1) Writing and Speaking bands are uncalibrated estimates that cannot replace certified IELTS examiners; (2) Speaking excludes phonological Pronunciation scoring; (3) `faster-whisper` transcription mistakes propagate directly into Speaking rubric feedback; (4) the small 8-passage corpus limits semantic search differentiation against lexical BM25; (5) local CPU inference with `qwen2.5:1.5b` required 40–80 s per submission, making cloud or GPU-accelerated endpoints preferable during multi-user practice; (6) user accounts and API rate limiting are absent; and (7) the Windows SAPI speech synthesis licence for demo clips `l_001`–`l_003` remains unverified.
+Seven practical limitations remain: (1) Writing and Speaking bands are uncalibrated estimates that cannot replace certified IELTS examiners; (2) Speaking excludes phonological Pronunciation scoring; (3) `faster-whisper` transcription mistakes propagate directly into Speaking rubric feedback; (4) the small 8-passage corpus limits semantic search differentiation against lexical BM25; (5) local CPU inference with `qwen2.5:7b` took about 150 s per essay, making cloud or GPU-accelerated endpoints preferable during multi-user practice; (6) user accounts and API rate limiting are absent; and (7) the Windows SAPI speech synthesis licence for demo clips `l_001`–`l_003` remains unverified.
 
 ### 5.3 Conclusion and future work
 
-IELTS Coach AI demonstrates that uniting strict deterministic marking with schema- and quote-verified LLM feedback yields a transparent, reliable IELTS practice prototype across all exam skills. By isolating keyed scoring from rubric estimation and gracefully handling upstream AI outages rather than fabricating grades, the architecture prioritises learner trust. Immediate next steps are collecting `>= 10` human-banded essays and recorded reference audio to measure empirical MAE, stability, and WER via existing evaluation scripts; rewriting retrieval queries by an independent annotator; reviewing vocabulary items `v_040`–`v_050`; and expanding Reading passages from allow-listed Creative Commons sources.
+IELTS Coach AI demonstrates that uniting strict deterministic marking with schema- and quote-verified LLM feedback yields a transparent, reliable IELTS practice prototype across all exam skills. By isolating keyed scoring from rubric estimation and gracefully handling upstream AI outages rather than fabricating grades, the architecture prioritises learner trust. Immediate next steps are collecting `>= 10` human-banded essays and recorded reference audio to measure empirical MAE and WER on real learners via existing evaluation scripts; rewriting retrieval queries by an independent annotator; reviewing vocabulary items `v_040`–`v_050`; and expanding Reading passages from allow-listed Creative Commons sources.
 
 ## References
 
