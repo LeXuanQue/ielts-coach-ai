@@ -6,8 +6,7 @@
 **School:** School of Computer Science and Engineering  
 **Document:** Group Project Report  
 **Module:** IT159 Artificial Intelligence  
-**Lecturer:** [[LECTURER NAME]]  
-**Class / group:** [[CLASS OR GROUP NUMBER]]  
+**Class / group:** AI  
 **Place and date:** Ho Chi Minh City, December 2026  
 **Repository:** <https://github.com/LeXuanQue/ielts-coach-ai>
 
